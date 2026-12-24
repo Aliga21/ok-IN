@@ -1,42 +1,28 @@
 """Check the official stable release without blocking the main window."""
-import re
-from threading import Thread
-from time import time
+from threading import Event, Thread
 
-from PySide6.QtCore import Qt, QTimer, QUrl, Signal
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtCore import Qt, QTimer, Signal
 from qfluentwidgets import (DotInfoBadge, FluentIcon, InfoBar, InfoBarPosition,
-                            PrimaryPushButton, PushButton, SettingCard)
+                            MessageBox, PrimaryPushButton, PushButton, SettingCard)
 import requests
 from ok.gui.Communicate import communicate
-
-
-RELEASES = "https://github.com/Aliga21/ok-IN/releases"
-VERSION = r"[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}"
-
-
-def latest_version():
-    # The public latest-release redirect does not require a GitHub API token.
-    with requests.get(f"{RELEASES}/latest", params={"check": int(time() // 300)},
-                      allow_redirects=False, timeout=(4, 6)) as response:
-        target = response.headers.get("Location", "")
-        match = re.fullmatch(re.escape(RELEASES) + rf"/tag/v({VERSION})", target)
-        if response.is_redirect and match:
-            return match.group(1)
-    return None
-
-
-def version_number(version):
-    return tuple(int(part) for part in version.split("."))
+from src.app_update import (UpdateError, clear_installed_download, download_release, installed,
+                            latest_version, start_installer, version_number)
 
 
 class UpdateCard(SettingCard):
     checked = Signal(str, bool)
+    progress = Signal(int, int)
+    downloaded = Signal(str, str)
 
     def __init__(self, window):
         self.current = window.config["version"]
         super().__init__(FluentIcon.UPDATE, "软件更新", f"当前版本 v{self.current}")
         self.main = window
+        self.cancel = Event()
+        self.downloading = False
+        self.progress.connect(self.show_progress)
+        self.downloaded.connect(self.finish_download)
         self.starting_game = False
         communicate.starting_emulator.connect(self.game_status)
         self.new_version = None
@@ -59,6 +45,7 @@ class UpdateCard(SettingCard):
         self.startup = QTimer(self, singleShot=True)
         self.startup.timeout.connect(lambda: self.check(automatic=True))
         self.startup.start(500)
+        QTimer.singleShot(6000, lambda: clear_installed_download(self.current))
 
     def game_status(self, done, *_):
         self.starting_game = not done
@@ -66,12 +53,12 @@ class UpdateCard(SettingCard):
             self.toast.close()
 
     def busy(self):
-        return (not self.main.executor.paused or self.starting_game
-                or self.main.basic_global_config.get("Auto Start Game When App Starts"))
+        return not self.main.executor.paused or self.starting_game or bool(self.main.executor.current_task)
 
     def check(self, automatic=False):
         self.startup.stop()
-        if not self.check_button.isEnabled() or (automatic and self.busy()):
+        if not self.check_button.isEnabled() or (automatic and (
+                self.busy() or self.main.basic_global_config.get("Auto Start Game When App Starts"))):
             return
         self.check_button.setEnabled(False)
         self.setContent("正在检查更新…")
@@ -103,7 +90,7 @@ class UpdateCard(SettingCard):
             self.setContent("已是最新版本" if version_number(version) == version_number(self.current)
                             else f"当前版本高于最新正式版 v{version}")
             return
-        self.setContent(f"发现新版本 v{version}，点击更新下载安装包。")
+        self.setContent(f"发现新版本 v{version}，更新后会自动重启助手。")
         if automatic and not self.busy():
             self.show_toast(version)
 
@@ -125,14 +112,77 @@ class UpdateCard(SettingCard):
         self.toast = None
 
     def download(self):
+        if self.downloading:
+            self.cancel.set()
+            self.update_button.setEnabled(False)
+            self.setContent("正在取消下载…")
+            return
         if not self.new_version:
             return
         if self.toast:
             self.toast.close()
         self.main.switchTo(self.main.about_tab)
+        if self.busy():
+            self.setContent("请先停止正在运行的任务，再点击更新。")
+            return
+        if not installed():
+            dialog = MessageBox("安装桌面版", "你正在从源码运行。将单独安装并打开桌面版，"
+                                "不会覆盖源码。源码目录里的个人设置不会自动迁移。", self.main)
+            dialog.yesButton.setText("安装桌面版")
+            dialog.cancelButton.setText("取消")
+            if not dialog.exec():
+                return
         version = self.new_version
-        url = f"{RELEASES}/download/v{version}/ok-IN-{version}-windows-x64-setup.exe"
-        if QDesktopServices.openUrl(QUrl(url)):
-            self.setContent("下载后请从托盘退出助手，再安装到原目录。")
+        self.downloading = True
+        self.cancel.clear()
+        self.check_button.setEnabled(False)
+        self.update_button.setText("取消下载")
+        self.setContent(f"正在下载 v{version}…")
+
+        def fetch():
+            try:
+                download_release(self.current, version, self.progress.emit, self.cancel)
+                message = ""
+            except UpdateError as error:
+                message = str(error)
+            except requests.RequestException:
+                message = "网络连接失败，请重新下载。"
+            except OSError:
+                message = "下载失败，请检查磁盘空间和目录权限。"
+            except Exception:
+                message = "下载失败，请稍后重试。"
+            try:
+                self.downloaded.emit(version, message)
+            except RuntimeError:
+                pass
+
+        Thread(target=fetch, name="ReleaseDownload", daemon=True).start()
+
+    def show_progress(self, received, total):
+        if not self.cancel.is_set():
+            size = f"{received // 1048576} MB"
+            if total:
+                size += f" / {total // 1048576} MB · {received * 100 // total}%"
+            self.setContent("正在下载 " + size)
+
+    def finish_download(self, version, message):
+        self.downloading = False
+        self.check_button.setEnabled(True)
+        self.update_button.setEnabled(True)
+        self.update_button.setText("更新")
+        if self.cancel.is_set():
+            self.setContent("已取消下载。")
+        elif message:
+            self.setContent(message)
+        elif self.main.app.exit_event.is_set():
+            return
+        elif self.busy():
+            self.setContent("已下载。请停止任务后再点更新。")
         else:
-            self.setContent("浏览器未打开，请点击下方的「下载新版」。")
+            try:
+                start_installer(version)
+            except (UpdateError, OSError):
+                self.setContent("安装包未能启动，请重试。")
+                return
+            self.setContent("正在安装，完成后将自动重启助手。")
+            self.main.tray_quit()

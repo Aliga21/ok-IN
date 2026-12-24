@@ -2,7 +2,7 @@ import numpy as np
 from ok import ConfigOption
 from src.game_launch import game_executable
 
-version = "0.1.4"
+version = "0.1.5"
 #不需要修改version, Github Action打包会自动修改
 
 from src.tasks.GameKeys import OPTION, DEFAULTS
@@ -87,7 +87,7 @@ config = {
     },
     'links': {'default': {'github': 'https://github.com/Aliga21/ok-IN'}},
     'about': 'ok-IN 是玩家制作的无限暖暖助手，与游戏官方无关。'
-             '<br><a href="https://github.com/Aliga21/ok-IN/releases/latest">下载新版</a>'
+             '<br><a href="https://github.com/Aliga21/ok-IN/releases/latest">查看发布记录</a>'
              '　<a href="https://github.com/Aliga21/ok-IN/issues">反馈问题</a>',
     'screenshots_folder': "screenshots", #截图存放目录, 每次重新启动会清空目录
     'gui_title': 'ok-IN · 无限暖暖助手',
