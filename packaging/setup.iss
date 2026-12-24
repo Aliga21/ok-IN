@@ -31,5 +31,5 @@ Source: "{#Stage}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"
 
 [Icons]
-Name: "{group}\ok-IN"; Filename: "{app}\ok-IN.exe"; WorkingDir: "{app}"; AppUserModelID: "Aliga21.ok-IN"
-Name: "{autodesktop}\ok-IN"; Filename: "{app}\ok-IN.exe"; WorkingDir: "{app}"; AppUserModelID: "Aliga21.ok-IN"; Tasks: desktopicon
+Name: "{group}\ok-IN"; Filename: "{app}\ok-IN.exe"; WorkingDir: "{app}"; IconFilename: "{app}\icons\icon.ico"; AppUserModelID: "Aliga21.ok-IN"
+Name: "{autodesktop}\ok-IN"; Filename: "{app}\ok-IN.exe"; WorkingDir: "{app}"; IconFilename: "{app}\icons\icon.ico"; AppUserModelID: "Aliga21.ok-IN"; Tasks: desktopicon

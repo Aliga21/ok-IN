@@ -49,6 +49,8 @@ class AtelierTab(CustomTab):
         self.vBoxLayout.setContentsMargins(24, 20, 24, 22)
         self.vBoxLayout.setSpacing(16)
         self._starting = False
+        self._launcher_opened = False
+        self.launch_panel = None
         self._result = ""
         self.step_states = {}
         self.trigger_buttons = {}
@@ -152,6 +154,19 @@ class AtelierTab(CustomTab):
     def open_connection(self):
         self.window().switchTo(self.window().start_tab)
 
+    def game_connected(self):
+        window = self.executor.device_manager.hwnd_window
+        return bool(window and window.hwnd and window.exists)
+
+    def open_launcher(self):
+        if self.game_connected():
+            self._refresh()
+            return
+        self._launcher_opened = self.launch_panel.launch()
+        if not self._launcher_opened:
+            self.open_connection()
+        self._refresh()
+
     def _settings(self, name):
         tab = self.window().onetime_tab
         self.window().switchTo(tab)
@@ -170,6 +185,9 @@ class AtelierTab(CustomTab):
     def _daily_action(self):
         task = self.get_task(DailyWishesTask)
         if not task or self._starting:
+            return
+        if not task.enabled and not self.game_connected():
+            self.open_launcher()
             return
         if task.enabled:
             if task.paused:
@@ -205,8 +223,9 @@ class AtelierTab(CustomTab):
     def _refresh(self, *_):
         if self.executor is None:
             return
-        window = self.executor.device_manager.hwnd_window
-        connected = bool(window and window.hwnd and window.exists)
+        connected = self.game_connected()
+        if connected:
+            self._launcher_opened = False
         self.connection.setText("●  游戏已连接" if connected else "未连接游戏  ·  连接设置 ›")
         task = self.get_task(DailyWishesTask)
         if not task:
@@ -228,13 +247,23 @@ class AtelierTab(CustomTab):
                 state, action = "等待执行", "排队中"
         elif self._starting:
             state, action = "正在连接游戏", "启动中"
+        elif not connected:
+            found = bool(self.launch_panel and self.launch_panel.path)
+            state = "等待游戏启动" if found else "未找到启动器"
+            action = "启动游戏" if found else "选择位置"
+            if not found:
+                hint = "可以手动打开游戏，也可以选择官方启动器的位置。"
+            elif self._launcher_opened:
+                hint = "请在官方启动器右下角点「启动游戏」。看不到窗口时，请从任务栏切换。"
+            else:
+                hint = "已找到无限暖暖启动器，打开后请点击「启动游戏」。"
         elif info.get("Error"):
             state = "日常中断，请检查下方提示"
         self.status.setText(str(state))
         self.hint.setText(hint)
         self.start_button.setText(action)
         self.start_button.setEnabled((task.running or task.paused) if active else
-                                     (connected and not self._starting and not task.running))
+                                     (not self._starting and not task.running))
         self.stop_button.setVisible(active)
         for name, field in self.step_states.items():
             field.setText(str(info.get(name) or "待检查"))

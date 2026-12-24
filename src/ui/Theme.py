@@ -1,9 +1,6 @@
 """ok-IN 的首页配色和侧栏。"""
-from pathlib import Path
-
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor, QIcon
-from PySide6.QtWidgets import QApplication
+from PySide6.QtGui import QColor
 from qfluentwidgets import FluentIcon, PushButton, setThemeColor
 
 
@@ -36,14 +33,11 @@ def home_style(dark):
 
 
 def apply_theme(window, home):
-    icon = QIcon(str(Path(__file__).resolve().parents[2] / "icons/icon.ico"))
-    QApplication.instance().setWindowIcon(icon)
-    window.setWindowIcon(icon)
-    window.tray.setIcon(icon)
+    from src.ui.AppIconPanel import AppIconPanel
+    window.icon_panel = AppIconPanel(window)
+    window.setting_tab.vBoxLayout.insertWidget(0, window.icon_panel)
     window.setMicaEffectEnabled(False)
     window.setCustomBackgroundColor(QColor("#fffbf8"), QColor("#241f24"))
-    window.titleBar.iconLabel.setFixedSize(32, 32)
-    window.titleBar.iconLabel.setPixmap(icon.pixmap(32, 32))
     window.titleBar.titleLabel.setStyleSheet("font-size: 15px; font-weight: 600;")
     setThemeColor("#a43860")
 
@@ -69,6 +63,20 @@ def apply_theme(window, home):
     if hasattr(window.about_tab, "group"):
         window.about_tab.group.hide()
     start = window.start_tab
+    from src.ui.GameLaunchPanel import GameLaunchPanel
+    home.launch_panel = GameLaunchPanel(window.executor.device_manager)
+    start.vBoxLayout.insertWidget(1, home.launch_panel)
+    # 仅启动游戏时不同时开启登录、跳过剧情等自动功能。
+    start_card = start.start_card
+    start_card.start_button.clicked.disconnect(start_card.clicked)
+
+    def start_or_connect():
+        if window.executor.paused and not home.game_connected():
+            home.open_launcher()
+        else:
+            start_card.clicked()
+
+    start_card.start_button.clicked.connect(start_or_connect)
     start.start_card.capture_button.hide()
     start.interaction_container.hide()
     for index in range(start.vBoxLayout.count()):

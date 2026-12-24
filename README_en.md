@@ -5,9 +5,11 @@
 ok-IN runs daily tasks for the Windows version of Infinity Nikki. The home screen shows progress, pause, resume and stop controls. The interface and game prompts are designed for Simplified Chinese.
 
 1. Download the file ending in `windows-x64-setup.exe`. It includes Python and the required packages.
-2. Install on 64-bit Windows 10 or 11. Use the default installation folder. Sign in to the PC game and use a 16∶9 resolution of at least 1280 × 720.
-3. Open ok-IN. It requests administrator access to interact with the game. Check **日常设置** before starting. Daily tasks can spend energy and materials. Select **只查看进度** to check progress only.
+2. Install on 64-bit Windows 10 or 11. Open ok-IN and click **启动游戏** to open the official launcher, then click **启动游戏** in the launcher. If detection fails, use **连接设置** to locate the official `launcher.exe`. An open game connects automatically.
+3. Sign in and use a 16∶9 resolution of at least 1280 × 720. ok-IN requests administrator access to interact with the game. Check **日常设置** before starting. Daily tasks can spend energy and materials. Select **只查看进度** to check progress only.
 4. Click **开始日常** and keep the game in the foreground. **暂停** pauses the routine, **继续** resumes it and **停止** ends it. Automatic login, dialogue skipping and fishing have separate switches.
+
+To change the app icon, go to **设置 → 应用图标 → 选择图片**. Preview and apply a local picture or choose **恢复默认** to restore the original icon. The app keeps its own copy and updates the desktop shortcut, taskbar and system tray.
 
 To update, exit the app from the system tray and install the latest release in the same folder. Back up `configs` first. See the [source setup instructions](README.md#从源码运行) for Python 3.12 and build commands.
 

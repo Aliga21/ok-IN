@@ -46,9 +46,11 @@ if __name__ == '__main__':
         relaunch_as_admin()
 
     import ok
+    from src.app_icons import APP_ID, current_icon
     from src.config import config
 
     # 独立任务栏分组，避免继承 Python 解释器的默认图标。
-    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('Aliga21.ok-IN')
+    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_ID)
+    config['gui_icon'] = str(current_icon(config['config_folder']))
     ok = ok.OK(config)
     ok.start()

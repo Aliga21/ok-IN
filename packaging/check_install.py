@@ -7,23 +7,72 @@ import traceback
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtTest import QTest
+from win32com.propsys import propsys, pscon
 
 from ok import OK, og
+from src import app_icons
 from ok.gui.Communicate import communicate
 from ok.gui.MainWindow import MainWindow
 from src.config import config
 from src.ui.AtelierTab import AtelierTab, DailyWishesTask
 
 
+def check_icons(window):
+    panel = window.icon_panel
+    store = propsys.SHGetPropertyStoreForWindow(int(window.winId()), propsys.IID_IPropertyStore)
+    assert store.GetValue(pscon.PKEY_AppUserModel_ID).GetValue() == app_icons.APP_ID
+    assert panel.folder != app_icons.ROOT / "configs"
+    with (patch("src.ui.AppIconPanel.QFileDialog.getOpenFileName",
+                return_value=(str(app_icons.ROOT / "icons/icon.png"), "")),
+          patch("src.ui.AppIconPanel.IconPreview.exec", side_effect=[0, 1])):
+        previous = panel.path
+        panel.choose.click()
+        assert panel.path == previous
+        panel.choose.click()
+        assert panel.path != app_icons.DEFAULT and panel.reset.isEnabled()
+    for restoring in (False, True):
+        if restoring:
+            panel.reset.click()
+            assert panel.path == app_icons.DEFAULT
+        assert app_icons.current_icon(panel.folder) == panel.path
+        assert store.GetValue(pscon.PKEY_AppUserModel_RelaunchIconResource).GetValue() == f"{panel.path},0"
+        key = window.windowIcon().cacheKey()
+        assert window.tray.icon().cacheKey() == key
+        for card in (panel, window.about_tab.version_card, window.start_tab.start_card):
+            assert card.iconLabel.getIcon().cacheKey() == key
+
+
 def check_window(window):
     home = window.stackedWidget.findChild(AtelierTab)
     assert window.stackedWidget.currentWidget() == home
     assert not window.windowIcon().isNull() and not window.tray.icon().isNull()
+    check_icons(window)
     assert window.navigationInterface.panel.returnButton.isHidden()
     assert not hasattr(window, "template_tab") and not hasattr(window, "edit_task_tab")
     assert len(window.onetime_tab.card_widgets) == 4
     assert len(window.trigger_tab.card_widgets) == 3
-    assert not home.start_button.isEnabled()
+    assert home.start_button.isEnabled()
+    assert home.start_button.text() in ("启动游戏", "选择位置")
+    with (patch("src.ui.GameLaunchPanel.find_launcher", return_value=None),
+          patch("os.startfile") as launch):
+        home.launch_panel.refresh()
+        home._refresh()
+        assert home.start_button.text() == "选择位置"
+        home.start_button.click()
+        launch.assert_not_called()
+        QTest.qWait(400)
+        assert window.stackedWidget.currentWidget() == window.start_tab
+    path = str(Path.cwd() / "launcher.exe")
+    with (patch("src.ui.GameLaunchPanel.find_launcher", return_value=path),
+          patch("src.ui.GameLaunchPanel.show_running_launcher", return_value=False),
+          patch("os.startfile") as launch):
+        window.start_tab.start_card.start_button.click()
+        launch.assert_called_once_with(path, cwd=str(Path.cwd()))
+        launch.reset_mock()
+        window.switchTo(home)
+        QTest.qWait(400)
+        home.start_button.click()
+        launch.assert_called_once_with(path, cwd=str(Path.cwd()))
     task = home.get_task(DailyWishesTask)
 
     def begin(daily):
@@ -42,6 +91,9 @@ def check_window(window):
           patch.object(task.executor, "start"),
           patch.object(og.my_app.task_window, "focus", return_value=True)):
         home._refresh()
+        with patch.object(home.launch_panel, "launch") as launch:
+            home.open_launcher()
+            launch.assert_not_called()
         home.start_button.click()
         assert home.status.text() == "朝夕心愿" and home.start_button.text() == "暂停"
         home.start_button.click()

@@ -1,7 +1,8 @@
 import numpy as np
 from ok import ConfigOption
+from src.game_launch import game_executable
 
-version = "0.1.1"
+version = "0.1.2"
 #不需要修改version, Github Action打包会自动修改
 
 from src.tasks.GameKeys import OPTION, DEFAULTS
@@ -63,6 +64,7 @@ config = {
         }
     },
     'windows': {  # Windows游戏请填写此设置
+        'calculate_pc_exe_path': game_executable,
         'exe': ['X6Game-Win64-Shipping.exe'],  # 无限暖暖游戏进程名
         'hwnd_class': 'UnrealWindow',  # Unreal Engine游戏窗口类名，增加重名检查准确度
         'interaction': 'PyDirect',  # 使用PyDirect前台交互方式（与LoginTask中的SendInput前台点击配合）
