@@ -1,7 +1,7 @@
 import numpy as np
 from ok import ConfigOption
 
-version = "0.1.0"
+version = "0.1.1"
 #不需要修改version, Github Action打包会自动修改
 
 from src.tasks.GameKeys import OPTION, DEFAULTS
