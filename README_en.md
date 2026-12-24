@@ -11,6 +11,8 @@ ok-IN runs daily tasks for the Windows version of Infinity Nikki. The home scree
 
 To change the app icon, go to **设置 → 应用图标 → 选择图片**. Preview and apply a local picture or choose **恢复默认** to restore the original icon. The app keeps its own copy and updates the desktop shortcut, taskbar and system tray.
 
+Starting with v0.1.4, the app checks for stable releases on startup when idle. A notification and a dot next to **关于** indicate an available update. Click **更新** to download the installer in your browser, or use **关于 → 检查更新** to check manually.
+
 To update, exit the app from the system tray and install the latest release in the same folder. Back up `configs` first. See the [source setup instructions](README.md#从源码运行) for Python 3.12 and build commands.
 
 This unofficial community tool is based on [ok-script](https://github.com/ok-oldking/ok-script). Review the game rules and account risks before using automation.

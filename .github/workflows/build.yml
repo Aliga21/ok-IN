@@ -49,7 +49,7 @@ jobs:
           $installer = Start-Process $setup.FullName -ArgumentList $argsList -WindowStyle Hidden -Wait -PassThru
           if ($installer.ExitCode) { throw "Installation failed $($installer.ExitCode)" }
           Set-Location $app
-          ./runtime/python.exe -s -B -c "from src.config import config; from src.ui import AtelierTab, AppIconPanel, GameLaunchPanel; from src.app_icons import DEFAULT; assert DEFAULT.is_file()"
+          ./runtime/python.exe -s -B -c "from src.config import config; from src.ui import AtelierTab, AppIconPanel, GameLaunchPanel, UpdateCard; from src.app_icons import DEFAULT; assert DEFAULT.is_file()"
       - uses: actions/upload-artifact@v4
         with:
           name: ok-IN-windows
@@ -76,6 +76,8 @@ jobs:
           gh release create "$GITHUB_REF_NAME" ./*-setup.exe SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag --title "ok-IN $GITHUB_REF_NAME" \
             --notes 'Windows 64 位用户请下载下方的 setup.exe。安装包已含运行环境。更新前请先退出托盘中的 ok-IN，安装到原目录。
+
+            从 v0.1.4 起，助手会在启动时检查正式版。有新版时点「更新」即可通过浏览器下载安装包，也可以在「关于」里点「检查更新」。使用更早版本的用户请先手动安装一次。
 
             在首页点「启动游戏」可打开官方启动器，再点启动器右下角的「启动游戏」。找不到启动器时，请在「连接设置」里自动查找或手动选择 launcher.exe。
 
