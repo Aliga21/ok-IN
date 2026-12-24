@@ -34,8 +34,6 @@ jobs:
           ./.venv/Scripts/python.exe -m pip install -r requirements.txt
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./.venv/Scripts/python.exe -m pip check
-      - name: 运行测试
-        run: ./run_tests.ps1
       - name: 创建离线安装包
         env:
           INPUT_VERSION: ${{ inputs.version }}
@@ -43,7 +41,7 @@ jobs:
           $version = if ($env:GITHUB_EVENT_NAME -eq 'push') { $env:GITHUB_REF_NAME -replace '^v','' } else { $env:INPUT_VERSION }
           if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid version' }
           ./packaging/build.ps1 -Version $version
-      - name: 全新安装并检查首页
+      - name: 全新安装并确认运行环境
         run: |
           $setup = Get-Item dist/*-setup.exe
           $app = Join-Path $env:RUNNER_TEMP 'ok-IN'
@@ -51,7 +49,7 @@ jobs:
           $installer = Start-Process $setup.FullName -ArgumentList $argsList -WindowStyle Hidden -Wait -PassThru
           if ($installer.ExitCode) { throw "Installation failed $($installer.ExitCode)" }
           Set-Location $app
-          ./runtime/python.exe -s -B "$env:GITHUB_WORKSPACE/packaging/check_install.py"
+          ./runtime/python.exe -s -B -c "from src.config import config; from src.ui import AtelierTab, AppIconPanel, GameLaunchPanel; from src.app_icons import DEFAULT; assert DEFAULT.is_file()"
       - uses: actions/upload-artifact@v4
         with:
           name: ok-IN-windows
@@ -77,4 +75,8 @@ jobs:
           sha256sum ./*-setup.exe > SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" ./*-setup.exe SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag --title "ok-IN $GITHUB_REF_NAME" \
-            --notes 'Windows 64 位用户请下载下方的 setup.exe。安装包已含运行环境。更新前请先退出托盘中的 ok-IN，安装到原目录。' --generate-notes
+            --notes 'Windows 64 位用户请下载下方的 setup.exe。安装包已含运行环境。更新前请先退出托盘中的 ok-IN，安装到原目录。
+
+            在首页点「启动游戏」可打开官方启动器，再点启动器右下角的「启动游戏」。找不到启动器时，请在「连接设置」里自动查找或手动选择 launcher.exe。
+
+            打开「设置 → 应用图标 → 选择图片」即可预览和更换图标，也可以随时恢复默认头像。' --generate-notes

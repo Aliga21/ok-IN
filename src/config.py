@@ -2,7 +2,7 @@ import numpy as np
 from ok import ConfigOption
 from src.game_launch import game_executable
 
-version = "0.1.2"
+version = "0.1.3"
 #不需要修改version, Github Action打包会自动修改
 
 from src.tasks.GameKeys import OPTION, DEFAULTS

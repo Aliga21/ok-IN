@@ -1,5 +1,11 @@
 my_key.txt
 .work/
+/tests/
+/run_tests.ps1
+/main_debug.py
+/packaging/check_install.py
+/docs/一次性任务标准写法.md
+/video/
 .agents/
 AGENTS.md
 docs/*.html

@@ -52,6 +52,6 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-运行 `./run_tests.ps1` 检查任务逻辑。需要实机素材的回放测试在缺少素材时会跳过。打包使用 Inno Setup 6，运行 `./packaging/build.ps1 -Version 0.1.0` 可在 `dist` 中生成安装包。在 GitHub Actions 手动运行「Windows 安装包」可试打包。推送形如 `v0.1.0` 的版本标签后，流程会在全新 Windows 环境中安装并检查界面，通过后发布安装包和校验文件。
+自行打包需要 Inno Setup 6。运行 `./packaging/build.ps1 -Version 0.1.3` 可在 `dist` 中生成 Windows 安装包。
 
 本项目为玩家制作的非官方工具，基于 [ok-script](https://github.com/ok-oldking/ok-script)。游戏名称和图片归相应权利人所有。使用前请了解游戏规则，确认可接受自动操作可能带来的账号风险。
