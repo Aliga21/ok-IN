@@ -1,17 +1,13 @@
-import os
-
 import numpy as np
 from ok import ConfigOption
 
-version = "dev"
+version = "0.1.0"
 #不需要修改version, Github Action打包会自动修改
 
-key_config_option = ConfigOption('Game Hotkey Config', { #全局配置示例
-    'Echo Key': 'q',
-    'Liberation Key': 'r',
-    'Resonance Key': 'e',
-    'Tool Key': 't',
-}, description='In Game Hotkey for Skills')
+from src.tasks.GameKeys import OPTION, DEFAULTS
+
+key_config_option = ConfigOption(OPTION, DEFAULTS,
+    description='填写你在无限暖暖中使用的菜单按键；没有改过游戏按键就保持默认。')
 
 
 def make_bottom_right_black(frame): #可选. 某些游戏截图时遮挡UID使用
@@ -48,13 +44,14 @@ def make_bottom_right_black(frame): #可选. 某些游戏截图时遮挡UID使�
         return frame
 
 config = {
-    'custom_tasks':True, # enable creating and editing custom tasks
+    'custom_tasks': False,
+    'custom_tabs': [["src.ui.AtelierTab", "AtelierTab"]],
     'debug': False,  # Optional, default: False
     'use_gui': True, # 目前只支持True
     'config_folder': 'configs', #最好不要修改
     'global_configs': [key_config_option],
     'screenshot_processor': make_bottom_right_black, # 在截图的时候对frame进行修改, 可选
-    'gui_icon': 'icons/icon.png', #窗口图标, 最好不需要修改文件名
+    'gui_icon': 'icons/icon.ico',
     'wait_until_before_delay': 0,
     'wait_until_check_delay': 0,
     'wait_until_settle_time': 0, #调用 wait_until时候, 在第一次满足条件的时候, 会等待再次检测, 以避免某些滑动动画没到预定位置就在动画路径中被检测到
@@ -66,29 +63,19 @@ config = {
         }
     },
     'windows': {  # Windows游戏请填写此设置
-        #'exe': ['StarRail.exe'],
-        # optional, if set, will search the exe only
-        # 'hwnd_class': 'UnrealWindow', #增加重名检查准确度
-        'interaction': ['Pynput', 'PostMessage', 'Genshin', 'PyDirect','ForegroundPostMessage'], # Genshin:某些操作可以后台, 部分游戏支持 PostMessage:可后台点击, 极少游戏支持 ForegroundPostMessage:前台使用PostMessage Pynput/PyDirect:仅支持前台使用
+        'exe': ['X6Game-Win64-Shipping.exe'],  # 无限暖暖游戏进程名
+        'hwnd_class': 'UnrealWindow',  # Unreal Engine游戏窗口类名，增加重名检查准确度
+        'interaction': 'PyDirect',  # 使用PyDirect前台交互方式（与LoginTask中的SendInput前台点击配合）
         'capture_method': ['WGC', 'BitBlt_RenderFull', 'BitBlt'],  # Windows版本支持的话, 优先使用WGC, 否则使用BitBlt_Full. 支持的capture有 BitBlt, WGC, BitBlt_RenderFull, DXGI
-        'check_hdr': False, #当用户开启AutoHDR时候提示用户, 但不禁止使用
-        'force_no_hdr': False, #True=当用户开启AutoHDR时候禁止使用
-        'require_bg': True # 要求使用后台截图
+        'check_hdr': False,  #当用户开启AutoHDR时候提示用户, 但不禁止使用
+        'force_no_hdr': False,  #True=当用户开启AutoHDR时候禁止使用
+        'require_bg': False  # 允许前台截图（配合前台点击使用）
     },
-    'adb': {  # 模拟器或Android设备请填写此设置, mumu模拟器使用原生截图和input,速度极快. 其他模拟器和真机使用adb,截图速度较慢
-        # optional, if set, will start the pacakge and ensure installed
-        #'packages': ['com.abc.efg1', 'com.abc.efg1']
-    },
-    # 'browser': {  # 浏览器游戏请填写此设置；windows、adb、browser 至少配置一个，也可以同时配置多个
-    #     'url': 'https://example.com/game',
-    #     'nick': 'Browser',
-    #     'resolution': (1280, 720),
-    # },
     'start_timeout': 120,  # default 60
     'window_size': { #ok-script窗口大小
-        'width': 1200,
-        'height': 800,
-        'min_width': 600,
+        'width': 1060,
+        'height': 720,
+        'min_width': 720,
         'min_height': 450,
     },
     'supported_resolution': {
@@ -96,28 +83,23 @@ config = {
         'min_size': (1280, 720), #支持的最低游戏分辨率
         'resize_to': [(2560, 1440), (1920, 1080), (1600, 900), (1280, 720)], #可选, 如果非16:9自动缩放为 resize_to
     },
-    'links': { # 关于里显示的链接, 可选
-            'default': {
-                'github': 'https://github.com/ok-oldking/ok-script-app',
-                'discord': 'https://discord.gg/vVyCatEBgA',
-                'share': 'Download from https://github.com/ok-oldking/ok-script-app',
-                'qq_group':'https://qm.qq.com/q/3Gq4VLvQe',
-                'qq_channel': 'https://pd.qq.com/s/djmm6l44y',
-                'faq': 'https://github.com/ok-oldking/ok-script-app'
-            }
-        },
+    'links': {'default': {'github': 'https://github.com/Aliga21/ok-IN'}},
+    'about': 'ok-IN 是玩家制作的无限暖暖助手，与游戏官方无关。'
+             '<br><a href="https://github.com/Aliga21/ok-IN/releases/latest">下载新版</a>'
+             '　<a href="https://github.com/Aliga21/ok-IN/issues">反馈问题</a>',
     'screenshots_folder': "screenshots", #截图存放目录, 每次重新启动会清空目录
-    'gui_title': 'ok-script-app',  #窗口名
-    'template_matching': { # 可选, 如使用OpenCV的模板匹配
-        'coco_feature_json': os.path.join('assets', 'coco_annotations.json'), #coco格式标记, 需要png图片, 在debug模式运行后, 会对进行切图仅保留被标记部分以减少图片大小
-        'default_horizontal_variance': 0.002, #默认x偏移, 查找不传box的时候, 会根据coco坐标, match偏移box内的
-        'default_vertical_variance': 0.002, #默认y偏移
-        'default_threshold': 0.8, #默认threshold
-    },
+    'gui_title': 'ok-IN · 无限暖暖助手',
     'version': version, #版本
     'my_app': ['src.globals', 'Globals'], #可选. 全局单例对象, 可以存放加载的模型, 使用og.my_app调用
     'onetime_tasks': [  # 用户点击触发的任务
-        ["src.tasks.MyOneTimeTask", "MyOneTimeTask"],
-        ["ok", "DiagnosisTask"],
+        ["src.tasks.DailyWishesTask", "DailyWishesTask"],
+        ["src.tasks.PlayMusicTask", "PlayMusicTask"],  # 自动弹琴：选择乐谱JSON后在演奏界面自动弹奏
+        ["src.tasks.FlashTask", "FlashTask"],
+        ["src.tasks.MiraCrownTask", "MiraCrownTask"],  # 独立检查奇迹之冠全部分类并补星。
+    ],
+    'trigger_tasks': [  # 后台自动触发的任务
+        ["src.tasks.LoginTask", "LoginTask"],  # 自动登录：OCR识别"点击进入游戏"后点击屏幕中心
+        ["src.tasks.SkipTask", "SkipTask"],  # 常驻识别剧情跳过和空白区域继续提示。
+        ["src.tasks.FishingTask", "FishingTask"],  # 每次抛竿后自动接手。
     ],
 }

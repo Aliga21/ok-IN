@@ -1,10 +1,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: 1.0\n"
-"Report-Msgid-Bugs-To: you@example.com\n"
-"Last-Translator: you@example.com\n"
-"Language-Team: English\n"
+"Project-Id-Version: ok-IN\n"
+"Report-Msgid-Bugs-To: https://github.com/Aliga21/ok-IN/issues\n"
+"Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -12,257 +11,349 @@ msgstr ""
 msgid "一键日常"
 msgstr "一键日常"
 
-msgid "从要推的图的最左边开始"
-msgstr "从要推的图的最左边开始"
-
-msgid "体力本"
-msgstr "体力本"
-
-msgid "公共区"
-msgstr "公共区"
-
-msgid "兵棋推演"
-msgstr "兵棋推演"
-
-msgid "军备解析"
-msgstr "军备解析"
-
-msgid "冲锋"
-msgstr "冲锋"
-
-msgid "决策构象"
-msgstr "决策构象"
-
-msgid "刷钱本"
-msgstr "刷钱本"
-
-msgid "大月卡"
-msgstr "大月卡"
-
-msgid "尘烟"
-msgstr "尘烟"
-
-msgid "手枪"
-msgstr "手枪"
-
-msgid "推图"
-msgstr "推图"
-
-msgid "收菜"
-msgstr "收菜"
-
-msgid "活动情报补给"
-msgstr "活动情报补给"
-
-msgid "活动自律"
-msgstr "活动自律"
-
-msgid "深度搜索"
-msgstr "深度搜索"
-
-msgid "狙击"
-msgstr "狙击"
-
-msgid "班组"
-msgstr "班组"
-
-msgid "突击"
-msgstr "突击"
-
-msgid "竞技场"
-msgstr "竞技场"
-
-msgid "自动刷体力"
-msgstr "自动刷体力"
-
-msgid "购买免费礼包"
-msgstr "购买免费礼包"
-
-msgid "邮件"
-msgstr "邮件"
-
-msgid "领任务"
-msgstr "领任务"
-
-msgid "Configuration Demo Task"
-msgstr "配置演示任务"
-
-msgid "Demonstrates every configuration widget for English to Chinese translation."
-msgstr "演示英译中任务的全部配置控件。"
-
-msgid "Drop Down Config"
-msgstr "下拉框配置"
-
-msgid "Boolean Config"
-msgstr "bool配置"
-
-msgid "Integer Config"
-msgstr "整数配置"
-
-msgid "Float Config"
-msgstr "浮点数配置"
-
-msgid "String Config"
-msgstr "字符串配置"
-
-msgid "Text Edit Config"
-msgstr "多行文本配置"
-
-msgid "Folder Selector Config"
-msgstr "文件夹选择配置"
-
-msgid "File Selector Config"
-msgstr "文件选择配置"
-
-msgid "List Config"
-msgstr "列表配置"
-
-msgid "Drop Down Options Config"
-msgstr "下拉框选项配置"
-
-msgid "Multi Selection Config"
-msgstr "多选配置"
-
-msgid "Sub Boolean Config"
-msgstr "子bool配置"
-
-msgid "Sub String Config"
-msgstr "子字符串配置"
-
-msgid "Sub Float Config"
-msgstr "子浮点数配置"
-
-msgid "Game Hotkey Config"
-msgstr "游戏快捷键配置"
-
-msgid "Button Config"
-msgstr "按钮配置"
-
-msgid "Button Options Config"
-msgstr "按钮选项配置"
-
-msgid "Drop-down configuration with translated option values."
-msgstr "带有已翻译选项值的下拉框配置。"
-
-msgid "Single-line string configuration with a translated value."
-msgstr "带有已翻译值的单行字符串配置。"
-
-msgid "Multi-line string configuration with a translated value."
-msgstr "带有已翻译值的多行字符串配置。"
-
-msgid "Folder selector configuration that stores the selected folder path."
-msgstr "保存所选文件夹路径的文件夹选择配置。"
-
-msgid "File selector configuration with an optional file filter."
-msgstr "带有可选文件过滤器的文件选择配置。"
-
-msgid "Dropdown option list restricted to available translated values."
-msgstr "仅可从已翻译可用值中选择的下拉框选项列表。"
-
-msgid "Open the shared global configuration example."
-msgstr "打开共享的全局配置示例。"
-
-msgid "Button configuration that displays all current values."
-msgstr "显示全部当前配置值的按钮配置。"
-
-msgid "Button configuration with multiple action buttons."
-msgstr "带有多个操作按钮的按钮配置。"
-
-msgid "Drop Down Value 1"
-msgstr "下拉框值 1"
-
-msgid "Drop Down Value 2"
-msgstr "下拉框值 2"
-
-msgid "Select Demo Folder"
-msgstr "选择演示文件夹"
-
-msgid "Select Demo File"
-msgstr "选择演示文件"
-
-msgid "Multi Selection Value 1"
-msgstr "多选值 1"
-
-msgid "Multi Selection Value 2"
-msgstr "多选值 2"
-
-msgid "Multi Selection Value 3"
-msgstr "多选值 3"
-
-msgid "Button Value"
-msgstr "按钮值"
-
-msgid "Show Config Values"
-msgstr "显示配置值"
-
-msgid "Show Notification"
-msgstr "显示通知"
-
-msgid "Button notification displayed."
-msgstr "已显示按钮通知。"
-
-msgid "Configuration values displayed."
-msgstr "已显示配置值。"
-
-msgid "String Value"
-msgstr "字符串值"
-
-msgid "Text Edit Value"
-msgstr "多行文本值"
-
-msgid "List Value 1"
-msgstr "列表值 1"
-
-msgid "List Value 2"
-msgstr "列表值 2"
-
-msgid "Sub String Value"
-msgstr "子字符串值"
-
-msgid "Available Drop Down Value 1"
-msgstr "可用下拉框值 1"
-
-msgid "Available Drop Down Value 2"
-msgstr "可用下拉框值 2"
-
-msgid "Available Drop Down Value 3"
-msgstr "可用下拉框值 3"
-
 msgid "True"
 msgstr "bool值 True"
 
 msgid "False"
 msgstr "bool值 False"
 
-msgid "Select one of the available drop-down values."
-msgstr "请选择可用的下拉框值之一。"
+msgid "Auto Login"
+msgstr "自动登录"
 
-msgid "Select only available multi-selection values."
-msgstr "请只选择可用的多选值。"
+msgid "Detect login screen and click to enter the game. 自动检测登录界面并点击进入游戏"
+msgstr "自动检测登录界面并点击进入游戏"
 
-msgid "Select only available drop-down option values."
-msgstr "请只选择可用的下拉框选项值。"
+msgid "Login Text"
+msgstr "登录文字"
 
-msgid "Python Files (*.py);;All Files (*)"
-msgstr "Python 文件 (*.py);;所有文件 (*)"
+msgid "OCR Area Top"
+msgstr "OCR区域顶部"
 
-msgid "触发器会不断调用run方法"
-msgstr "触发器会不断调用run方法"
+msgid "OCR Area Bottom"
+msgstr "OCR区域底部"
 
-msgid "一般根据frame来判断是否需要运行"
-msgstr "一般根据frame来判断是否需要运行"
+msgid "OCR Area Left"
+msgstr "OCR区域左侧"
 
-msgid "Echo Key"
-msgstr "回声按键"
+msgid "OCR Area Right"
+msgstr "OCR区域右侧"
 
-msgid "Liberation Key"
-msgstr "解放按键"
+msgid "点击进入游戏"
+msgstr "点击进入游戏"
 
-msgid "Resonance Key"
-msgstr "共鸣按键"
+msgid "Tap to Enter Game"
+msgstr "点击进入游戏"
 
-msgid "Tool Key"
-msgstr "工具按键"
+msgid "Login screen text to detect. 登录界面待检测文字。"
+msgstr "登录界面待检测文字"
 
-msgid "In Game Hotkey for Skills"
-msgstr "游戏内技能快捷键"
+msgid "Top Y coordinate of OCR search area (0.0~1.0). OCR搜索区域顶部Y坐标。"
+msgstr "OCR搜索区域顶部Y坐标(0.0~1.0)"
+
+msgid "Bottom Y coordinate of OCR search area (0.0~1.0). OCR搜索区域底部Y坐标。"
+msgstr "OCR搜索区域底部Y坐标(0.0~1.0)"
+
+msgid "Left X coordinate of OCR search area (0.0~1.0). OCR搜索区域左侧X坐标。"
+msgstr "OCR搜索区域左侧X坐标(0.0~1.0)"
+
+msgid "Right X coordinate of OCR search area (0.0~1.0). OCR搜索区域右侧X坐标。"
+msgstr "OCR搜索区域右侧X坐标(0.0~1.0)"
+
+msgid "Verify Time"
+msgstr "验证时间"
+
+msgid ""
+"Wait time before re-verifying login button (seconds). 点击前重新验证登录按钮的等待时间（秒）。"
+msgstr "点击前重新验证登录按钮的等待时间（秒）"
+
+msgid "Click Offset X"
+msgstr "点击X偏移量"
+
+msgid "Click X offset in pixels (for fine-tuning). 点击X偏移量（像素，用于微调）。"
+msgstr "点击X偏移量（像素，用于微调）"
+
+msgid "Click Offset Y"
+msgstr "点击Y偏移量"
+
+msgid "Click Y offset in pixels (for fine-tuning). 点击Y偏移量（像素，用于微调）。"
+msgstr "点击Y偏移量（像素，用于微调）"
+
+msgid "Daily Inspiration"
+msgstr "每日任务"
+
+msgid ""
+"Process Daily Wishes, Starlit Moments, Pear-Pal digging, and Mira Journey "
+"rewards."
+msgstr "处理朝夕心愿和星海拾光，检查美鸭梨挖掘，并领取奇迹之旅奖励。"
+
+msgid "Inspect Only"
+msgstr "只查看进度"
+
+msgid ""
+"Read both daily lists without doing tasks, claiming rewards, or using items."
+msgstr "读取两类日常任务列表，跳过执行、领奖和使用道具。"
+
+msgid "Use Daily Completion Items"
+msgstr "使用每日完成道具"
+
+msgid ""
+"Use one owned completion item for each unfinished daily category when "
+"available."
+msgstr "对尚未满档的日常使用一张已持有的逐愿之行或星途之证。"
+
+msgid "Auto Skip Story"
+msgstr "自动跳过剧情"
+
+msgid ""
+"Skip available story scenes and dismiss continue prompts in the foreground."
+msgstr "使用前台按键跳过剧情，并点击空白处继续提示。"
+
+msgid "Whim Journal"
+msgstr "奇想手记"
+
+msgid "INFINITY NIKKI  /  AUTOMATION"
+msgstr "无限暖暖 · 自动化"
+
+msgid "Daily wishes, excavation, and journey rewards."
+msgstr "每日心愿、挖掘与奇迹之旅奖励"
+
+msgid "Looking for game window"
+msgstr "等待游戏窗口"
+
+msgid "Game window detected"
+msgstr "已检测到游戏窗口"
+
+msgid "Start daily routine"
+msgstr "开始每日任务"
+
+msgid "Resume daily routine"
+msgstr "继续每日任务"
+
+msgid "Daily routine running"
+msgstr "每日任务运行中"
+
+msgid "Starting…"
+msgstr "正在启动…"
+
+msgid "Task settings"
+msgstr "任务设置"
+
+msgid "Daily itinerary"
+msgstr "每日行程"
+
+msgid "Unchecked"
+msgstr "待检查"
+
+msgid "Background tasks"
+msgstr "常驻功能"
+
+msgid "Tools"
+msgstr "工具"
+
+msgid "Fishing"
+msgstr "钓鱼"
+
+msgid "Play Music"
+msgstr "弹琴"
+
+msgid "Capture settings"
+msgstr "游戏连接设置"
+
+msgid "Keep the game in the foreground while tasks run."
+msgstr "任务运行时，请保持游戏窗口在前台。"
+
+msgid "Enter three integers separated by commas."
+msgstr "请输入三个用逗号分隔的整数。"
+
+msgid "月卡奖励"
+msgstr "月卡奖励"
+
+msgid "进服领取"
+msgstr "进服领取"
+
+msgid "已领取"
+msgstr "已领取"
+
+msgid "未显示领取弹窗"
+msgstr "未显示领取弹窗"
+
+msgid "Enabled"
+msgstr "已开启"
+
+msgid "Disabled"
+msgstr "已关闭"
+
+msgid "朝夕心愿"
+msgstr "朝夕心愿"
+
+msgid "大地图每日"
+msgstr "大地图每日"
+
+msgid "星海拾光"
+msgstr "星海拾光"
+
+msgid "星海每日"
+msgstr "星海每日"
+
+msgid "美鸭梨挖掘"
+msgstr "美鸭梨挖掘"
+
+msgid "收获与续挖"
+msgstr "收获与续挖"
+
+msgid "奇迹之旅"
+msgstr "奇迹之旅"
+
+msgid "任务阅历与等级奖励"
+msgstr "任务阅历与等级奖励"
+
+msgid "已收获并续挖"
+msgstr "已收获并续挖"
+
+msgid "队列空闲"
+msgstr "队列空闲"
+
+msgid "已检查可领奖励"
+msgstr "已检查可领奖励"
+
+msgid "Mira Crown"
+msgstr "奇迹之冠"
+
+msgid ""
+"Check calendar stars, inspect every Mira Crown category, and complete "
+"missing stars with recommended outfits."
+msgstr "检查日历星数，遍历奇迹之冠全部分类，使用推荐搭配补齐缺星关卡。"
+
+msgid ""
+"Run daily trials, Daily Wishes, Starlit Moments, digging, and Mira Journey "
+"rewards."
+msgstr "完成每日试炼、朝夕心愿、星海拾光，检查挖掘并领取奇迹之旅奖励。"
+
+msgid "Play Music Sheet"
+msgstr "自动弹琴"
+
+msgid "Music Sheet"
+msgstr "选择乐谱"
+
+msgid "Performance Title"
+msgstr "演奏页面提示"
+
+msgid "Exit Performance Text"
+msgstr "退出演奏提示"
+
+msgid "Check Area Left"
+msgstr "提示区域左边"
+
+msgid "Check Area Top"
+msgstr "提示区域上边"
+
+msgid "Check Area Right"
+msgstr "提示区域右边"
+
+msgid "Check Area Bottom"
+msgstr "提示区域下边"
+
+msgid "Performance Check Interval"
+msgstr "确认间隔（秒）"
+
+msgid "Time Scale"
+msgstr "演奏速度"
+
+msgid "Start Delay"
+msgstr "开始前等待（秒）"
+
+msgid "Wait Timeout"
+msgstr "最长等待（秒）"
+
+msgid "MIDI Base Note"
+msgstr "曲谱最低音"
+
+msgid "Open Sheets Folder"
+msgstr "乐谱文件夹"
+
+msgid "Convert MIDI to Sheet"
+msgstr "导入曲谱"
+
+msgid "Exit Performance"
+msgstr "退出演奏"
+
+msgid "Auto Fishing"
+msgstr "自动钓鱼"
+
+msgid "Bite Wait Timeout"
+msgstr "等待咬钩（秒）"
+
+msgid "Pull Stage Timeout"
+msgstr "拉鱼最长时间（秒）"
+
+msgid "Pull No Progress Timeout"
+msgstr "没有进展时停止（秒）"
+
+msgid "Reel Stage Timeout"
+msgstr "收线最长时间（秒）"
+
+msgid "Click Cooldown"
+msgstr "自动继续间隔（秒）"
+
+msgid "Allow Lookbook Likes"
+msgstr "允许给作品点赞"
+
+msgid "Manage Eurekas"
+msgstr "整理祝福闪光"
+
+msgid "Upgrade Limit"
+msgstr "单次强化上限"
+
+msgid "Single Selection"
+msgstr "分解前单选核对"
+
+msgid "Auto Dismantle"
+msgstr "自动分解"
+
+msgid "素材激化产物"
+msgstr "兑换奖励"
+
+msgid "闪亮泡泡"
+msgstr "闪亮泡泡"
+
+msgid "噗灵"
+msgstr "噗灵"
+
+msgid "丝线"
+msgstr "丝线"
+
+msgid "Material Filter"
+msgstr "用哪些材料"
+
+msgid "Minimum Material Count"
+msgstr "最低库存（件）"
+
+msgid "Minimum Material Weight"
+msgstr "最低库存（kg）"
+
+msgid "超过 500 件或 500 kg"
+msgstr "超过 500 件或 500 kg"
+
+msgid "只用计件材料"
+msgstr "只用计件材料"
+
+msgid "只用称重材料"
+msgstr "只用称重材料"
+
+msgid "件数或重量达标"
+msgstr "件数或重量达标"
+
+msgid "用剩余体力兑换所选奖励。"
+msgstr "用剩余体力兑换所选奖励。"
+
+msgid "按顺序用第一种达标的材料，找不到就跳过。"
+msgstr "按顺序用第一种达标的材料，找不到就跳过。"
+
+msgid "库存达到这个件数就能用，兑换后可能低于这个数。"
+msgstr "库存达到这个件数就能用，兑换后可能低于这个数。"
+
+msgid "库存达到这个重量就能用，兑换后可能低于这个数。"
+msgstr "库存达到这个重量就能用，兑换后可能低于这个数。"
+
+msgid "Collect Rainbow"
+msgstr "强化到集齐彩色"

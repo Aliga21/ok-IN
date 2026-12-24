@@ -5,4 +5,5 @@ onnxocr-ppocrv5
 openvino
 opencv-python
 pynput
+mido
 pyside6-fluent-widgets
