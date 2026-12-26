@@ -663,3 +663,60 @@ msgstr "The launcher could not be opened. Check the file location."
 
 msgid "点击继续，从暂停处接着运行。"
 msgstr "Click Resume to continue from where it paused."
+
+msgid "应用图标"
+msgstr "App icon"
+
+msgid "同步到桌面、任务栏和系统托盘"
+msgstr "Applies to the desktop, taskbar and system tray"
+
+msgid "恢复默认"
+msgstr "Restore default"
+
+msgid "选择图片"
+msgstr "Choose image"
+
+msgid "预览图标"
+msgstr "Icon preview"
+
+msgid "图片已居中裁成正方形，原图不会被修改。"
+msgstr "The image is centre-cropped to a square; the original file is untouched."
+
+msgid "选择图标图片"
+msgstr "Choose an icon image"
+
+msgid "图片过大或无法读取，请换一张图片。"
+msgstr "The image is too large or can't be read. Try another one."
+
+msgid "保存失败，请检查设置目录是否可写。"
+msgstr "Could not save. Check that the config folder is writable."
+
+msgid "部分快捷方式未更新，请重启助手后重试。"
+msgstr "Some shortcuts were not updated. Restart ok-IN and try again."
+
+msgid "系统图标未完全更新，请重启助手后重试。"
+msgstr "System icons were not fully updated. Restart ok-IN and try again."
+
+msgid "桌面快捷方式"
+msgstr "Desktop shortcut"
+
+msgid "任务栏"
+msgstr "Taskbar"
+
+msgid "系统托盘"
+msgstr "System tray"
+
+msgid "仅在默认配置下同步桌面与开始菜单快捷方式。"
+msgstr "Desktop and Start menu shortcuts are only updated for the default profile."
+
+msgid "任务栏图标需要重启助手后才会刷新。"
+msgstr "The taskbar icon refreshes after ok-IN restarts."
+
+msgid "没有可用的系统托盘。"
+msgstr "No system tray is available."
+
+msgid "已同步"
+msgstr "Synced"
+
+msgid "未完全同步"
+msgstr "Not fully synced"

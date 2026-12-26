@@ -58,7 +58,7 @@ class UpdateCard(SettingCard):
             self.hBoxLayout.addSpacing(12)
         self._restyle()
         qconfig.themeChangedFinished.connect(self._restyle)
-        item = window.navigationInterface.widget(window.about_tab.objectName())
+        item = window.navigationInterface.widget(window.setting_tab.objectName())
         self.badge = DotInfoBadge(item)
         self.badge.setFixedSize(8, 8)
         self.badge.move(24, 4)
@@ -161,7 +161,8 @@ class UpdateCard(SettingCard):
             return
         if self.toast:
             self.toast.close()
-        self.main.switchTo(self.main.about_tab)
+        self.main.switchTo(self.main.setting_tab)
+        QTimer.singleShot(200, lambda: self.main.setting_tab.ensureWidgetVisible(self))
         if self.busy():
             self.setContent(tr("请先停止正在运行的任务，再点击更新。"))
             return

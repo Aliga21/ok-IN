@@ -125,8 +125,8 @@ def apply_theme(window, home):
     if hasattr(window.about_tab, "group"):
         window.about_tab.group.hide()
     from src.ui.UpdateCard import UpdateCard
-    window.about_tab.update_card = UpdateCard(window)
-    window.about_tab.vBoxLayout.insertWidget(1, window.about_tab.update_card)
+    window.setting_tab.update_card = UpdateCard(window)
+    window.setting_tab.vBoxLayout.addWidget(window.setting_tab.update_card)
     start = window.start_tab
     from src.ui.GameLaunchPanel import GameLaunchPanel
     home.launch_panel = GameLaunchPanel(window.executor.device_manager)
