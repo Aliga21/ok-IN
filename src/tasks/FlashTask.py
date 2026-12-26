@@ -16,8 +16,17 @@ LABELS = ("红色", "黄色", "绿色", "蓝色", "紫色", "粉色")
 SLOTS = tuple(f"第{i}格" for i in range(1,5))
 
 
+def translate(message):
+    """把任务文案交给界面语言；中文界面返回原文。"""
+    from ok import og
+    app = getattr(og, "app", None)
+    return app.tr(message) if app is not None else message
+
+
 class Pause(Exception):
-    pass
+    def __str__(self):
+        # 异常消息会进入界面日志，按当前界面语言输出。
+        return translate(super().__str__())
 
 
 class Unclear(Pause):
@@ -231,7 +240,8 @@ class Screen:
                 if core > .90:
                     checks.append(True)
                     continue
-            require(score > .82 or score < .6, f"第{i+1}格勾选状态不明确（{score:.2f}）", Unclear)
+            require(score > .82 or score < .6, translate("第{slot}格勾选状态不明确（{score}）").format(
+                slot=i+1, score=f"{score:.2f}"), Unclear)
             checks.append(score > .82)
 
         # 第五格始终是彩色。普通颜色只作显示，识别不准也不影响勾选。
@@ -403,8 +413,8 @@ class FlashTask(MyBaseTask):
                 raise FocusLost(point)
 
     def wait_visible(self, point):
-        self.info_set("祝福闪光", "等待游戏回到前台")
-        self.log_info("游戏被切走或遮挡，已暂停操作。请在两分钟内切回游戏，任务会自动继续。")
+        self.info_set("祝福闪光", self.tr("等待游戏回到前台"))
+        self.log_info(self.tr("游戏被切走或遮挡，已暂停操作。请在两分钟内切回游戏，任务会自动继续。"))
         deadline = time.monotonic() + 120
         consecutive = 0
         while time.monotonic() < deadline:
@@ -416,8 +426,8 @@ class FlashTask(MyBaseTask):
                 continue
             consecutive += 1
             if consecutive == 3:
-                self.info_set("祝福闪光", "仅检查" if self.inspect else "处理中")
-                self.log_info("游戏已回到前台，正在重新核对画面")
+                self.info_set("祝福闪光", self.tr("仅检查") if self.inspect else self.tr("处理中"))
+                self.log_info(self.tr("游戏已回到前台，正在重新核对画面"))
                 return
         raise Pause("等待游戏回到前台超时，已保留已检查的记录")
 
@@ -449,7 +459,8 @@ class FlashTask(MyBaseTask):
                     raise
                 # 只允许从同部位列表重新定位。材料、结果、分解等页面不能重跑扫描。
                 rescans += 1
-                self.log_info(f"{part} {exc}，重新检查列表（{rescans}/2）")
+                self.log_info(self.tr("{part} {reason}，重新检查列表（{rescans}/2）").format(
+                    part=self.tr(part), reason=exc, rescans=rescans))
                 self.sleep(.4)
                 require(self.stable(self.list_ready)==part, "未确认原部位列表，停止重新扫描")
                 self._checkpoint = None
@@ -479,7 +490,7 @@ class FlashTask(MyBaseTask):
                     require(previous == value, "画面变化，未执行操作")
                     self.check()
                     if delayed:
-                        self.log_info("画面已稳定，继续处理")
+                        self.log_info(self.tr("画面已稳定，继续处理"))
                     return current
                 previous, consecutive = value, True
             except FocusLost as lost:
@@ -494,7 +505,7 @@ class FlashTask(MyBaseTask):
                     self.log_debug(f"等待画面稳定（{i+1}/{frames}）")
                 elif not delayed or i % 5 == 0:
                     delayed = True
-                    self.log_info(f"正在重新核对画面（{i+1}/{frames}），不会重复点击")
+                    self.log_info(self.tr("正在重新核对画面（{frame}/{frames}），不会重复点击").format(frame=i+1, frames=frames))
                 consecutive = False
             self.sleep(.13 if consecutive else .25)
         raise Pause("画面未稳定，未重复操作")
@@ -504,7 +515,7 @@ class FlashTask(MyBaseTask):
         try:
             return read(self.screen())
         except Unclear as exc:
-            self.log_info(f"{exc}，重新核验后再操作")
+            self.log_info(self.tr("{reason}，重新核验后再操作").format(reason=exc))
             return self.stable(read, key)
 
     def check_click(self, point):
@@ -553,7 +564,7 @@ class FlashTask(MyBaseTask):
                 text = re.sub("腳部$", "脚部", text)
             if boxes and all(box.confidence >= .9 for box in boxes) and re.fullmatch(pattern,text):
                 return text
-        raise Unclear("无法可靠核实文字：" + text[:30])
+        raise Unclear(self.tr("无法可靠核实文字：{text}").format(text=text[:30]))
 
     def part(self, s):
         require(s.page() == "list", "未返回闪光列表", Unclear)
@@ -590,7 +601,7 @@ class FlashTask(MyBaseTask):
     def enter(self):
         page = self.stable(self.start_page)
         require(page, "当前页面无法开始整理，请先返回大世界")
-        self.log_info("从" + page + "开始整理祝福闪光")
+        self.log_info(self.tr("从{page}开始整理祝福闪光").format(page=self.tr(page)))
         if page == "祝福闪光":
             return
         if page == "大世界":
@@ -618,7 +629,8 @@ class FlashTask(MyBaseTask):
 
     def check_funds(self, coins):
         needed = 72000 + self.coin_reserve
-        require(coins >= needed, f"金币不足，当前 {coins:,}，还差 {needed-coins:,}，已停止强化")
+        require(coins >= needed, self.tr("金币不足，当前 {coins}，还差 {needed}，已停止强化").format(
+            coins=f"{coins:,}", needed=f"{needed-coins:,}"))
 
     def preview(self, s, part, ready=False):
         if ready:
@@ -723,7 +735,7 @@ class FlashTask(MyBaseTask):
         coins = self.stable(self.balance)
         self.check_funds(coins)
         self.prepare_materials(item, colors)
-        self.log_info(item.key+" 已确认仅放入四星及以下素材")
+        self.log_info(self.tr("{item} 已确认仅放入四星及以下素材").format(item=item.key))
         self.tap(1696,761)
         try:
             self.hover()
@@ -732,7 +744,7 @@ class FlashTask(MyBaseTask):
         try:
             loaded = self.stable(lambda s:self.preview(s,item.part,True), self.preview_key, resume_focus=True)
         except Unclear as exc:
-            raise InsufficientMaterials(f"放入后未能核实材料和 10 级预览，未提交强化。{exc}") from exc
+            raise InsufficientMaterials(self.tr("放入后未能核实材料和 10 级预览，未提交强化。{reason}").format(reason=exc)) from exc
         require(self.preview_key(loaded)==self.preview_key((item.name,colors)),
                 "放入后目标或勾选变化")
         icon = None
@@ -772,7 +784,7 @@ class FlashTask(MyBaseTask):
             except ClickBlocked as blocked:
                 # 只处理明确发生在点击前的遮挡。已进入输入层时即使失焦也不重发。
                 point = blocked.point
-                self.log_info(item.key+" 升级按钮被遮挡，尚未点击")
+                self.log_info(self.tr("{item} 升级按钮被遮挡，尚未点击").format(item=item.key))
         self.book.pending(None)
         raise Pause("升级按钮持续被遮挡，未提交")
 
@@ -792,7 +804,7 @@ class FlashTask(MyBaseTask):
         self.book.data["待核验"] = item.key + " 已显示" + color + "，结果待核验"
         self.book.save()
         require(color in colors,"结果颜色与强化前五格不符，请手动核验")
-        self.log_info(item.key+" 获得"+color+"，核对同色数量")
+        self.log_info(self.tr("{item} 获得{color}，核对同色数量").format(item=item.key, color=self.tr(color)))
         self.tap(515,560,1)
         self.return_after_upgrade(item, colors, color)
 
@@ -826,10 +838,13 @@ class FlashTask(MyBaseTask):
         count = self.stable(advance, resume_focus=True)
         if count is not None and count > 1:
             lock = False
-            self.log_info(f"{item.key} {color}已有 {count} 件，重复普通色，直接返回，不切换锁")
+            self.log_info(self.tr("{item} {color}已有 {count} 件，重复普通色，直接返回，不切换锁").format(
+                item=item.key, color=self.tr(color), count=count))
         else:
             lock = protect(colors,color)
-            self.log_info(f"{item.key} {color}，" + ("保留并核实锁定" if lock else "此前已拥有，不切换锁"))
+            self.log_info(self.tr("{item} {color}，{result}").format(
+                item=item.key, color=self.tr(color),
+                result=self.tr("保留并核实锁定") if lock else self.tr("此前已拥有，不切换锁")))
         # 只返回，绝不按进阶。期间不改变列表选中项。
         require(self.return_to_list()==item.part, "返回后部位不符")
         if lock:
@@ -838,8 +853,10 @@ class FlashTask(MyBaseTask):
                                   completed=item.key+" 已显示"+color+"，结果待核验")
         if not self.wants_upgrade(action):
             self.targets.discard(item.key)
-            self.log_info(item.key + (" 只缺彩色，跳过进阶" if action=="只缺彩色" else " 五色已齐"))
-        self.log_info(f"{item.key} 强化完成，剩余可强化 {self.remaining} 件")
+            self.log_info(self.tr("{item} 只缺彩色，跳过进阶").format(item=item.key) if action=="只缺彩色"
+                      else self.tr("{item} 五色已齐").format(item=item.key))
+        self.log_info(self.tr("{item} 强化完成，剩余可强化 {remaining} 件").format(
+            item=item.key, remaining=self.remaining))
 
     def retain(self, item, rainbow=False):
         seen_closed = False
@@ -869,7 +886,7 @@ class FlashTask(MyBaseTask):
             def closed(s):
                 require(state(s), "尚未确认闭锁，禁止重复点击", Unclear)
             self.stable(closed,frames=12,resume_focus=True)
-        self.log_info(item.key+" 已确认闭锁")
+        self.log_info(self.tr("{item} 已确认闭锁").format(item=item.key))
 
     def detail(self, s):
         require(s.split_count()==0, "分解页已有选择")
@@ -919,12 +936,12 @@ class FlashTask(MyBaseTask):
                         new = after.gray[y+22:y+132,x+6:x+134]
                         require(new.mean() < old.mean()*.87, "目标卡片未变暗，请检查单选")
                     self.stable(receipt)
-                    raise Pause(item.key+" 已单选，预计获得30，最终分解未提交，请核对")
+                    raise Pause(self.tr("{item} 已单选，预计获得30，最终分解未提交，请核对").format(item=item.key))
                 self.hover(1210,580)
             if self.edge(s,True,True):
                 break
             self.turn_page(True, True)
-        raise Pause(item.key+" 未确认可单选副本")
+        raise Pause(self.tr("{item} 未确认可单选副本").format(item=item.key))
 
 
     def turn_page(self, down, split=False):
@@ -1000,7 +1017,7 @@ class FlashTask(MyBaseTask):
         _,old,h = self.thumb(s)
         for attempt in range(3 if bottom else 1):
             if attempt:
-                self.log_info(f"{part}：尚未到底，补拖第{attempt}次")
+                self.log_info(self.tr("{part}：尚未到底，补拖第{attempt}次").format(part=self.tr(part), attempt=attempt))
             self.drag_thumb(s,bottom)
             after = self.screen()
             require(self.part(after)==part,"拖动后部位已变化")
@@ -1075,10 +1092,10 @@ class FlashTask(MyBaseTask):
         require(self.part(s)==part,"部位切换未确认")
         skip = self.resume_index(s)
         if skip:
-            self.log_info(f"{part}：当前页已检查 {skip} 件，继续检查")
+            self.log_info(self.tr("{part}：当前页已检查 {checked} 件，继续检查").format(part=self.tr(part), checked=skip))
         else:
             self._checkpoint = None
-            self.log_info(part+"：从列表底部检查五星零级闪光")
+            self.log_info(self.tr("{part}：从列表底部检查五星零级闪光").format(part=self.tr(part)))
         if not skip and not self.edge(s,True):
             s = self.reposition(s,part,True)
         for _ in range(60):
@@ -1102,12 +1119,12 @@ class FlashTask(MyBaseTask):
                     self._icons[item.key] = icon.copy()
                 if not self.inspect and item.key in self.targets:
                     require(tuple(self.book.rows[item.key]) == tuple(colors),
-                            item.key+" 当前颜色与上次记录不符，请先仅检查")
+                            self.tr("{item} 当前颜色与上次记录不符，请先仅检查").format(item=item.key))
                 action = self.book.update(item,colors)
                 if not self.wants_upgrade(action):
                     self.targets.discard(item.key)
                 if action == "分解":
-                    self.log_info(item.key+" 五色已齐，不再强化")
+                    self.log_info(self.tr("{item} 五色已齐，不再强化").format(item=item.key))
                     if review:
                         require(self.return_to_list()==part, "返回后部位不符")
                         self.single(item,colors)
@@ -1115,7 +1132,9 @@ class FlashTask(MyBaseTask):
                     if not self.inspect and self.config.get("Single Selection") is True:
                         self.review_parts.add(part)
                 else:
-                    self.log_info(item.key+" 缺少"+"、".join(k for k,v in colors.items() if not v))
+                    self.log_info(self.tr("{item} 缺少{colors}").format(
+                        item=item.key,
+                        colors=self.tr("、").join(self.tr(k) for k, v in colors.items() if not v)))
                     if (not review and not self.inspect and self.wants_upgrade(action) and item.key in self.targets
                             and (self.round_done is None or item.key not in self.round_done)):
                         self.upgrade(item,colors)
@@ -1123,7 +1142,7 @@ class FlashTask(MyBaseTask):
                             self.round_done.add(item.key)
                         return True
                     if not self.inspect and self.wants_upgrade(action) and item.key not in self.targets:
-                        self.log_info(item.key+" 本轮首次发现，已记录，暂不强化")
+                        self.log_info(self.tr("{item} 本轮首次发现，已记录，暂不强化").format(item=item.key))
                 require(self.return_to_list()==part, "返回后部位不符")
                 s = self.screen()
                 require(self.part(s)==part, "返回后部位不符")
@@ -1132,7 +1151,7 @@ class FlashTask(MyBaseTask):
                     self._checkpoint = s, index + 1
             skip = 0
             if self.edge(s,False) or self.past_zero(s):
-                self.log_info(part+"：零级区域检查结束")
+                self.log_info(self.tr("{part}：零级区域检查结束").format(part=self.tr(part)))
                 return False
             s = self.reposition(s,part,False)
         raise Pause("未确认零级区域边界，已停止")
@@ -1152,15 +1171,16 @@ class FlashTask(MyBaseTask):
                         if not self.foreground_step(part):
                             break
                         if not self.remaining:
-                            self.info_set("祝福闪光","已达到本次强化上限")
+                            self.info_set("祝福闪光", self.tr("已达到本次强化上限"))
                             return
                 if self.remaining == before:
                     if self.round_done:
                         continue
-                    self.info_set("祝福闪光","没有找到可继续强化的零级副本" if self.targets else "已达到本次收集目标")
+                    self.info_set("祝福闪光", self.tr("没有找到可继续强化的零级副本") if self.targets else self.tr("已达到本次收集目标"))
                     return
-                self.log_info(f"本轮强化 {before-self.remaining} 件，剩余缺色目标 {len(self.targets)} 项")
-            self.info_set("祝福闪光","已达到本次收集目标")
+                self.log_info(self.tr("本轮强化 {done} 件，剩余缺色目标 {left} 项").format(
+                    done=before-self.remaining, left=len(self.targets)))
+            self.info_set("祝福闪光", self.tr("已达到本次收集目标"))
         finally:
             self.round_done = None
             self._icons = {}
@@ -1177,9 +1197,9 @@ class FlashTask(MyBaseTask):
             self.targets = self.known_targets()
             auto = not self.inspect and self.config.get("Auto Dismantle") is True
             if not self.inspect and not auto and not self.targets:
-                self.info_set("祝福闪光","没有符合设置的已知缺色闪光，请先仅检查")
+                self.info_set("祝福闪光", self.tr("没有符合设置的已知缺色闪光，请先仅检查"))
                 return
-            self.info_set("祝福闪光","仅检查" if self.inspect else "处理中")
+            self.info_set("祝福闪光", self.tr("仅检查") if self.inspect else self.tr("处理中"))
             self.sleep(2)
             self.review_parts = set()
             if auto:
@@ -1187,34 +1207,34 @@ class FlashTask(MyBaseTask):
                 cleanup = Dismantle(self)
                 if self.stable(lambda s: s.score("split",111,30) > .8, resume_focus=True):
                     count = cleanup.run(from_split=True)
-                    self.info_set("祝福闪光", f"已分解 {count} 件，未强化")
+                    self.info_set("祝福闪光", self.tr("已分解 {count} 件，未强化").format(count=count))
                     return
             self.foreground_step()
             if auto:
                 count = cleanup.run()
                 if not self.targets:
-                    self.info_set("祝福闪光", f"已分解 {count} 件，没有待强化目标")
+                    self.info_set("祝福闪光", self.tr("已分解 {count} 件，没有待强化目标").format(count=count))
                     return
             if not self.inspect:
                 before = self.remaining
                 self.upgrade_rounds()
                 if auto and self.remaining < before:
                     count += cleanup.run()
-                    self.info_set("已分解", f"{count} 件")
+                    self.info_set("已分解", self.tr("{count} 件").format(count=count))
                 return
             for part in PARTS:
                 while self.foreground_step(part):
                     if not self.remaining:
-                        self.info_set("祝福闪光","已达到本次强化上限")
+                        self.info_set("祝福闪光", self.tr("已达到本次强化上限"))
                         return
-            self.info_set("祝福闪光","检查结束")
-            self.log_info("祝福闪光：头部、手部、脚部检查完成（仅检查）")
+            self.info_set("祝福闪光", self.tr("检查结束"))
+            self.log_info(self.tr("祝福闪光：头部、手部、脚部检查完成（仅检查）"))
         except InsufficientMaterials as exc:
-            self.info_set("祝福闪光","材料无法确认升到10级，已停止")
+            self.info_set("祝福闪光", self.tr("材料无法确认升到10级，已停止"))
             self.log_warning(str(exc))
         except (Pause, OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
-            self.info_set("祝福闪光","未完成")
-            self.log_warning("已停止，未继续操作："+str(exc))
+            self.info_set("祝福闪光", self.tr("未完成"))
+            self.log_warning(self.tr("已停止，未继续操作：{reason}").format(reason=exc))
         finally:
             self._checkpoint = None
             if self.book is not None:

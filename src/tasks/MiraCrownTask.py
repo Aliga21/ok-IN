@@ -34,16 +34,16 @@ class MiraCrownTask(MyBaseTask):  # 奇迹之冠与每日任务独立运行。
 
     def run(self):  # 先查日历，再逐分类检查赛事嘉奖。
         if not self._open_crown_calendar():  # 支持从世界、日历或赛区启动。
-            self.log_warning("无法确认奇想日历，奇迹之冠任务已停止。")  # 保留当前界面。
+            self.log_warning(self.tr("无法确认奇想日历，奇迹之冠任务已停止。"))  # 保留当前界面。
             return  # 不继续猜测入口。
         scores = self._calendar_scores()  # 分别读取搭配赛和巅峰赛。
         for name, score in scores.items():  # 显示两个独立进度。
-            self.info_set(name, f"{score[0]}/{score[1]}" if score else "未识别")  # 不将未知值视为满星。
+            self.info_set(name, f"{score[0]}/{score[1]}" if score else self.tr("未识别"))  # 不将未知值视为满星。
         if all(score and score[0] == score[1] for score in scores.values()):  # 两种赛事均明确满星才提前结束。
-            self.info_set("奇迹之冠", "日历两项均已满星")  # 报告已核验状态。
+            self.info_set("奇迹之冠", self.tr("日历两项均已满星"))  # 报告已核验状态。
             return  # 无需重复挑战。
         if not self._enter_crown():  # 从日历进入大厅，再进入搭配赛总览。
-            self.log_warning("未能进入奇迹之冠分类总览。")  # 明确失败位置。
+            self.log_warning(self.tr("未能进入奇迹之冠分类总览。"))  # 明确失败位置。
             return  # 停止导航。
         visited = set()  # 以完整赛区标题标识分类。
         completed = True  # 聚合每个分类的真实结果。
@@ -52,7 +52,7 @@ class MiraCrownTask(MyBaseTask):  # 奇迹之冠与每日任务独立运行。
             for _ in range(40):  # 仅设异常保护上限，不写死四个分类。
                 title = self._category_title()  # 读取实际选中的分类。
                 if not title:  # 动画或 OCR 异常不能算作检查完成。
-                    self.log_warning("分类标题未识别，尚未完成全部分类检查。")  # 保留可见页面。
+                    self.log_warning(self.tr("分类标题未识别，尚未完成全部分类检查。"))  # 保留可见页面。
                     return  # 停止误操作。
                 if title in traversed:  # 已经绕回本方向处理过的分类。
                     break  # 此方向遍历结束。
@@ -61,7 +61,7 @@ class MiraCrownTask(MyBaseTask):  # 奇迹之冠与每日任务独立运行。
                     visited.add(title)  # 保留已尝试分类。
                     completed = self._inspect_category(title) and completed  # 未满星时只打缺星关卡。
                     if self._category_title() != title:  # 失败后只有返回同一总览才允许继续。
-                        self.log_warning("未能返回赛区，剩余分类尚未检查。")  # 不在副本中切换页签。
+                        self.log_warning(self.tr("未能返回赛区，剩余分类尚未检查。"))  # 不在副本中切换页签。
                         return  # 停止当前运行。
                 if not self._switch_category(direction, title):  # 边界或输入无效时转向另一个方向。
                     break  # 不重复点击同一分类。
@@ -69,11 +69,13 @@ class MiraCrownTask(MyBaseTask):  # 奇迹之冠与每日任务独立运行。
                 completed = False  # 标记仍有未核验分类。
         if len(visited) < 2:  # 当前游戏有多个分类，只看到一个说明切换未核验。
             completed = False  # 防止将输入失效误报为全部完成。
-            self.log_warning("未核验分类切换，请检查前台输入。")  # 提示实际异常。
-        self.info_set("奇迹之冠", f"已检查 {len(visited)} 个分类；" + ("全部场次已挑战" if completed else "仍有未挑战或未核验项目"))  # 汇总实际结果。
+            self.log_warning(self.tr("未核验分类切换，请检查前台输入。"))  # 提示实际异常。
+        self.info_set("奇迹之冠", self.tr("已检查 {count} 个分类；{result}").format(
+            count=len(visited),
+            result=self.tr("全部场次已挑战") if completed else self.tr("仍有未挑战或未核验项目")))  # 汇总实际结果。
         if self._open_crown_calendar():  # 结束时重新核对日历总进度。
             for name, score in self._calendar_scores().items():  # 用结算后的数值更新显示。
-                self.info_set(name, f"{score[0]}/{score[1]}" if score else "未识别")  # 记录真实星数。
+                self.info_set(name, f"{score[0]}/{score[1]}" if score else self.tr("未识别"))  # 记录真实星数。
 
     @staticmethod  # 星数解析可在无设备环境测试。
     def _parse_score(text):  # 只接受有效的当前值和正上限。
@@ -167,7 +169,7 @@ class MiraCrownTask(MyBaseTask):  # 奇迹之冠与每日任务独立运行。
         try:  # 中途停止也要释放鼠标。
             for step in range(1, 21):  # 分帧发送位移，避开框架 PyDirect.swipe 的除零缺陷。
                 if not self.hwnd.is_foreground():  # 防止失焦后向其他应用拖动。
-                    raise RuntimeError("游戏已失去前台焦点")  # 终止当前操作。
+                    raise RuntimeError(self.tr("游戏已失去前台焦点"))  # 终止当前操作。
                 self.move_relative(start + (end - start) * step / 20, 0.64)  # 平滑横移到目标位置。
                 self.sleep(0.025)  # 响应停止并让游戏处理输入。
         finally:  # 任务中断也执行清理。
@@ -188,7 +190,7 @@ class MiraCrownTask(MyBaseTask):  # 奇迹之冠与每日任务独立运行。
                     return False  # 页面不符时停止。
                 score = self.wait_until(self._category_score, time_out=4)  # 核验赛事嘉奖真实星数。
                 if not score:  # 识别不到不能声称完成。
-                    self.info_set(title, "赛事嘉奖未识别")  # 留下明确状态。
+                    self.info_set(title, self.tr("赛事嘉奖未识别"))  # 留下明确状态。
                     return False  # 不猜测是否满星。
                 self.info_set(title, f"{score[0]}/{score[1]}")  # 每次挑战后更新实际星数。
                 if score[0] == score[1]:  # 满星分类无需翻页和重复挑战。
@@ -196,7 +198,7 @@ class MiraCrownTask(MyBaseTask):  # 奇迹之冠与每日任务独立运行。
                 self.sleep(0.8)  # 分类及关卡入场动画结束后再测量门的位置。
                 stages = self._visible_stages()  # 读取当前画布。
                 if not stages:  # 空画面不是翻页终点。
-                    self.log_warning(f"{title}：未识别关卡，未完成检查。")  # 报告识别失败。
+                    self.log_warning(self.tr("{title}：未识别关卡，未完成检查。").format(title=title))  # 报告识别失败。
                     return False  # 保留界面。
                 for stage in stages:  # 记录实际看到的已挑战关卡。
                     if self._crown_stage_was_challenged(stage):  # 一颗星也满足本次推进策略。
@@ -210,7 +212,7 @@ class MiraCrownTask(MyBaseTask):  # 奇迹之冠与每日任务独立运行。
                     if self._activity_click((0.60, 0.75, 0.98, 0.98), START, timeout=4):  # 仅对已解锁场次开始挑战。
                         attempted.add(target.name)  # 已实际挑战的场次不重复尝试。
                         if not self._play_crown_rounds(re.compile(re.escape(title)), 1):  # 每次仅打一场，之后重新核对星数。
-                            self.info_set(title, "挑战或退出未核验")  # 不将提交搭配等同于通关。
+                            self.info_set(title, self.tr("挑战或退出未核验"))  # 不将提交搭配等同于通关。
                             return False  # 不在副本中盲目继续。
                         if not self._restore_category(title):  # 退出可能返回世界，重新打开原分类。
                             return False  # 未恢复时停止。
@@ -219,10 +221,10 @@ class MiraCrownTask(MyBaseTask):  # 奇迹之冠与每日任务独立运行。
                         if after and after[0] > score[0]:  # 获得新星可能解锁后续关卡。
                             locked.clear()  # 重新允许尝试之前锁定的门。
                         else:  # 推荐搭配未提高星数时记录实际结果。
-                            self.log_info(f"{title} {target.name}：已挑战，未新增星数，继续下一关。")  # 按用户要求不追求满星。
+                            self.log_info(self.tr("{title} {stage}：已挑战，未新增星数，继续下一关。").format(title=title, stage=target.name))  # 按用户要求不追求满星。
                         fingerprints.clear()  # 返回总览可能重置横向滚动位置。
                         continue  # 重新核对分数和当前可见场次。
-                    self.log_info("关卡入口未出现开始按钮：" + " | ".join(box.name for box in self.ocr(0.45, 0.15, 0.98, 0.98)))  # 保留实际页面文案诊断版式差异。
+                    self.log_info(self.tr("关卡入口未出现开始按钮：{buttons}").format(buttons=" | ".join(box.name for box in self.ocr(0.45, 0.15, 0.98, 0.98))))  # 保留实际页面文案诊断版式差异。
                     if self._category_title() != title:  # 没有开始按钮的详情页需要关闭。
                         self.send_key("esc", down_time=0.12, after_sleep=0.6)  # 返回已知的关卡总览。
                         if self._category_title() != title:  # 再次核验返回结果。
@@ -234,9 +236,9 @@ class MiraCrownTask(MyBaseTask):  # 奇迹之冠与每日任务独立运行。
                 fingerprints.add(fingerprint)  # 保存已看到的位置。
                 self._drag_stages(direction)  # 前台横向滑动一次。
         if set(range(1, score[1] // 3 + 1)).issubset(checked_stages):  # 已遍历到本赛区全部场次。
-            self.info_set(title, f"{score[0]}/{score[1]}，全部场次已挑战")  # 将挑战完成与满星明确区分。
+            self.info_set(title, self.tr("{current}/{total}，全部场次已挑战").format(current=score[0], total=score[1]))  # 将挑战完成与满星明确区分。
             return True  # 不要求为剩余特殊条件重复挑战。
-        self.log_warning(f"{title}：仍有未挑战或未核验关卡。")  # 保留真实未完成状态。
+        self.log_warning(self.tr("{title}：仍有未挑战或未核验关卡。").format(title=title))  # 保留真实未完成状态。
         return False  # 不把已扫描误报为满星。
 
     @staticmethod  # 提取统一的关卡序号用于遍历去重。
@@ -264,7 +266,7 @@ class MiraCrownTask(MyBaseTask):  # 奇迹之冠与每日任务独立运行。
 
     def _crown_click_relative(self, x, y, down_time=0.12, after_sleep=0):  # 使用实际跨帧按下，避免框架忽略 down_time。
         if not self.hwnd.is_foreground():  # 仅操作游戏前台。
-            raise RuntimeError("游戏已失去前台焦点")  # 不把输入发往其他窗口。
+            raise RuntimeError(self.tr("游戏已失去前台焦点"))  # 不把输入发往其他窗口。
         self.move_relative(x, y)  # 将客户区相对坐标换算为鼠标位置。
         self.sleep(0.08)  # 等待鼠标悬停状态更新。
         self.mouse_down()  # 使用框架 PyDirect 的独立按下操作。
@@ -345,7 +347,7 @@ class MiraCrownTask(MyBaseTask):  # 奇迹之冠与每日任务独立运行。
             if self.ocr(0.004, 0.20, 0.10, 0.27, match=EXIT_INSTANCE):  # 直接回到赛场时使用退出快捷键。
                 return self._exit_crown_instance()  # 该方法核验返回世界。
             self.sleep(0.5)  # 加载或短暂动画期间不盲按键。
-        self.log_warning("结算恢复超时，未识别到可操作的奖励、离开选项或世界界面。")  # 给出实际失败范围。
+        self.log_warning(self.tr("结算恢复超时，未识别到可操作的奖励、离开选项或世界界面。"))  # 给出实际失败范围。
         return False  # 保留画面供诊断。
 
     def _crown_dialogue(self):  # 仅在无限之镜的对话提示出现时翻页。

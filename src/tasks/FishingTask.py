@@ -407,10 +407,10 @@ class FishingTask(AutomaticTask):
                 if session.result:
                     self._wait_for_exit = obs.stage in FISHING_STAGES
                     report = self.log_info if session.result == "获鱼" else self.log_warning
-                    report("自动钓鱼结束：" + session.result)
+                    report(self.tr("自动钓鱼结束：{result}").format(result=self.tr(session.result)))
                     return True
                 if session.stage != previous:
-                    self.log_info("钓鱼阶段：" + session.stage)
+                    self.log_info(self.tr("钓鱼阶段：{stage}").format(stage=self.tr(session.stage)))
                     previous = session.stage
                 if direction != last_direction or now - last_log >= 1:
                     last_direction = direction
@@ -421,7 +421,7 @@ class FishingTask(AutomaticTask):
                     break
                 if not self._delay(max(.01, min(.06, float(self.config["Pull Loop Interval Ms"]) / 1000))):
                     break
-            self.log_info("任务停止、暂停或游戏失去焦点，已停止钓鱼。")
+            self.log_info(self.tr("任务停止、暂停或游戏失去焦点，已停止钓鱼。"))
             return False
         finally:
             done.set()
