@@ -370,6 +370,1257 @@ msgstr ""
 msgid "Collect Rainbow"
 msgstr "Collect Rainbow"
 
+msgid "已按4星及以下素材分解一次"
+msgstr "Dismantled once with 4-star or lower materials"
+
+msgid "分解列表已有素材或预览数量不明，请手动清空后重试。"
+msgstr "The dismantle list already holds materials or an unclear quantity. Clear it manually and retry."
+
+msgid "没有可分解的四星及以下素材，请手动分解。"
+msgstr "No 4-star or lower materials to dismantle. Dismantle manually."
+
+msgid "分解结果未核验，请手动检查；不重复提交。"
+msgstr "Dismantle result not verified. Check manually; nothing was resubmitted."
+
+msgid "已快速挑战一次并领取奖励"
+msgstr "Quick Challenge completed once and reward claimed"
+
+msgid "祝福闪光：未核验单次40体力，不确认兑换。"
+msgstr "Eureka: single run for 40 energy not verified. Exchange not confirmed."
+
+msgid "祝福闪光容量仍不足或分解未核验，请手动分解后重试。"
+msgstr "Eureka capacity is still insufficient or the dismantle was not verified. Dismantle manually and retry."
+
+msgid "分解后未能返回日历，请手动返回。"
+msgstr "Could not return to the calendar after dismantling. Return manually."
+
+msgid "分解后重试仍未成功，请手动分解或检查奖励领取状态。"
+msgstr "The retry after dismantling failed. Dismantle manually or check the reward status."
+
+msgid "活动点击时游戏不在前台。"
+msgstr "The game was not in the foreground during the activity click."
+
+msgid "已领完 3/3"
+msgstr "All 3/3 claimed"
+
+msgid "剩余 {remaining}/3"
+msgstr "{remaining}/3 left"
+
+msgid "无畏心芒试炼仍剩 {remaining}/3 次奖励。"
+msgstr "Fearless Heart Trial still has {remaining}/3 rewards."
+
+msgid "无畏心芒试炼兑换框的次数或体力消耗未核验。"
+msgstr "Fearless Heart Trial exchange count or energy cost not verified."
+
+msgid "上下滚动后仍未找到副本条目：{labels}"
+msgstr "Realm entry not found after scrolling: {labels}"
+
+msgid "星海锚点图标已搜索，未核验目的地：{place}"
+msgstr "Sea of Stars anchors searched, destination not verified: {place}"
+
+msgid "检查游戏状态"
+msgstr "Checking game state"
+
+msgid "无畏心芒试炼"
+msgstr "Fearless Heart Trial"
+
+msgid "无畏心芒试炼未能核验，继续前先确认奇想日历。"
+msgstr "Fearless Heart Trial could not be verified. Confirm the Whim Calendar before continuing."
+
+msgid "已领取月卡奖励并返回游戏。"
+msgstr "Monthly gift claimed; back in the game."
+
+msgid "月卡弹窗阻挡奇想日历，请先处理弹窗后再巡检。"
+msgstr "The monthly gift popup is blocking the Whim Calendar. Close it before inspecting."
+
+msgid "已尝试开启月卡宝藏罐，但未确认奖励画面。"
+msgstr "Tried to open the monthly treasure jar, but the reward screen was not confirmed."
+
+msgid "已显示月卡奖励，但未找到关闭提示。"
+msgstr "Monthly gift reward shown, but no close prompt was found."
+
+msgid "月卡奖励已显示，但奖励界面仍未关闭。"
+msgstr "Monthly gift reward shown, but the reward screen is still open."
+
+msgid "未打开美鸭梨菜单，无法检查挖掘。"
+msgstr "The Pear-Pal menu did not open, so digging cannot be checked."
+
+msgid "当前美鸭梨菜单未显示挖掘入口。"
+msgstr "The Pear-Pal menu did not show the digging entry."
+
+msgid "未进入美鸭梨挖掘页面。"
+msgstr "Did not enter the Pear-Pal digging page."
+
+msgid "美鸭梨挖掘没有待收获的队列。"
+msgstr "No finished digging queue to harvest."
+
+msgid "挖掘中 {used}/{total}"
+msgstr "Digging {used}/{total}"
+
+msgid "未确认美鸭梨挖掘的收获结果。"
+msgstr "Digging harvest result not confirmed."
+
+msgid "未确认美鸭梨再次挖掘的按钮或队列数量。"
+msgstr "The Dig Again button or the queue count was not confirmed."
+
+msgid "已操作再次挖掘，但未确认队列恢复到 {target} 项。"
+msgstr "Dig Again was clicked, but the queue did not return to {target} items."
+
+msgid "美鸭梨挖掘已收获并续挖，队列 {used}/{total}。"
+msgstr "Digging harvested and restarted; queue {used}/{total}."
+
+msgid "未确认从美鸭梨挖掘返回菜单。"
+msgstr "Could not confirm the return from Pear-Pal digging to the menu."
+
+msgid "美鸭梨菜单未关闭。"
+msgstr "The Pear-Pal menu is still open."
+
+msgid "未打开奇迹之旅，未核验通行证奖励。"
+msgstr "Mira Journey did not open; pass rewards not verified."
+
+msgid "未识别到奇迹之旅的旅行任务页。"
+msgstr "Mira Journey task page not recognized."
+
+msgid "未识别到奇迹之旅的{page}。"
+msgstr "Mira Journey {page} not recognized."
+
+msgid "未识别到奇迹之旅的旅行秘宝页。"
+msgstr "Mira Journey treasure page not recognized."
+
+msgid "奇迹之旅{page}页失去焦点或被覆盖。"
+msgstr "Mira Journey {page} page lost focus or was covered."
+
+msgid "奇迹之旅{page}未显示可领奖励。"
+msgstr "Mira Journey {page} shows no claimable rewards."
+
+msgid "已领取奇迹之旅{page}奖励。"
+msgstr "Claimed Mira Journey {page} rewards."
+
+msgid "未确认奇迹之旅{page}领奖完成。"
+msgstr "Mira Journey {page} claim completion not confirmed."
+
+msgid "素材激化后未能返回日历，后续领奖已暂停。"
+msgstr "Could not return to the calendar after Material Escalation. Reward claiming paused."
+
+msgid "等待心芒试炼核验，暂不消耗剩余体力"
+msgstr "Waiting for Heart Trial verification; spare energy is not used yet"
+
+msgid "每周免费礼包"
+msgstr "Weekly Free Gift"
+
+msgid "祝福闪光快速挑战未完成，保留真实每日积分。"
+msgstr "Eureka Quick Challenge did not complete. Real daily score kept."
+
+msgid "{page}当前 {score}/500，仍有待完成的任务。"
+msgstr "{page} is at {score}/500 with tasks still unfinished."
+
+msgid "{page}积分已达 500/500。"
+msgstr "{page} reached 500/500 points."
+
+msgid "星海任务未执行完成，匹配规则 {pattern}。"
+msgstr "Sea of Stars task did not finish; matching rule {pattern}."
+
+msgid "奖励操作后离开了{page}页，未核验剩余奖励。"
+msgstr "Left the {page} page during reward claiming. Remaining rewards not verified."
+
+msgid "点击后仍检测到同一档奖励，已停止重复点击。"
+msgstr "The same reward tier is still detected after clicking. Stopped clicking it again."
+
+msgid "{page}领奖后未能恢复详情，奖励状态未核验。"
+msgstr "Could not restore the {page} details after claiming. Reward status not verified."
+
+msgid "{page}读取到 {found}/{total} 条不同任务说明。"
+msgstr "{page} read {found}/{total} distinct task descriptions."
+
+msgid "未核验{name}弹窗。"
+msgstr "{name} popup not verified."
+
+msgid "无法核验「{page}」页面或进度，请查看当前界面。"
+msgstr "Could not verify the \"{page}\" page or progress. Check the current screen."
+
+msgid "未确认进入相机，跳过拍照。"
+msgstr "Camera not confirmed. Skipping the photo."
+
+msgid "未能操作进服入口，请检查游戏窗口或手动进服。"
+msgstr "Could not use the enter-game button. Check the game window or enter manually."
+
+msgid "点击后仍停在进服页，请检查游戏是否接收输入。"
+msgstr "Still on the enter-game screen after clicking. Check whether the game receives input."
+
+msgid "任务停止、暂停或游戏失去焦点，已停止钓鱼。"
+msgstr "Task stopped, paused, or the game lost focus. Fishing stopped."
+
+msgid "自动钓鱼结束：{result}"
+msgstr "Fishing finished: {result}"
+
+msgid "钓鱼阶段：{stage}"
+msgstr "Fishing stage: {stage}"
+
+msgid "等待"
+msgstr "Waiting"
+
+msgid "咬钩"
+msgstr "Bite"
+
+msgid "拉扯"
+msgstr "Pulling"
+
+msgid "收线"
+msgstr "Reeling"
+
+msgid "动画"
+msgstr "Animation"
+
+msgid "获鱼"
+msgstr "Caught"
+
+msgid "失败"
+msgstr "Failed"
+
+msgid "等待超时"
+msgstr "Waiting timed out"
+
+msgid "咬钩超时"
+msgstr "Bite timed out"
+
+msgid "拉扯超时"
+msgstr "Pulling timed out"
+
+msgid "收线超时"
+msgstr "Reeling timed out"
+
+msgid "动画超时"
+msgstr "Animation timed out"
+
+msgid "未能确认拉扯进展"
+msgstr "Could not confirm pull progress"
+
+msgid "等待中钓鱼界面消失，未确认获鱼"
+msgstr "The fishing UI disappeared while waiting; catch not confirmed"
+
+msgid "画面不明确，未确认获鱼"
+msgstr "The screen was unclear; catch not confirmed"
+
+msgid "第{index}件勾选、图案或等级不符，未提交分解"
+msgstr "Item {index}: checkbox, icon, or level mismatch. Dismantle not submitted."
+
+msgid "提交分解 {count} 件，{items}"
+msgstr "Submitting {count} item(s) for dismantling: {items}"
+
+msgid "{count} 件分解完成，粒子 {before} → {after}"
+msgstr "Dismantled {count} item(s); particles {before} → {after}"
+
+msgid "仍在粒子奖励页，再按一次 F 返回"
+msgstr "Still on the particle reward page; press F again to go back"
+
+msgid "10级卡片已上锁或锁标不清，已跳过"
+msgstr "A level-10 card is locked or its lock icon is unclear. Skipped."
+
+msgid "自动分解结束，共分解 {count} 件，获得 {particles} 个闪光粒子"
+msgstr "Auto dismantle finished: {count} item(s), {particles} Eureka particles"
+
+msgid "{item} 已保护"
+msgstr "{item} protected"
+
+msgid "祝福闪光"
+msgstr "Eureka"
+
+msgid "美鸭梨"
+msgstr "Pear-Pal"
+
+msgid "大世界"
+msgstr "Overworld"
+
+msgid "头部"
+msgstr "Head"
+
+msgid "手部"
+msgstr "Hands"
+
+msgid "脚部"
+msgstr "Feet"
+
+msgid "红色"
+msgstr "Red"
+
+msgid "黄色"
+msgstr "Yellow"
+
+msgid "绿色"
+msgstr "Green"
+
+msgid "蓝色"
+msgstr "Blue"
+
+msgid "紫色"
+msgstr "Purple"
+
+msgid "粉色"
+msgstr "Pink"
+
+msgid "白色"
+msgstr "White"
+
+msgid "彩色"
+msgstr "Rainbow"
+
+msgid "、"
+msgstr ", "
+
+msgid "等待游戏回到前台"
+msgstr "Waiting for the game to return to the foreground"
+
+msgid "游戏被切走或遮挡，已暂停操作。请在两分钟内切回游戏，任务会自动继续。"
+msgstr "The game was switched away or covered. Actions paused. Switch back within two minutes and the task continues automatically."
+
+msgid "{part} {reason}，重新检查列表（{rescans}/2）"
+msgstr "{part} {reason} Re-checking the list ({rescans}/2)"
+
+msgid "画面已稳定，继续处理"
+msgstr "Screen is stable; continuing"
+
+msgid "正在重新核对画面（{frame}/{frames}），不会重复点击"
+msgstr "Re-checking the screen ({frame}/{frames}); clicks are not repeated"
+
+msgid "{reason}，重新核验后再操作"
+msgstr "{reason} Re-verifying before acting."
+
+msgid "无法可靠核实文字：{text}"
+msgstr "Could not reliably verify the text: {text}"
+
+msgid "从{page}开始整理祝福闪光"
+msgstr "Organizing Eurekas starting from {page}"
+
+msgid "金币不足，当前 {coins}，还差 {needed}，已停止强化"
+msgstr "Not enough coins: {coins} available, {needed} short. Upgrading stopped."
+
+msgid "{item} 已确认仅放入四星及以下素材"
+msgstr "{item}: confirmed only 4-star or lower materials were inserted"
+
+msgid "放入后未能核实材料和 10 级预览，未提交强化。{reason}"
+msgstr "Could not verify the materials and level-10 preview after inserting. Upgrade not submitted. {reason}"
+
+msgid "{item} 升级按钮被遮挡，尚未点击"
+msgstr "{item} upgrade button was covered; not clicked yet"
+
+msgid "{item} 获得{color}，核对同色数量"
+msgstr "{item} obtained {color}; checking the same-color count"
+
+msgid "{item} {color}已有 {count} 件，重复普通色，直接返回，不切换锁"
+msgstr "{item} {color} already owned ({count}). Duplicate ordinary color; going back without changing the lock."
+
+msgid "{item} {color}，{result}"
+msgstr "{item} {color}: {result}"
+
+msgid "保留并核实锁定"
+msgstr "kept and lock verified"
+
+msgid "此前已拥有，不切换锁"
+msgstr "already owned, lock left unchanged"
+
+msgid "{item} 只缺彩色，跳过进阶"
+msgstr "{item} only missing the rainbow color; skipping advance"
+
+msgid "{item} 五色已齐"
+msgstr "{item} has all five colors"
+
+msgid "{item} 强化完成，剩余可强化 {remaining} 件"
+msgstr "{item} upgrade complete; {remaining} more can be upgraded"
+
+msgid "{item} 已确认闭锁"
+msgstr "{item} confirmed locked"
+
+msgid "{item} 已单选，预计获得30，最终分解未提交，请核对"
+msgstr "{item}: single-selected, about 30 expected. The final dismantle was not submitted; please check."
+
+msgid "{item} 未确认可单选副本"
+msgstr "{item}: no single-select duplicate confirmed"
+
+msgid "{part}：尚未到底，补拖第{attempt}次"
+msgstr "{part}: not at the bottom yet; extra drag {attempt}"
+
+msgid "{part}：当前页已检查 {checked} 件，继续检查"
+msgstr "{part}: {checked} items checked on this page; continuing"
+
+msgid "{part}：从列表底部检查五星零级闪光"
+msgstr "{part}: checking 5-star level-0 Eurekas from the bottom of the list"
+
+msgid "{item} 五色已齐，不再强化"
+msgstr "{item} has all five colors; no more upgrades"
+
+msgid "{item} 缺少{colors}"
+msgstr "{item} missing {colors}"
+
+msgid "{item} 本轮首次发现，已记录，暂不强化"
+msgstr "{item} first seen this run; recorded but not upgraded yet"
+
+msgid "{part}：零级区域检查结束"
+msgstr "{part}: level-0 area check finished"
+
+msgid "已达到本次强化上限"
+msgstr "Upgrade limit for this run reached"
+
+msgid "已达到本次收集目标"
+msgstr "Collection target for this run reached"
+
+msgid "没有找到可继续强化的零级副本"
+msgstr "No further level-0 duplicate could be upgraded"
+
+msgid "本轮强化 {done} 件，剩余缺色目标 {left} 项"
+msgstr "Upgraded {done} this round; {left} missing-color targets remain"
+
+msgid "没有符合设置的已知缺色闪光，请先仅检查"
+msgstr "No known Eureka with missing colors matches the settings. Run Inspect Only first."
+
+msgid "仅检查"
+msgstr "Inspect only"
+
+msgid "处理中"
+msgstr "Processing"
+
+msgid "已分解 {count} 件，未强化"
+msgstr "Dismantled {count} item(s) without upgrading"
+
+msgid "已分解 {count} 件，没有待强化目标"
+msgstr "Dismantled {count} item(s); no upgrade targets left"
+
+msgid "检查结束"
+msgstr "Check finished"
+
+msgid "祝福闪光：头部、手部、脚部检查完成（仅检查）"
+msgstr "Eureka: head, hands, and feet checked (inspect only)"
+
+msgid "材料无法确认升到10级，已停止"
+msgstr "Materials cannot be confirmed to reach level 10. Stopped."
+
+msgid "未完成"
+msgstr "Not finished"
+
+msgid "已停止，未继续操作：{reason}"
+msgstr "Stopped; no further actions: {reason}"
+
+msgid "{item} 当前颜色与上次记录不符，请先仅检查"
+msgstr "{item}: the current color differs from the last record. Run Inspect Only first."
+
+msgid "游戏已回到前台，正在重新核对画面"
+msgstr "The game is back in the foreground; re-checking the screen"
+
+msgid "第{slot}格勾选状态不明确（{score}）"
+msgstr "Slot {slot} checkbox state is unclear ({score})"
+
+msgid "Detected '{name}' at ({x}, {y}), verifying... 检测到登录按钮，验证中..."
+msgstr "Detected '{name}' at ({x}, {y}), verifying..."
+
+msgid "Detected agreement dialog, clicking... 检测到协议弹窗，点击中..."
+msgstr "Detected the agreement dialog, clicking..."
+
+msgid "Clicking at screen ({x}, {y})... 点击中..."
+msgstr "Clicking at screen ({x}, {y})..."
+
+msgid "游戏窗口未在前台，跳过本次点击。"
+msgstr "The game window is not in the foreground; skipping this click."
+
+msgid "无法获取坐标。"
+msgstr "Could not get the coordinates."
+
+msgid "点击已执行。"
+msgstr "Click executed."
+
+msgid "协议已同意。"
+msgstr "Agreement accepted."
+
+msgid "检测错误：{reason}"
+msgstr "Detection error: {reason}"
+
+msgid "无窗口句柄。"
+msgstr "No window handle."
+
+msgid "窗口已在前台。"
+msgstr "The window is in the foreground."
+
+msgid "窗口不在前台，强制激活中..."
+msgstr "The window is not in the foreground; forcing activation..."
+
+msgid "正在恢复游戏窗口……"
+msgstr "Restoring the game window..."
+
+msgid "已尝试显示游戏窗口"
+msgstr "Tried to show the game window"
+
+msgid "无法将游戏窗口前置。"
+msgstr "Could not bring the game window to the foreground."
+
+msgid "窗口激活异常：{reason}"
+msgstr "Window activation error: {reason}"
+
+msgid "已按下鼠标"
+msgstr "Mouse button pressed"
+
+msgid "已松开鼠标"
+msgstr "Mouse button released"
+
+msgid "暂时没有找到游戏窗口。"
+msgstr "The game window was not found yet."
+
+msgid "素材激化"
+msgstr "Material Escalation"
+
+msgid "兑换设置有误，已跳过"
+msgstr "The exchange settings are invalid. Skipped."
+
+msgid "剩余体力不足或未确认"
+msgstr "Not enough spare energy or not confirmed"
+
+msgid "激化最大数量的体力开销未核验，未确认。"
+msgstr "The maximum escalation energy cost was not verified. Not confirmed."
+
+msgid "激化已提交但未确认结算，请检查奖励；本次不重复提交。"
+msgstr "Escalation was submitted but the result was not confirmed. Check the reward; nothing is resubmitted."
+
+msgid "用库存为 {name} 的材料兑换{product}。"
+msgstr "Exchanging {product} using {name} from the stock."
+
+msgid "素材激化已核验：{product}，剩余体力{available}，本次消耗{cost}。"
+msgstr "Material Escalation verified: {product}, {available} energy left, {cost} used."
+
+msgid "{reason}，已跳过"
+msgstr "{reason} Skipped."
+
+msgid "未确认兑换目标为{product}"
+msgstr "The exchange target {product} was not confirmed"
+
+msgid "未找到库存{limit}的材料"
+msgstr "No material with stock {limit} was found"
+
+msgid "{product}：已激化，奖励已核验"
+msgstr "{product}: escalated; reward verified"
+
+msgid "{product}：已激化，消耗{cost}体力"
+msgstr "{product}: escalated; {cost} energy used"
+
+msgid "≥ {pieces} 件"
+msgstr "≥ {pieces} items"
+
+msgid "≥ {weight} kg"
+msgstr "≥ {weight} kg"
+
+msgid "{first} 或 {second}"
+msgstr "{first} or {second}"
+
+msgid "奇迹之冠"
+msgstr "Mira Crown"
+
+msgid "搭配赛"
+msgstr "Styling Contest"
+
+msgid "巅峰赛"
+msgstr "Pinnacle Contest"
+
+msgid "未识别"
+msgstr "Not recognized"
+
+msgid "无法确认奇想日历，奇迹之冠任务已停止。"
+msgstr "Could not confirm the Whim Calendar. Mira Crown task stopped."
+
+msgid "日历两项均已满星"
+msgstr "Both calendar categories are at full stars"
+
+msgid "未能进入奇迹之冠分类总览。"
+msgstr "Could not enter the Mira Crown category overview."
+
+msgid "分类标题未识别，尚未完成全部分类检查。"
+msgstr "The category title was not recognized; not all categories were checked."
+
+msgid "未能返回赛区，剩余分类尚未检查。"
+msgstr "Could not return to the category; the remaining categories were not checked."
+
+msgid "未核验分类切换，请检查前台输入。"
+msgstr "Category switching was not verified. Check foreground input."
+
+msgid "已检查 {count} 个分类；{result}"
+msgstr "Checked {count} categories; {result}"
+
+msgid "全部场次已挑战"
+msgstr "all stages played"
+
+msgid "仍有未挑战或未核验项目"
+msgstr "stages still unplayed or unverified"
+
+msgid "赛事嘉奖未识别"
+msgstr "Contest reward not recognized"
+
+msgid "{title}：未识别关卡，未完成检查。"
+msgstr "{title}: no stage recognized; the check is incomplete."
+
+msgid "挑战或退出未核验"
+msgstr "Challenge or exit not verified"
+
+msgid "{title} {stage}：已挑战，未新增星数，继续下一关。"
+msgstr "{title} {stage}: played without new stars; continuing to the next stage."
+
+msgid "关卡入口未出现开始按钮：{buttons}"
+msgstr "No start button appeared on the stage entry: {buttons}"
+
+msgid "{current}/{total}，全部场次已挑战"
+msgstr "{current}/{total}, all stages played"
+
+msgid "{title}：仍有未挑战或未核验关卡。"
+msgstr "{title}: stages are still unplayed or unverified."
+
+msgid "结算恢复超时，未识别到可操作的奖励、离开选项或世界界面。"
+msgstr "Result recovery timed out; no reward, leave option, or world screen was recognized."
+
+msgid "游戏已失去前台焦点"
+msgstr "The game lost foreground focus"
+
+msgid "等待进入演奏界面..."
+msgstr "Waiting for the performance screen..."
+
+msgid "已进入演奏界面。"
+msgstr "Performance screen opened."
+
+msgid "开始弹奏..."
+msgstr "Starting to play..."
+
+msgid "正在导入曲谱..."
+msgstr "Importing the music sheet..."
+
+msgid "未选择乐谱，请先在任务配置的下拉框中选择乐谱。"
+msgstr "No music sheet selected. Choose one in the task settings first."
+
+msgid "未检测到演奏界面，已超时。"
+msgstr "Performance screen not detected; timed out."
+
+msgid "游戏窗口未在前台，放弃弹奏。"
+msgstr "The game window is not in the foreground; skipping playback."
+
+msgid "选择要导入的曲谱"
+msgstr "Select a music sheet to import"
+
+msgid "曲谱文件 (*.mid *.midi);;所有文件 (*)"
+msgstr "Music sheet files (*.mid *.midi);;All files (*)"
+
+msgid "已取消选择曲谱文件。"
+msgstr "Music sheet selection cancelled."
+
+msgid "已松开所有按住的键。"
+msgstr "All held keys released."
+
+msgid "乐谱加载成功：共{count}个步骤。"
+msgstr "Music sheet loaded: {count} steps."
+
+msgid "乐谱弹奏完成。"
+msgstr "Music sheet playback finished."
+
+msgid "乐谱弹奏提前结束。"
+msgstr "Music sheet playback ended early."
+
+msgid "未找到乐谱：{name}"
+msgstr "Music sheet not found: {name}"
+
+msgid "乐谱转换成功，已在任务配置中选择：{name}"
+msgstr "Music sheet converted and selected in the task settings: {name}"
+
+msgid "乐谱没有步骤。"
+msgstr "The music sheet has no steps."
+
+msgid "任务被用户停止。"
+msgstr "Task stopped by the user."
+
+msgid "确认游戏窗口：{hwnd}..."
+msgstr "Confirming the game window: {hwnd}..."
+
+msgid "乐谱文件加载失败：{file}"
+msgstr "Failed to load the music sheet: {file}"
+
+msgid "等待 {seconds} 秒后开始..."
+msgstr "Starting in {seconds} seconds..."
+
+msgid "转换失败：{reason}"
+msgstr "Conversion failed: {reason}"
+
+msgid "已打开乐谱目录：{folder}"
+msgstr "Opened the music sheet folder: {folder}"
+
+msgid "未检测到'退出演奏'，已退出演奏界面，停止弹奏。"
+msgstr "'Exit Performance' was not detected; left the performance screen and stopped playing."
+
+msgid "窗口信息：当前={current}, 目标={target}, 前台={foreground}"
+msgstr "Window info: current={current}, target={target}, foreground={foreground}"
+
+msgid "打开文件选择窗口失败: {reason}"
+msgstr "Failed to open the file dialog: {reason}"
+
+msgid "打开乐谱目录失败：{reason}"
+msgstr "Failed to open the music sheet folder: {reason}"
+
+msgid "无法读取乐谱：{reason}"
+msgstr "Cannot read the music sheet: {reason}"
+
+msgid "加载乐谱出错：{reason}"
+msgstr "Error loading the music sheet: {reason}"
+
+msgid "乐谱文件缺少 演奏内容：{file}"
+msgstr "The music sheet is missing performance content: {file}"
+
+msgid "乐谱文件格式无效：{file}"
+msgstr "Invalid music sheet format: {file}"
+
+msgid "连接游戏窗口失败: {reason}"
+msgstr "Failed to attach to the game window: {reason}"
+
+msgid "已识别剧情跳过提示并发送 F"
+msgstr "Story skip prompt recognized; sent F"
+
+msgid "已识别空白区域继续并发送 F：{text}"
+msgstr "Blank-area continue prompt recognized; sent F: {text}"
+
+msgid "已点击继续提示：{text}"
+msgstr "Continue prompt clicked: {text}"
+
+msgid "入口未核验"
+msgstr "Entry not verified"
+
+msgid "商店未核验"
+msgstr "Shop not verified"
+
+msgid "未找到甄选礼包"
+msgstr "Curated gift pack not found"
+
+msgid "免费详情未核验"
+msgstr "Free pack details not verified"
+
+msgid "已领取免费礼包"
+msgstr "Free pack claimed"
+
+msgid "领取结果未核验"
+msgstr "Claim result not verified"
+
+msgid "已核验免费周礼包本周限购为0，已领取"
+msgstr "Weekly free pack limit is 0 this week; already claimed"
+
+msgid "未找到每周礼包"
+msgstr "Weekly pack not found"
+
+msgid "详情未核验"
+msgstr "Details not verified"
+
+msgid "本周已领取"
+msgstr "Already claimed this week"
+
+msgid "未确认唯一免费按钮"
+msgstr "The unique free button was not confirmed"
+
+msgid "点击后结果未核验"
+msgstr "Result after clicking not verified"
+
+msgid "当前步骤"
+msgstr "Current step"
+
+msgid "已分解"
+msgstr "Dismantled"
+
+msgid "祝福闪光幻境"
+msgstr "Eureka Realm"
+
+msgid "祝福闪光分解"
+msgstr "Eureka Dismantle"
+
+msgid "完成每日心愿和星海任务，领取奖励，续派挖掘，并使用剩余体力。"
+msgstr "Finish daily wishes and Sea of Stars tasks, claim rewards, restart digging, and spend spare energy."
+
+msgid "自动演奏你选择的乐谱。"
+msgstr "Play the music sheet you selected automatically."
+
+msgid "完成尚未挑战的搭配关卡，领取赛事奖励。"
+msgstr "Clear unattempted styling stages and claim contest rewards."
+
+msgid "跳过剧情对话，自动关闭“空白区域继续”提示。"
+msgstr "Skip story dialogue and close the “Click Blank Area to Continue” prompt automatically."
+
+msgid "自动进入游戏。"
+msgstr "Enter the game automatically."
+
+msgid "检查缺色，强化并锁定新颜色，可选自动分解未锁定的五星10级普通色闪光。"
+msgstr "Check missing colors, upgrade and lock new colors, and optionally dismantle unlocked 5-star level-10 ordinary Eurekas."
+
+msgid "每次抛竿后，自动提竿、拉鱼和收线。"
+msgstr "After each cast, hook, pull, and reel automatically."
+
+msgid "选择要演奏的曲子。"
+msgstr "Choose the song to play."
+
+msgid "演奏页面显示的文字，一般不用改。"
+msgstr "Text shown on the performance screen; usually left unchanged."
+
+msgid "退出演奏按钮上的文字，一般不用改。"
+msgstr "Text on the exit-performance button; usually left unchanged."
+
+msgid "一般不用改。"
+msgstr "Usually left unchanged."
+
+msgid "每隔多少秒确认仍在弹琴。"
+msgstr "How often, in seconds, to confirm the performance screen is still open."
+
+msgid "调整演奏速度，1 为原速。"
+msgstr "Playback speed; 1 is the original tempo."
+
+msgid "点击开始后，等待多少秒再弹琴。"
+msgstr "Seconds to wait after starting before playing."
+
+msgid "最多等待多少秒进入弹琴页面。"
+msgstr "Maximum seconds to wait for the performance screen."
+
+msgid "导入曲谱时的最低音，默认 60，一般不用改。"
+msgstr "Lowest note used when importing; default 60, usually left unchanged."
+
+msgid "打开乐谱文件夹"
+msgstr "Open Sheets Folder"
+
+msgid "导入曲谱"
+msgstr "Import Music Sheet"
+
+msgid "开启时只记录缺色。关闭后只强化已有缺色记录的五星零级闪光。"
+msgstr "When on, only records missing colors. When off, upgrades only 5-star level-0 Eurekas already recorded as missing colors."
+
+msgid "关闭时只收集四个普通色。开启后只缺彩色也继续普通强化，受本次上限限制。两种模式都不使用臻彩材料。"
+msgstr "When off, collects only the four ordinary colors. When on, keeps doing ordinary upgrades even when only the rainbow color is missing, within this run's limit. Neither mode uses premium materials."
+
+msgid "本次最多强化几件。新颜色自动锁定，重复普通色直接返回，彩色始终保留并锁定。"
+msgstr "How many items to upgrade this run. New colors are locked automatically, duplicate ordinary colors are skipped, and the rainbow color is always kept and locked."
+
+msgid "关闭只查看后生效。每批最多分解5件未锁定的五星10级普通色，包括只剩一件的颜色。保留彩色。从分解页启动时只分解。"
+msgstr "Applies after Inspect Only is turned off. Dismantles up to 5 unlocked 5-star level-10 ordinary colors per batch, including colors with only one copy. The rainbow color is kept. Starting from the dismantle page only dismantles."
+
+msgid "最多等多少秒让鱼咬钩。"
+msgstr "Maximum seconds to wait for a bite."
+
+msgid "拉鱼超过这个时间就停止本次钓鱼。"
+msgstr "Stop this fishing attempt if pulling takes longer than this."
+
+msgid "鱼长时间没有拉近时停止，避免一直等待。"
+msgstr "Stop when the fish makes no progress for a while instead of waiting forever."
+
+msgid "收线超过这个时间就停止本次钓鱼。"
+msgstr "Stop this fishing attempt if reeling takes longer than this."
+
+msgid "两次自动继续之间至少间隔多少秒。"
+msgstr "Minimum seconds between two automatic continue clicks."
+
+msgid "只查看今天的任务进度，不做任务、不领奖。"
+msgstr "Only read today's progress; do not do tasks or claim rewards."
+
+msgid "允许使用已有的每日任务完成道具。"
+msgstr "Allow using owned daily completion items."
+
+msgid "需要时给一条作品点赞，帮助完成星海任务。"
+msgstr "Like one creation when needed to help finish a Sea of Stars task."
+
+msgid "无限暖暖快捷键"
+msgstr "Infinity Nikki Hotkeys"
+
+msgid "奇想日历"
+msgstr "Whim Calendar"
+
+msgid "地图"
+msgstr "Map"
+
+msgid "商城"
+msgstr "Shop"
+
+msgid "相机"
+msgstr "Camera"
+
+msgid "填写你在无限暖暖中使用的菜单按键；没有改过游戏按键就保持默认。"
+msgstr "Enter the menu keys you use in Infinity Nikki; keep the defaults if you have not changed them."
+
+msgid "本周任务"
+msgstr "Weekly Tasks"
+
+msgid "本期任务"
+msgstr "Season Tasks"
+
+msgid "旅行秘宝"
+msgstr "Journey Treasures"
+
+msgid "逐愿之行"
+msgstr "Wishward Journey"
+
+msgid "星途之证"
+msgstr "Starbound Token"
+
+msgid "{count} 件"
+msgstr "{count} item(s)"
+
+msgid "分解页已有选择，请先清空"
+msgstr "The dismantle page already has selections. Clear them first."
+
+msgid "请按等级排序"
+msgstr "Please sort by level."
+
+msgid "未确认分解页排序"
+msgstr "Dismantle page sort order not confirmed."
+
+msgid "未看到300粒子奖励，请核对分解结果"
+msgstr "No 300-particle reward seen. Check the dismantle result."
+
+msgid "未开启自动分解"
+msgstr "Auto dismantle is off."
+
+msgid "有操作待核验，停止分解"
+msgstr "A previous action is pending verification. Dismantling stopped."
+
+msgid "悬停后物品或锁标不符"
+msgstr "The item or lock icon does not match after hovering."
+
+msgid "未确认本件五星10级详情"
+msgstr "This 5-star level-10 detail was not confirmed."
+
+msgid "名称或部位不完整"
+msgstr "The name or part is incomplete."
+
+msgid "分解数量或位置异常"
+msgstr "The dismantle count or position is abnormal."
+
+msgid "分解页面不符"
+msgstr "This is not the expected dismantle page."
+
+msgid "请先清空材料，按等级倒序排列"
+msgstr "Clear the materials first and sort by level, descending."
+
+msgid "奖励页未退出，请检查游戏"
+msgstr "The reward page did not close. Check the game."
+
+msgid "可能为彩色，未选择"
+msgstr "It may be the rainbow color, so it was not selected."
+
+msgid "分解前余额变化"
+msgstr "The particle balance changed before dismantling."
+
+msgid "未确认未锁定的五星10级闪光"
+msgstr "No unlocked 5-star level-10 Eureka was confirmed."
+
+msgid "分解列表变化"
+msgstr "The dismantle list changed."
+
+msgid "分解前物品变化"
+msgstr "The item changed before dismantling."
+
+msgid "未确认闪光粒子奖励"
+msgstr "The Eureka particle reward was not confirmed."
+
+msgid "分解奖励数量不符"
+msgstr "The dismantle reward amount does not match."
+
+msgid "分解后未确认清空和到账，未再次提交"
+msgstr "After dismantling, the cleared list and credited particles were not confirmed. Nothing was resubmitted."
+
+msgid "请将分解列表移到等级最高处"
+msgstr "Move the dismantle list to the highest level."
+
+msgid "未确认祝福闪光列表"
+msgstr "The Eureka list was not confirmed."
+
+msgid "分解页排序变化"
+msgstr "The dismantle page sort order changed."
+
+msgid "分解列表未移动"
+msgstr "The dismantle list did not move."
+
+msgid "未确认分解页已清空"
+msgstr "The dismantle page is not confirmed as cleared."
+
+msgid "分解时窗口被切走或遮挡，请先核对选择和到账情况"
+msgstr "The window was switched away or covered while dismantling. Check the selections and credited particles first."
+
+msgid "五格勾选记录不完整"
+msgstr "The five-slot checkbox record is incomplete."
+
+msgid "结果颜色与强化前五格不符，请手动核验"
+msgstr "The result color does not match the five slots before upgrading. Verify manually."
+
+msgid "非普通色未锁定五星零级，已保护"
+msgstr "Not an ordinary-color, unlocked 5-star level-0 Eureka. Protected."
+
+msgid "记录结构异常"
+msgstr "The record structure is invalid."
+
+msgid "上次操作尚未核验"
+msgstr "The previous action is not verified yet."
+
+msgid "没有游戏画面"
+msgstr "No game frame."
+
+msgid "请使用至少 720p 的 16:9 游戏窗口"
+msgstr "Use a 16:9 game window of at least 720p."
+
+msgid "请检查页面或弹窗"
+msgstr "Check the current page or popup."
+
+msgid "圆锁状态不明确"
+msgstr "The lock state is unclear."
+
+msgid "预览变暗或窗口被遮挡"
+msgstr "The preview is dim or the window is covered."
+
+msgid "五星满级预览不明确"
+msgstr "The 5-star max-level preview is unclear."
+
+msgid "请先清空升级材料并确认零级"
+msgstr "Clear the upgrade materials first and confirm level 0."
+
+msgid "没有确认四星及以下素材或升级按钮"
+msgstr "4-star-or-lower materials or the upgrade button were not confirmed."
+
+msgid "未确认升级页面"
+msgstr "The upgrade page was not confirmed."
+
+msgid "未确认素材筛选，请手动选择4星及以下素材"
+msgstr "The material filter was not confirmed. Select 4-star-or-lower materials manually."
+
+msgid "不是分解页"
+msgstr "This is not the dismantle page."
+
+msgid "分解选择数量或产出不明"
+msgstr "The dismantle selection count or output is unclear."
+
+msgid "未确认五星零级详情"
+msgstr "The 5-star level-0 detail was not confirmed."
+
+msgid "任务已停止"
+msgstr "The task has stopped."
+
+msgid "游戏窗口已关闭"
+msgstr "The game window is closed."
+
+msgid "游戏窗口已更换，请重新开始"
+msgstr "The game window changed. Start the task again."
+
+msgid "等待游戏回到前台超时，已保留已检查的记录"
+msgstr "Timed out waiting for the game to return to the foreground; checked records were kept."
+
+msgid "画面未稳定，未重复操作"
+msgstr "The screen did not stabilize; no action was repeated."
+
+msgid "未返回闪光列表"
+msgstr "Did not return to the Eureka list."
+
+msgid "无法确认当前部位"
+msgstr "Could not confirm the current part."
+
+msgid "当前页面无法开始整理，请先返回大世界"
+msgstr "Cannot start organizing from this page. Return to the overworld first."
+
+msgid "未确认美鸭梨，请先返回大世界"
+msgstr "Pear-Pal was not confirmed. Return to the overworld first."
+
+msgid "美鸭梨中未找到唯一的祝福闪光入口，请先返回大世界"
+msgstr "No unique Eureka entry was found in Pear-Pal. Return to the overworld first."
+
+msgid "未确认祝福闪光列表，请先返回大世界"
+msgstr "The Eureka list was not confirmed. Return to the overworld first."
+
+msgid "素材选项所在页面不明"
+msgstr "The page with the material options is unclear."
+
+msgid "未找到唯一的4星及以下素材选项，请手动选择"
+msgstr "No unique 4-star-or-lower material option was found. Select it manually."
+
+msgid "素材筛选不明确"
+msgstr "The material filter is unclear."
+
+msgid "预览已变化"
+msgstr "The preview changed."
+
+msgid "不允许强化"
+msgstr "Upgrading is not allowed."
+
+msgid "未确认本轮已知缺色目标"
+msgstr "The known missing-color target for this run was not confirmed."
+
+msgid "普通颜色名称不明确，未强化"
+msgstr "The ordinary color name is unclear; no upgrade was made."
+
+msgid "放入后目标或勾选变化"
+msgstr "The target or checkboxes changed after inserting."
+
+msgid "升级目标或素材已变化"
+msgstr "The upgrade target or materials changed."
+
+msgid "升级按钮持续被遮挡，未提交"
+msgstr "The upgrade button stayed covered; nothing was submitted."
+
+msgid "待核验目标与强化前记录不符"
+msgstr "The pending target does not match the pre-upgrade record."
+
+msgid "未确认当前颜色为10级"
+msgstr "The current color is not confirmed as level 10."
+
+msgid "同色数量未读清，未操作锁"
+msgstr "The same-color count could not be read; the lock was not changed."
+
+msgid "结果与待核验记录不符"
+msgstr "The result does not match the pending record."
+
+msgid "返回后部位不符"
+msgstr "The part does not match after returning."
+
+msgid "分解页已有选择"
+msgstr "The dismantle page already has selections."
+
+msgid "未获准单选"
+msgstr "Single selection is not permitted."
+
+msgid "无法核对列表滚动位置"
+msgstr "Cannot verify the list scroll position."
+
+msgid "补拖两次仍未确认到底，请检查滚动条"
+msgstr "Still not confirmed at the bottom after two extra drags. Check the scroll bar."
+
+msgid "部位切换未确认"
+msgstr "The part switch was not confirmed."
+
+msgid "未确认零级区域边界，已停止"
+msgstr "The level-0 area boundary was not confirmed. Stopped."
+
+msgid "历史五色不完整"
+msgstr "The historical five-color record is incomplete."
+
+msgid "待核验目标已变化，停止保存"
+msgstr "The pending target changed. Saving stopped."
+
+msgid "未确认升级目标"
+msgstr "The upgrade target was not confirmed."
+
+msgid "一键放入后无法确认升到 10 级，已停止，未提交强化"
+msgstr "Could not confirm reaching level 10 after inserting. Stopped; the upgrade was not submitted."
+
+msgid "未确认四星粒子和 0 → 10"
+msgstr "4-star particles and 0 → 10 were not confirmed."
+
+msgid "检查模式禁止修改"
+msgstr "Changes are not allowed in Inspect Only mode."
+
+msgid "部位已变化"
+msgstr "The part changed."
+
+msgid "列表已变化"
+msgstr "The list changed."
+
+msgid "未确认选中未锁定的零级物品"
+msgstr "An unlocked level-0 item is not confirmed as selected."
+
+msgid "没有进入升级页面"
+msgstr "Did not enter the upgrade page."
+
+msgid "等待期间目标、材料或余额发生变化，未提交"
+msgstr "The target, materials, or balance changed while waiting; nothing was submitted."
+
+msgid "未看到升级结果，请核验等级和材料"
+msgstr "No upgrade result was seen. Check the level and materials."
+
+msgid "未确认结果后的进阶页面"
+msgstr "The advance page after the result was not confirmed."
+
+msgid "结果身份不符"
+msgstr "The result identity does not match."
+
+msgid "锁定前部位改变"
+msgstr "The part changed before locking."
+
+msgid "未确认返回后的满级选中状态"
+msgstr "The max-level selection after returning was not confirmed."
+
+msgid "已看到闭锁，锁定状态有冲突，禁止切换锁"
+msgstr "A closed lock was already seen and the lock states conflict, so toggling is disabled."
+
+msgid "满级选中项不明确"
+msgstr "The max-level selection is unclear."
+
+msgid "检查模式禁止锁定"
+msgstr "Locking is not allowed in Inspect Only mode."
+
+msgid "分解前未确认零级未锁定选中项"
+msgstr "Before dismantling, an unlocked level-0 selection was not confirmed."
+
+msgid "未确认唯一副本"
+msgstr "No unique duplicate was confirmed."
+
+msgid "返回列表后选中对象变化"
+msgstr "The selected item changed after returning to the list."
+
+msgid "请清空分解选择"
+msgstr "Clear the dismantle selections."
+
+msgid "拖动后部位已变化"
+msgstr "The part changed after dragging."
+
+msgid "滚动时列表数量发生变化"
+msgstr "The list item count changed while scrolling."
+
+msgid "列表向反方向移动，已停止"
+msgstr "The list moved in the opposite direction. Stopped."
+
+msgid "单次强化上限应在1至100之间"
+msgstr "The per-run upgrade limit must be between 1 and 100."
+
+msgid "上次操作待核验，请先检查记录与游戏"
+msgstr "The previous action is pending verification. Check the records and the game first."
+
+msgid "仍是空材料槽，未确认升到 10 级"
+msgstr "The material slot is still empty; reaching level 10 is not confirmed."
+
+msgid "未确认彩色满级页"
+msgstr "The rainbow max-level page was not confirmed."
+
+msgid "彩色满级页与目标不符"
+msgstr "The rainbow max-level page does not match the target."
+
+msgid "两个锁标不一致"
+msgstr "The two lock icons are inconsistent."
+
+msgid "尚未确认闭锁，禁止重复点击"
+msgstr "A closed lock is not confirmed yet; repeated clicks are disabled."
+
+msgid "等待滚动结束时部位已变化"
+msgstr "The part changed while waiting for scrolling to stop."
+
+msgid "重排后列表尚未稳定"
+msgstr "The list is not stable after reordering."
+
+msgid "列表未移动或翻页过多"
+msgstr "The list did not move, or it paged too far."
+
+msgid "返回后排序变化"
+msgstr "The sort order changed after returning."
+
+msgid "未确认原部位列表，停止重新扫描"
+msgstr "The original part list was not confirmed; re-scanning stopped."
+
+msgid "操作结果待核验，请检查游戏和记录，未重复点击"
+msgstr "The action result is pending verification. Check the game and records; clicks were not repeated."
+
+msgid "分解核验中断，请检查是否已选择物品"
+msgstr "Dismantle verification was interrupted. Check whether items are selected."
+
+msgid "画面变化，未执行操作"
+msgstr "The screen changed; no action was taken."
+
+msgid "分解前详情变化"
+msgstr "The details changed before dismantling."
+
+msgid "切回后未确认闪光列表"
+msgstr "The Eureka list was not confirmed after switching back."
+
+msgid "卡片变化或有锁"
+msgstr "The card changed or is locked."
+
+msgid "单选回执不明确"
+msgstr "The single-selection receipt is unclear."
+
+msgid "目标卡片未变暗，请检查单选"
+msgstr "The target card did not dim. Check the single selection."
+
 msgid "今日 {count} 项检查 · 完成后自动停止"
 msgstr "{count} checks today · stops when finished"
 
@@ -511,9 +1762,6 @@ msgstr "{done} done"
 msgid "开始前请确认「日常设置」中要做的项目，默认只查看进度。"
 msgstr "Check the items you want in Daily settings. By default ok-IN only inspects progress."
 
-msgid "每周免费礼包"
-msgstr "Weekly Free Gift"
-
 msgid "自动登录"
 msgstr "Auto login"
 
@@ -525,12 +1773,6 @@ msgstr "Auto fishing"
 
 msgid "弹琴"
 msgstr "Play music"
-
-msgid "奇迹之冠"
-msgstr "Mira Crown"
-
-msgid "祝福闪光"
-msgstr "Eurekas"
 
 msgid "启动游戏后自动登录"
 msgstr "Sign in after the game starts"

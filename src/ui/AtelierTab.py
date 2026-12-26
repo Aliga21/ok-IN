@@ -25,8 +25,13 @@ QUICK = (("PlayMusicTask", "弹琴", FluentIcon.MUSIC),
          ("MiraCrownTask", "奇迹之冠", FluentIcon.CERTIFICATE),
          ("FlashTask", "祝福闪光", FluentIcon.BRIGHTNESS))
 DONE_WORDS = ("已领取", "已收获", "已检查", "已领完", "已完成", "满星", "已激化",
-              "已跳过", "已分解", "已处理")
-ISSUE_WORDS = ("未显示", "未识别", "未完成", "失败", "错误", "无法", "暂不", "请先", "有误")
+              "已跳过", "已分解", "已处理",
+              "claimed", "harvested", "checked", "completed", "collected", "dismantled",
+              "skipped", "processed")
+ISSUE_WORDS = ("未显示", "未识别", "未完成", "未核验", "未找到", "未确认", "失败", "错误",
+               "无法", "暂不", "请先", "有误",
+               "not found", "not verified", "not checked", "not recognized", "no claim",
+               "failed", "error", "cannot", "unable")
 
 
 def label(text, role):
@@ -470,9 +475,11 @@ class AtelierTab(CustomTab):
             return "running"
         if not value:
             return "pending"
-        if any(word in value for word in ISSUE_WORDS):
+        # 任务值会随语言变化，英文按小写比较。
+        text = value.lower()
+        if any(word in text for word in ISSUE_WORDS):
             return "error"
-        if any(word in value for word in DONE_WORDS):
+        if any(word in text for word in DONE_WORDS):
             return "done"
         if any(ch.isdigit() for ch in value):
             return "done"
@@ -567,7 +574,8 @@ class AtelierTab(CustomTab):
         done = 0
         for index, name in enumerate(STEPS):
             value = str(info.get(name) or "")
-            current = active and step == name
+            # 任务侧写入的步骤名已按当前语言翻译，中英都要能对上。
+            current = active and step in (name, self.tr(name))
             chip_state = self._chip_state(value, current)
             self._set_chip(self.step_chips[name], chip_state,
                            self.tr("进行中") if chip_state == "running"
@@ -594,7 +602,7 @@ class AtelierTab(CustomTab):
         else:
             self.caption.setText(self.tr("尚未开始"))
 
-        notes = [f"{key}  {info[key]}" for key in ("无畏心芒试炼", "素材激化") if info.get(key)]
+        notes = [f"{self.tr(key)}  {info[key]}" for key in ("无畏心芒试炼", "素材激化") if info.get(key)]
         notes.extend(str(info[key]) for key in ("Warning", "Error") if info.get(key))
         if notes:
             self._set_tip(" · ".join(notes), True)

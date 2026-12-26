@@ -48,7 +48,7 @@ class SkipTask(AutomaticTask):  # 常驻检测剧情控件和继续提示。
         story_button = self.ocr(0.86, 0.91, 0.98, 0.975, match=STORY_SKIP, threshold=0.73)  # 查找右下角的 F／鼠标跳过提示。
         if story_button and self.ocr(0.095, 0.018, 0.24, 0.082, match=STORY_MODE) and window.is_foreground():  # 同时确认是剧情播放界面且仍在前台。
             self.send_key("f", down_time=0.06, after_sleep=0.30)  # 用实机显示的快捷键跳过当前句。
-            self.log_info("已识别剧情跳过提示并发送 F")  # 记录动作供实机验证。
+            self.log_info(self.tr("已识别剧情跳过提示并发送 F"))  # 记录动作供实机验证。
             return True  # 已处理当前剧情帧。
         now = time.monotonic()  # 测量继续提示的点击间隔。
         if now - self._last_continue_at < self.config.get("Click Cooldown"):  # 保留原有的继续点击冷却。
@@ -58,7 +58,7 @@ class SkipTask(AutomaticTask):  # 常驻检测剧情控件和继续提示。
         if hint and window.is_foreground():
             self._last_continue_at = now
             self.send_key('f', down_time=.12, after_sleep=.5)
-            self.log_info(f'已识别空白区域继续并发送 F：{hint[0].name}')
+            self.log_info(self.tr('已识别空白区域继续并发送 F：{text}').format(text=hint[0].name))
             return True
         area = self.box_of_screen(  # 根据现有配置构建空白处继续搜索区域。
             self.config.get("OCR Area Left"), self.config.get("OCR Area Top"),  # 读取左边界和上边界。
@@ -69,7 +69,7 @@ class SkipTask(AutomaticTask):  # 常驻检测剧情控件和继续提示。
             return False  # 不发送点击。
         self._last_continue_at = now  # 记录本次继续操作。
         self.click_relative(0.5, 0.5, after_sleep=0.35)  # 延续点击游戏客户区中心的行为。
-        self.log_info(f"已点击继续提示：{continue_boxes[0].name}")  # 记录实际匹配到的文字。
+        self.log_info(self.tr("已点击继续提示：{text}").format(text=continue_boxes[0].name))  # 记录实际匹配到的文字。
         return True  # 已处理继续提示。
 
     def validate_config(self, key, value):

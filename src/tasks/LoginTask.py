@@ -176,10 +176,9 @@ class LoginTask(AutomaticTask):
 
             if matched_boxes:
                 login_match = matched_boxes[0]
-                self.log_info(
-                    f"Detected '{login_match.name}' at ({login_match.x}, {login_match.y}), "
-                    f"verifying... 检测到登录按钮，验证中..."
-                )
+                self.log_info(self.tr(
+                    "Detected '{name}' at ({x}, {y}), verifying... 检测到登录按钮，验证中..."
+                ).format(name=login_match.name, x=login_match.x, y=login_match.y))
 
                 # 等待后二次验证（避免游戏自身动画/流程干扰）
                 self.sleep(verify_time)
@@ -194,7 +193,7 @@ class LoginTask(AutomaticTask):
 
                 # 确保游戏窗口在前台（Whimbox：点击前必须前台，失败则放弃本次点击）
                 if not self._ensure_foreground():
-                    self.log_info("游戏窗口未在前台，跳过本次点击。")
+                    self.log_info(self.tr("游戏窗口未在前台，跳过本次点击。"))
                     return False
 
                 # 计算点击坐标（相对文字框中心，可加偏移微调）
@@ -209,18 +208,18 @@ class LoginTask(AutomaticTask):
                 )
 
                 if screen_x is None:
-                    self.log_info("无法获取坐标。")
+                    self.log_info(self.tr("无法获取坐标。"))
                     return False
 
-                self.log_info(
-                    f"Clicking at screen ({screen_x}, {screen_y})... 点击中..."
-                )
+                self.log_info(self.tr(
+                    "Clicking at screen ({x}, {y})... 点击中..."
+                ).format(x=screen_x, y=screen_y))
 
                 # 执行点击（Whimbox：SetCursorPos + mouse_event）
                 self._whimbox_click(screen_x, screen_y)
                 self.sleep(1.0)
 
-                self.log_info("点击已执行。")
+                self.log_info(self.tr("点击已执行。"))
                 return True
 
             # 检测协议同意弹窗
@@ -228,22 +227,22 @@ class LoginTask(AutomaticTask):
                 agree_boxes = self.find_boxes(texts, match=AGREE_TEXTS, boundary=search_box)
                 if agree_boxes:
                     agree_match = agree_boxes[0]
-                    self.log_info(
-                        f"Detected agreement dialog, clicking... 检测到协议弹窗，点击中..."
-                    )
+                    self.log_info(self.tr(
+                        "Detected agreement dialog, clicking... 检测到协议弹窗，点击中..."
+                    ))
                     # 确保窗口前台后点击
                     if not self._ensure_foreground():
-                        self.log_info("游戏窗口未在前台，跳过本次点击。")
+                        self.log_info(self.tr("游戏窗口未在前台，跳过本次点击。"))
                         return False
                     screen_x, screen_y = self._game_to_screen_coordinates(agree_match, 0.5, 0.5)
                     if screen_x is not None:
                         self._whimbox_click(screen_x, screen_y)
                         self.sleep(1.0)
-                        self.log_info("协议已同意。")
+                        self.log_info(self.tr("协议已同意。"))
                         return True
 
         except Exception as e:
-            self.log_info(f"检测错误：{e}")
+            self.log_info(self.tr("检测错误：{reason}").format(reason=e))
             import traceback
             self.log_debug(traceback.format_exc())
 
@@ -263,7 +262,7 @@ class LoginTask(AutomaticTask):
         """
         hwnd_window = self.hwnd
         if not hwnd_window or not hwnd_window.hwnd:
-            self.log_info("无窗口句柄。")
+            self.log_info(self.tr("无窗口句柄。"))
             return False
 
         hwnd = hwnd_window.hwnd
@@ -271,16 +270,16 @@ class LoginTask(AutomaticTask):
 
         # 情况1: 窗口已在前台，无需激活
         if hwnd_window.is_foreground():
-            self.log_info("窗口已在前台。")
+            self.log_info(self.tr("窗口已在前台。"))
             return True
 
         # 情况2: 窗口不在前台，强制激活（Whimbox set_foreground 实现）
-        self.log_info("窗口不在前台，强制激活中...")
+        self.log_info(self.tr("窗口不在前台，强制激活中..."))
 
         try:
             # 恢复最小化
             if win32gui.IsIconic(hwnd):
-                self.log_info("正在恢复游戏窗口……")
+                self.log_info(self.tr("正在恢复游戏窗口……"))
                 win32gui.ShowWindow(hwnd, win32con.SW_RESTORE)
                 self.sleep(0.3)
 
@@ -310,7 +309,7 @@ class LoginTask(AutomaticTask):
             attached_target = _safe_attach(current_tid, target_tid, True, 'target')
             try:
                 win32gui.SetForegroundWindow(hwnd)
-                self.log_info("已尝试显示游戏窗口")
+                self.log_info(self.tr("已尝试显示游戏窗口"))
             finally:
                 # 无论是否成功都必须分离线程
                 if attached_target:
@@ -324,14 +323,14 @@ class LoginTask(AutomaticTask):
             # 验证是否成功置顶
             current_fg = win32gui.GetForegroundWindow()
             if current_fg == hwnd or hwnd_window.is_foreground():
-                self.log_info("窗口已在前台。")
+                self.log_info(self.tr("窗口已在前台。"))
                 return True
             else:
-                self.log_info(f"无法将游戏窗口前置。")
+                self.log_info(self.tr("无法将游戏窗口前置。"))
                 return False
 
         except Exception as e:
-            self.log_info(f"窗口激活异常：{e}")
+            self.log_info(self.tr("窗口激活异常：{reason}").format(reason=e))
             return False
 
     # ==================== 点击实现（Whimbox 方法） ====================
@@ -367,14 +366,14 @@ class LoginTask(AutomaticTask):
 
         # 步骤4: 发送左键按下事件（mouse_event 注入到系统输入队列）
         win32api.mouse_event(win32con.MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0)
-        self.log_info("已按下鼠标")
+        self.log_info(self.tr("已按下鼠标"))
 
         # 步骤5: 保持按下状态（模拟人类点击时长）
         self.sleep(click_delay)
 
         # 步骤6: 发送左键抬起事件
         win32api.mouse_event(win32con.MOUSEEVENTF_LEFTUP, 0, 0, 0, 0)
-        self.log_info("已松开鼠标")
+        self.log_info(self.tr("已松开鼠标"))
 
         self.log_debug(f"Whimbox click DONE at ({screen_x}, {screen_y})")
 
@@ -398,7 +397,7 @@ class LoginTask(AutomaticTask):
         try:
             hwnd_window = self.hwnd
             if not hwnd_window or not hwnd_window.hwnd:
-                self.log_info("暂时没有找到游戏窗口。")
+                self.log_info(self.tr("暂时没有找到游戏窗口。"))
                 return None, None
 
             hwnd = hwnd_window.hwnd

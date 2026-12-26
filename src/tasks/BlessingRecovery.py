@@ -20,7 +20,7 @@ def clear_overflow_once(task):
         return False
     # 不沿用用户先前可能手动选中的五星素材。
     if not task.ocr(.77,.42,.86,.49, match=re.compile(r'^0$')):
-        task.log_warning('分解列表已有素材或预览数量不明，请手动清空后重试。')
+        task.log_warning(task.tr('分解列表已有素材或预览数量不明，请手动清空后重试。'))
         return False
     if not task.ocr(.64,.68,.83,.74, match=FOUR):
         if not task._activity_click((.64,.68,.83,.74), THREE):
@@ -34,15 +34,15 @@ def clear_overflow_once(task):
     if not task.ocr(.64,.68,.83,.74, match=FOUR):
         return False
     if not task.ocr(.77,.42,.86,.49, match=re.compile(r'^[1-9]\d*$')):
-        task.log_warning('没有可分解的四星及以下素材，请手动分解。')
+        task.log_warning(task.tr('没有可分解的四星及以下素材，请手动分解。'))
         return False
     if not task._activity_click((.82,.88,.99,.97), re.compile(r'^分解$'), delay=1):
         return False
     if not task.wait_ocr(.20,.08,.80,.45, match=['恭喜获得', '分解成功'], time_out=6):
-        task.log_warning('分解结果未核验，请手动检查；不重复提交。')
+        task.log_warning(task.tr('分解结果未核验，请手动检查；不重复提交。'))
         return False
     task.send_key('f', down_time=.12, after_sleep=1)
     if task.ocr(.20,.08,.80,.45, match=['恭喜获得']):
         task.click_relative(.50,.75, after_sleep=1)
-    task.info_set('祝福闪光分解', '已按4星及以下素材分解一次')
+    task.info_set('祝福闪光分解', task.tr('已按4星及以下素材分解一次'))
     return True

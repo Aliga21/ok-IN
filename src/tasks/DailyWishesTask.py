@@ -81,49 +81,49 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
         apply_task_presentation(self)
 
     def run(self):  # 从进服页、世界或日历页运行。
-        self.info_set("当前步骤", "检查游戏状态")
+        self.info_set("当前步骤", self.tr("检查游戏状态"))
         if self.ocr(0.25, 0.67, 0.75, 0.85, match=LOGIN_TEXT):  # 仅在识别到保存角色的入口时尝试自动进服。
             login = self.get_task_by_class(LoginTask)  # 获取已载入用户配置的登录任务。
             if not login or not login.run(accept_agreement=False):  # 复用登录任务的二次校验和点击。
-                self.log_warning("未能操作进服入口，请检查游戏窗口或手动进服。")  # 报告进服失败。
+                self.log_warning(self.tr("未能操作进服入口，请检查游戏窗口或手动进服。"))  # 报告进服失败。
                 return  # 保持在当前页面。
             if not self.wait_until(self._login_closed, time_out=15, settle_time=1.2):  # 等待进服入口持续消失。
-                self.log_warning("点击后仍停在进服页，请检查游戏是否接收输入。")  # 区分输入失败和加载等待。
+                self.log_warning(self.tr("点击后仍停在进服页，请检查游戏是否接收输入。"))  # 区分输入失败和加载等待。
                 return  # 停止向仍在进服页的游戏发送按键。
-        self.info_set("当前步骤", "月卡奖励")
+        self.info_set("当前步骤", self.tr("月卡奖励"))
         if not self._claim_monthly_gift():  # 优先处理已经显示的月卡弹窗。
             return  # 弹窗未处理时不能打开奇想日历。
         if not self.config.get("Inspect Only"):
-            self.info_set("当前步骤", "无畏心芒试炼")
+            self.info_set("当前步骤", self.tr("无畏心芒试炼"))
         if not self.config.get("Inspect Only") and not self._daily_heart_trial():  # 满分后仍需独立清理试炼次数。
-            self.log_warning("无畏心芒试炼未能核验，继续前先确认奇想日历。")  # 记录实际中断步骤。
+            self.log_warning(self.tr("无畏心芒试炼未能核验，继续前先确认奇想日历。"))  # 记录实际中断步骤。
             if not self._recover_daily_calendar():  # 只从已识别的幻境界面返回。
                 return  # 未知状态不继续发送游戏输入。
         for page in (WISHES, STARLIT):  # 依次处理大地图和星海日常。
-            self.info_set("当前步骤", page.name)
+            self.info_set("当前步骤", self.tr(page.name))
             if not self._process_page(page):  # 页面无法确认时停止流程。
                 if self._recover_daily_calendar() and self._process_page(page):
                     continue  # 已知页面恢复后只重试一次。
-                self.log_warning(f"无法核验「{page.name}」页面或进度，请查看当前界面。")  # 报告具体卡住的页面。
+                self.log_warning(self.tr("无法核验「{page}」页面或进度，请查看当前界面。").format(page=self.tr(page.name)))  # 报告具体卡住的页面。
                 return  # 停止后续输入。
         if not self.config.get("Inspect Only"):  # 巡检模式继续跳过所有领奖动作。
-            if self.info.get('无畏心芒试炼') == '已领完 3/3':
-                self.info_set("当前步骤", "素材激化")
+            if self.info.get('无畏心芒试炼') == self.tr('已领完 3/3'):
+                self.info_set("当前步骤", self.tr("素材激化"))
                 exchanged = escalation.escalate_remaining(self)
                 if not self._recover_daily_calendar():
-                    self.log_warning('素材激化后未能返回日历，后续领奖已暂停。')
+                    self.log_warning(self.tr('素材激化后未能返回日历，后续领奖已暂停。'))
                     return
                 if exchanged and not self._process_page(WISHES):
                     return  # 消耗体力后重新核对150体力目标和奖励。
             else:
-                self.info_set('素材激化', '等待心芒试炼核验，暂不消耗剩余体力')
+                self.info_set('素材激化', self.tr('等待心芒试炼核验，暂不消耗剩余体力'))
             if "月卡奖励" not in self.info:  # 没有出现弹窗时也给出本次检查结果。
-                self.info_set("月卡奖励", "未显示领取弹窗")  # 区分领取成功和未出现弹窗。
-            self.info_set("当前步骤", "美鸭梨挖掘")
+                self.info_set("月卡奖励", self.tr("未显示领取弹窗"))  # 区分领取成功和未出现弹窗。
+            self.info_set("当前步骤", self.tr("美鸭梨挖掘"))
             if self._handle_pear_pal_digging():  # 检查已经完成的挖掘并返回世界。
-                self.info_set("当前步骤", "奇迹之旅")
+                self.info_set("当前步骤", self.tr("奇迹之旅"))
                 self._claim_mira_journey()  # 完成日常检查后再领取通行证奖励。
-                self.info_set("当前步骤", "每周免费礼包")
+                self.info_set("当前步骤", self.tr("每周免费礼包"))
                 self._claim_weekly_shop_gift()
 
     def _claim_weekly_shop_gift(self):
@@ -157,22 +157,22 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
         if not reward_visible and not self._sees_monthly_intro():  # 同时验证月卡特有文字或图案。
             return True  # 其他继续提示交给原流程。
         if self.config.get("Inspect Only"):  # 巡检模式保持月卡界面。
-            self.log_warning("月卡弹窗阻挡奇想日历，请先处理弹窗后再巡检。")  # 说明此时无法只读进入日历。
+            self.log_warning(self.tr("月卡弹窗阻挡奇想日历，请先处理弹窗后再巡检。"))  # 说明此时无法只读进入日历。
             return False  # 不发送领奖按键。
         if not reward_visible:  # 第一屏需要先打开宝藏罐。
             self.send_key("f", down_time=0.08, after_sleep=0.7)  # 使用实机显示的前台快捷键。
             if not self.wait_until(self._sees_monthly_reward, time_out=6):  # 确认看到了发放奖励的第二屏。
-                self.log_warning("已尝试开启月卡宝藏罐，但未确认奖励画面。")  # 保留异常界面核对。
+                self.log_warning(self.tr("已尝试开启月卡宝藏罐，但未确认奖励画面。"))  # 保留异常界面核对。
                 return False  # 不盲目连续按键。
         if not self.wait_until(self._monthly_continue_hint, time_out=4):  # 等待第二屏可以关闭。
-            self.log_warning("已显示月卡奖励，但未找到关闭提示。")  # 区分领取和界面关闭问题。
+            self.log_warning(self.tr("已显示月卡奖励，但未找到关闭提示。"))  # 区分领取和界面关闭问题。
             return False  # 不在提示未出现时发键。
         self.send_key("f", down_time=0.08, after_sleep=0.65)  # 关闭确认过的奖励第二屏。
         if not self.wait_until(lambda: not self._sees_monthly_reward(), time_out=5, settle_time=0.35):  # 验证奖励画面已持续消失。
-            self.log_warning("月卡奖励已显示，但奖励界面仍未关闭。")  # 提示日常流程被阻挡。
+            self.log_warning(self.tr("月卡奖励已显示，但奖励界面仍未关闭。"))  # 提示日常流程被阻挡。
             return False  # 保留月卡画面。
-        self.info_set("月卡奖励", "已领取")  # 在每日行程显示结果。
-        self.log_info("已领取月卡奖励并返回游戏。")  # 只在奖励第二屏出现后报告成功。
+        self.info_set("月卡奖励", self.tr("已领取"))  # 在每日行程显示结果。
+        self.log_info(self.tr("已领取月卡奖励并返回游戏。"))  # 只在奖励第二屏出现后报告成功。
         return True  # 继续后续日常。
 
     def _leave_daily_pages(self):  # 从日常详情或日历退出到世界快捷键可用的界面。
@@ -189,15 +189,15 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
             if not self.ocr(0, 0, 0.2, 0.12, match=PEAR_PAL):  # 只有未打开美鸭梨时才按 Esc。
                 self.send_key("esc", down_time=0.08, after_sleep=0.65)  # 打开美鸭梨菜单。
             if not self.wait_ocr(0, 0, 0.2, 0.12, match=PEAR_PAL, time_out=4):  # 核验菜单标题。
-                self.log_warning("未打开美鸭梨菜单，无法检查挖掘。")  # 报告导航失败。
+                self.log_warning(self.tr("未打开美鸭梨菜单，无法检查挖掘。"))  # 报告导航失败。
                 return False  # 当前界面不明。
             entries = self.wait_ocr(0.07, 0.20, 0.54, 0.80, match=DIG_TITLE, time_out=3)  # 只在菜单图标区寻找挖掘。
             if not entries:  # 入口可能仍锁定或处于其他菜单页。
-                self.log_warning("当前美鸭梨菜单未显示挖掘入口。")  # 记录这次未能检查。
+                self.log_warning(self.tr("当前美鸭梨菜单未显示挖掘入口。"))  # 记录这次未能检查。
                 return self._close_pear_pal_menu()  # 退出已知菜单，继续奇迹之旅。
             self.click_box(entries[0], relative_y=-1.5, after_sleep=1.0)  # 点击 OCR 标签上方的挖掘图标。
             if not self.wait_ocr(0, 0, 0.2, 0.12, match=DIG_TITLE, time_out=4):  # 只在确认挖掘页面后继续。
-                self.log_warning("未进入美鸭梨挖掘页面。")  # 报告入口点击失败。
+                self.log_warning(self.tr("未进入美鸭梨挖掘页面。"))  # 报告入口点击失败。
                 return False  # 保留游戏画面。
         expected = None  # 直接从收获弹窗开始时，收获前的数量未知。
         if not self.ocr(0.39, 0.18, 0.61, 0.34, match=DIG_RESULTS):  # 尚未进入收获结算时才检查完成按钮。
@@ -205,28 +205,29 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
             harvest = self.ocr(0.89, 0.68, 0.995, 0.79, match=DIG_HARVEST)  # 可收获时右侧显示“一键收获”。
             if not harvest:  # 没有完成的队列时保持现有安排。
                 if queue is not None:  # 能读取队列时区分挖掘中和空闲。
-                    status = f"挖掘中 {queue[0]}/{queue[1]}" if queue[0] else "队列空闲"  # 显示当前状态。
+                    status = (self.tr("挖掘中 {used}/{total}").format(used=queue[0], total=queue[1])
+                              if queue[0] else self.tr("队列空闲"))  # 显示当前状态。
                     self.info_set("美鸭梨挖掘", status)  # 在任务面板显示状态。
-                self.log_info("美鸭梨挖掘没有待收获的队列。")  # 挖掘中和空闲都无需操作。
+                self.log_info(self.tr("美鸭梨挖掘没有待收获的队列。"))  # 挖掘中和空闲都无需操作。
                 return self._leave_pear_pal_digging()  # 返回世界。
             expected = queue[0] if queue is not None else None  # 续挖后应恢复原有占用数量。
             self.click_relative(0.946, 0.706, after_sleep=1.0)  # 按实机位置点击文字上方的金色收获按钮。
             if not self.wait_ocr(0.39, 0.18, 0.61, 0.34, match=DIG_RESULTS, time_out=5):  # 确认收获结算已打开。
-                self.log_warning("未确认美鸭梨挖掘的收获结果。")  # 避免重复点击收获。
+                self.log_warning(self.tr("未确认美鸭梨挖掘的收获结果。"))  # 避免重复点击收获。
                 return False  # 保留当前画面。
         previous = self._pear_pal_dig_queue()  # 读取收获后仍在挖掘的队列数量。
         actions = self.wait_ocr(0.49, 0.68, 0.68, 0.82, match=DIG_REPEAT, time_out=4)  # 只识别结算弹窗的再次挖掘按钮。
         if previous is None or not actions:  # 需要明确的续挖按钮和作为基线的队列数量。
-            self.log_warning("未确认美鸭梨再次挖掘的按钮或队列数量。")  # 保留收获结算供核对。
+            self.log_warning(self.tr("未确认美鸭梨再次挖掘的按钮或队列数量。"))  # 保留收获结算供核对。
             return False  # 不选择新的挖掘项目。
         target = expected if expected is not None and expected > previous[0] else previous[0] + 1  # 缺少收获前数量时至少确认新增一项。
         self.click_box(actions[0], after_sleep=0.9)  # 续挖刚收获的物资及原时长。
         resumed = self.wait_until(lambda: (current := self._pear_pal_dig_queue()) and current[0] >= target and current, time_out=5)  # 等待队列恢复预期数量。
         if not resumed:  # 结算后队列应回补刚才收获的项目。
-            self.log_warning(f"已操作再次挖掘，但未确认队列恢复到 {target} 项。")  # 程序不将点击等同于续挖成功。
+            self.log_warning(self.tr("已操作再次挖掘，但未确认队列恢复到 {target} 项。").format(target=target))  # 程序不将点击等同于续挖成功。
             return False  # 保留可能出现的提示。
-        self.info_set("美鸭梨挖掘", "已收获并续挖")  # 在日常任务面板报告成功。
-        self.log_info(f"美鸭梨挖掘已收获并续挖，队列 {resumed[0]}/{resumed[1]}。")  # 记录队列验证结果。
+        self.info_set("美鸭梨挖掘", self.tr("已收获并续挖"))  # 在日常任务面板报告成功。
+        self.log_info(self.tr("美鸭梨挖掘已收获并续挖，队列 {used}/{total}。").format(used=resumed[0], total=resumed[1]))  # 记录队列验证结果。
         return self._leave_pear_pal_digging()  # 返回世界并继续通行证。
 
     def _pear_pal_dig_queue(self):  # 读取队列占用数量和上限。
@@ -242,7 +243,7 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
             if self.ocr(0, 0, 0.2, 0.12, match=DIG_TITLE):  # 入场动画可能吞掉首次 Esc。
                 self.click_relative(0.036, 0.047, after_sleep=0.65)  # 点击实机左上角返回箭头。
         if not self.wait_ocr(0, 0, 0.2, 0.12, match=PEAR_PAL, time_out=4):  # 确认已经回到菜单。
-            self.log_warning("未确认从美鸭梨挖掘返回菜单。")  # 报告返回失败。
+            self.log_warning(self.tr("未确认从美鸭梨挖掘返回菜单。"))  # 报告返回失败。
             return False  # 不继续发送快捷键。
         return self._close_pear_pal_menu()  # 关闭已确认的菜单。
 
@@ -250,29 +251,29 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
         self.send_key("esc", down_time=0.08, after_sleep=0.65)  # 返回游戏世界。
         closed = self.wait_until(lambda: not self.ocr(0, 0, 0.2, 0.12, match=PEAR_PAL), time_out=4)  # 等待菜单标题消失。
         if not closed:  # 菜单可能尚未接收按键。
-            self.log_warning("美鸭梨菜单未关闭。")  # 记录界面停留位置。
+            self.log_warning(self.tr("美鸭梨菜单未关闭。"))  # 记录界面停留位置。
         return bool(closed)  # 只有退出菜单后才继续通行证。
 
     def _claim_mira_journey(self):  # 先领旅行任务阅历，再领升级后的旅行秘宝。
         if not self._open_mira_journey():  # 确认通行证页面已打开。
-            self.log_warning("未打开奇迹之旅，未核验通行证奖励。")  # 报告打开失败。
+            self.log_warning(self.tr("未打开奇迹之旅，未核验通行证奖励。"))  # 报告打开失败。
             return  # 不在其他界面点击领奖。
         if not self._open_journey_tab("e", ["旅行任务", "Journey Tasks"], (0.14, 0.34, 0.25, 0.51), WEEKLY_TASKS):  # 用本周任务标签确认旅行任务页。
-            self.log_warning("未识别到奇迹之旅的旅行任务页。")  # 报告任务页定位失败。
+            self.log_warning(self.tr("未识别到奇迹之旅的旅行任务页。"))  # 报告任务页定位失败。
             return  # 避免在未知页继续。
         for name, labels in (("本周任务", WEEKLY_TASKS), ("本期任务", SEASON_TASKS)):  # 分别查看两类任务。
             tabs = self.ocr(0.14, 0.34, 0.25, 0.51, match=labels)  # 将点击限制在左侧任务分类。
             if not tabs:  # 分类无法识别时停止领奖流程。
-                self.log_warning(f"未识别到奇迹之旅的{name}。")  # 记录未核验的分类。
+                self.log_warning(self.tr("未识别到奇迹之旅的{page}。").format(page=self.tr(name)))  # 记录未核验的分类。
                 return  # 不猜测分类位置。
             self.click_box(tabs[0], after_sleep=0.65)  # 前台切换到对应任务分类。
             if not self._claim_journey_page(name):  # 等待本次领取结算。
                 return  # 领取结果未核验时不切换下一页。
         if not self._open_journey_tab("q", ["旅行秘宝", "Journey Treasures"], (0.13, 0.43, 0.23, 0.54), ["旅途序曲", "Journey Overture"]):  # 用奖励档位标签确认秘宝页。
-            self.log_warning("未识别到奇迹之旅的旅行秘宝页。")  # 报告等级奖励页定位失败。
+            self.log_warning(self.tr("未识别到奇迹之旅的旅行秘宝页。"))  # 报告等级奖励页定位失败。
             return  # 避免在旅行任务页误判等级奖励。
         if self._claim_journey_page("旅行秘宝"):  # 领取当前已解锁的等级奖励。
-            self.info_set("奇迹之旅", "已检查可领奖励")  # 为日常任务补充通行证状态。
+            self.info_set("奇迹之旅", self.tr("已检查可领奖励"))  # 为日常任务补充通行证状态。
 
     def _open_mira_journey(self):  # 从已知日常页面返回世界，再按 J。
         if self.ocr(0, 0, 0.20, 0.12, match=JOURNEY_TITLE):  # 兼容已经打开通行证的状态。
@@ -298,20 +299,20 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
 
     def _claim_journey_page(self, name):  # 只处理通行证底部的“一键领取”按钮。
         if not self.ocr(0, 0, 0.20, 0.12, match=JOURNEY_TITLE):  # 点击前再次确认仍处于奇迹之旅。
-            self.log_warning(f"奇迹之旅{name}页失去焦点或被覆盖。")  # 说明无法继续核验。
+            self.log_warning(self.tr("奇迹之旅{page}页失去焦点或被覆盖。").format(page=self.tr(name)))  # 说明无法继续核验。
             return False  # 避免在切换后的界面点击。
         buttons = self.ocr(0.52, 0.86, 0.73, 0.98, match=JOURNEY_CLAIM)  # 领奖按钮在购买入口左侧的独立区域。
         if not buttons:  # 没有可领取内容时实机界面会隐藏按钮。
-            self.log_info(f"奇迹之旅{name}未显示可领奖励。")  # 记录空奖状态。
+            self.log_info(self.tr("奇迹之旅{page}未显示可领奖励。").format(page=self.tr(name)))  # 记录空奖状态。
             return True  # 继续检查其他页签。
         self.click_box(buttons[0], after_sleep=1.0)  # 前台点击一次“一键领取”。
         result = self.wait_until(self._journey_claim_result, time_out=5, settle_time=0.3)  # 等待任务阅历结算或等级奖励弹窗。
         if result == "popup" and self._close_journey_reward_popup():  # 关闭已确认的等级奖励弹窗。
             result = "cleared"  # 弹窗关闭且领取按钮已消失。
         if result == "cleared":  # 确认通行证页面恢复且领取按钮持续消失。
-            self.log_info(f"已领取奇迹之旅{name}奖励。")  # 仅在游戏反馈生效后报告成功。
+            self.log_info(self.tr("已领取奇迹之旅{page}奖励。").format(page=self.tr(name)))  # 仅在游戏反馈生效后报告成功。
             return True  # 继续检查下一页。
-        self.log_warning(f"未确认奇迹之旅{name}领奖完成。")  # 保留失败画面供核对。
+        self.log_warning(self.tr("未确认奇迹之旅{page}领奖完成。").format(page=self.tr(name)))  # 保留失败画面供核对。
         return False  # 避免重复点击。
 
     def _journey_claim_result(self):  # 区分结算弹窗、已返回通行证和处理中。
@@ -345,7 +346,7 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
                 self._use_ticket(page)  # 检测持有数量和显式使用按钮。
             elif score < 500 and page is WISHES and any(re.search(r'祝福闪光.*0\s*/\s*1.*次', text) for text in texts):
                 if not self._complete_blessing_once():
-                    self.log_warning('祝福闪光快速挑战未完成，保留真实每日积分。')
+                    self.log_warning(self.tr('祝福闪光快速挑战未完成，保留真实每日积分。'))
                 if not self._recover_daily_calendar():
                     return False
             elif score < 500 and page is WISHES and any(PHOTO_WISH.search(s.replace(" ", "")) for s in texts):  # 只在大地图尝试通用拍照心愿。
@@ -370,9 +371,9 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
                 self._claim_rewards(page, score)  # 处理当前亮起的奖档。
         self.info_set(page.name, f"{score}/500")  # 在任务面板显示两种日常的实际积分。
         if score < 500:  # 未达到满档时保留任务页。
-            self.log_warning(f"{page.name}当前 {score}/500，仍有待完成的任务。")  # 如实报告剩余日常。
+            self.log_warning(self.tr("{page}当前 {score}/500，仍有待完成的任务。").format(page=self.tr(page.name), score=score))  # 如实报告剩余日常。
         else:  # 只有游戏积分满档才报告完成。
-            self.log_info(f"{page.name}积分已达 500/500。")  # 区分积分完成与奖励核验。
+            self.log_info(self.tr("{page}积分已达 500/500。").format(page=self.tr(page.name)))  # 区分积分完成与奖励核验。
         return True  # 本页已巡检，可以进入另一类日常。
 
     def _finish_simple_star_tasks(self, score):  # 按实际任务和积分选择能最短完成的已支持项。
@@ -387,7 +388,7 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
             if not self._select_unfinished_star_task(pattern):  # 只执行今天确实出现的未完成目标。
                 continue  # 尝试下一项。
             if not action():  # 执行经核验的任务入口与前台操作。
-                self.log_warning(f"星海任务未执行完成，匹配规则 {pattern.pattern}。")  # 记录失败的是哪个选项。
+                self.log_warning(self.tr("星海任务未执行完成，匹配规则 {pattern}。").format(pattern=pattern.pattern))  # 记录失败的是哪个选项。
             if not self._recover_daily_calendar() or not self._open_detail(STARLIT):  # 返回详情触发服务器积分刷新。
                 return False  # 保留未知状态。
             score = self._star_detail_score() or score  # 只依据游戏显示的积分决定是否停下。
@@ -501,7 +502,7 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
             return  # 不操作奖励栏。
         for _ in range(5):  # 最多处理五个奖励档位。
             if not self._tab_selected(page):  # 每次点击前都确认还是指定的日常标签。
-                self.log_warning(f"奖励操作后离开了{page.name}页，未核验剩余奖励。")  # 说明核验被中断。
+                self.log_warning(self.tr("奖励操作后离开了{page}页，未核验剩余奖励。").format(page=self.tr(page.name)))  # 说明核验被中断。
                 return  # 避免在弹窗或其他页面继续点击。
             ready = {row: point for row, point in self._reward_rows(page).items() if score >= (5 - row) * 100}  # 排除积分尚未达到的档位。
             if not ready:  # 没有识别到可领奖励。
@@ -511,10 +512,10 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
             self._dismiss_continue()  # 关闭明确标有继续提示的领奖弹窗。
             if not self.wait_until(lambda: self._tab_selected(page), time_out=4):
                 if not self._open_calendar() or not self._open_detail(page):
-                    self.log_warning(f"{page.name}领奖后未能恢复详情，奖励状态未核验。")
+                    self.log_warning(self.tr("{page}领奖后未能恢复详情，奖励状态未核验。").format(page=self.tr(page.name)))
                     return
             if self._tab_selected(page) and row in self._reward_rows(page):  # 检查同一奖档是否仍亮起。
-                self.log_warning("点击后仍检测到同一档奖励，已停止重复点击。")  # 报告领奖结果未核验。
+                self.log_warning(self.tr("点击后仍检测到同一档奖励，已停止重复点击。"))  # 报告领奖结果未核验。
                 return  # 防止反复点击同一目标。
 
     def _read_tasks(self, page):  # 前台依次选择六个卡片并记录底部说明。
@@ -527,9 +528,10 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
             text = " ".join(box.name for box in sorted(boxes, key=lambda box: (box.y, box.x))).strip()  # 将两行说明合并为一条。
             if text and text not in tasks:  # 点击后文字有变化才作为新条目。
                 tasks.append(text)  # 保存识别结果供拍照匹配。
-                self.log_info(f"{page.name} {index}/6 {text}")  # 把内容写入任务日志供巡检。
+                self.log_info(self.tr("{page} {index}/6 {description}").format(page=self.tr(page.name), index=index, description=text))  # 把内容写入任务日志供巡检。
         if len(tasks) < len(page.task_points):  # 说明 OCR 未读到全部不同条目。
-            self.log_warning(f"{page.name}读取到 {len(tasks)}/{len(page.task_points)} 条不同任务说明。")  # 避免误报已完整巡检。
+            self.log_warning(self.tr("{page}读取到 {found}/{total} 条不同任务说明。").format(
+                page=self.tr(page.name), found=len(tasks), total=len(page.task_points)))  # 避免误报已完整巡检。
         return tasks  # 上层使用已识别的任务内容。
 
     def _use_ticket(self, page):  # 使用一张已经持有的一键完成道具。
@@ -540,7 +542,7 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
         self.click_relative(1798 / 1920, y, after_sleep=0.5)  # 打开道具使用弹窗。
         name = re.compile("|".join(map(re.escape, page.ticket_name)), re.I)  # OCR 可在说明句中发现道具名。
         if not self.wait_ocr(0.23, 0.19, 0.78, 0.78, match=name, time_out=3):  # 将确认操作限制在指定道具的弹窗。
-            self.log_warning(f"未核验{page.ticket_name[0]}弹窗。")  # 提示道具流程未确认。
+            self.log_warning(self.tr("未核验{name}弹窗。").format(name=self.tr(page.ticket_name[0])))  # 提示道具流程未确认。
             return  # 保留当前界面。
         buttons = self.wait_ocr(0.27, 0.47, 0.76, 0.86, match=["使用", "确认使用", "确认", "Use", "Confirm"], time_out=3)  # 等待明确的使用动作。
         if buttons:  # 只在弹窗按钮被识别时操作一次。
@@ -551,7 +553,7 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
         self.send_key("p", down_time=0.08, after_sleep=0.5)  # 打开大喵相机。
         photo_labels = ["拍照", "拍摄", "相机设置", "相机", "Camera", "Take Photo"]  # 用相机操作文字确认模式。
         if not self.wait_ocr(match=photo_labels, time_out=5):  # 等到相机显示可操作文字。
-            self.log_warning("未确认进入相机，跳过拍照。")  # 保留未知场景以便核对。
+            self.log_warning(self.tr("未确认进入相机，跳过拍照。"))  # 保留未知场景以便核对。
             return  # 避免在世界中误发空格。
         self.send_key("space", down_time=0.08, after_sleep=1.2)  # 使用默认快门并等待预览。
         self.send_key("esc", after_sleep=0.6)  # 退出拍照预览或相机。

@@ -106,7 +106,7 @@ class Dismantle:
                 and gold.sum() > 150 and np.count_nonzero((b > 228) & (g > 228) & (r > 228)) > 35
                 and s.gray[y+116:y+139, x+7:x+80].mean() < .8*before.gray[y+116:y+139, x+7:x+80].mean()
                 and icon_match(before, pos, s.image[801:896, left:left+122], (95, 70)),
-                f"第{index+1}件勾选、图案或等级不符，未提交分解", Unclear)
+                self.task.tr("第{index}件勾选、图案或等级不符，未提交分解").format(index=index+1), Unclear)
 
     def selected(self, s, before, positions):
         n = len(positions)
@@ -146,7 +146,7 @@ class Dismantle:
             item = t.stable(read)
             label = f"{item.key} {item.color} 10级"
             if not allowed(item):
-                t.log_info(label+" 已保护")
+                t.log_info(t.tr("{item} 已保护").format(item=label))
                 t.hover(1210, 580)
                 continue
             self.enabled()
@@ -166,11 +166,12 @@ class Dismantle:
         verify(t.screen())
         label = "、".join(labels)
         t.book.pending(f"{label} 分解待核验，原有{balance}粒子，预计增加{n*300}")
-        t.log_info(f"提交分解 {n} 件，{label}")
+        t.log_info(t.tr("提交分解 {count} 件，{items}").format(count=n, items=label))
         t.tap(1736, 990, 1.2)
         self.collect(balance, n)
         t.book.pending(None)
-        t.log_info(f"{n} 件分解完成，粒子 {balance} → {balance+n*300}")
+        t.log_info(t.tr("{count} 件分解完成，粒子 {before} → {after}").format(
+            count=n, before=balance, after=balance+n*300))
         return n
 
     def collect(self, balance, n):
@@ -201,7 +202,7 @@ class Dismantle:
             if t.stable(returned):
                 return
             if attempt:
-                t.log_info("仍在粒子奖励页，再按一次 F 返回")
+                t.log_info(t.tr("仍在粒子奖励页，再按一次 F 返回"))
             t.check()
             t.send_key("f", down_time=.12, after_sleep=1)
             t.hover(1210, 580)
@@ -227,11 +228,11 @@ class Dismantle:
                 cards = s.cards(True, True)
                 candidates = [p for p in cards if unlocked(s, p)]
                 if len(cards) != len(candidates):
-                    t.log_info("10级卡片已上锁或锁标不清，已跳过")
+                    t.log_info(t.tr("10级卡片已上锁或锁标不清，已跳过"))
                 count = self.batch(s, candidates) if candidates else 0
                 if count:
                     total += count
-                    t.info_set("已分解", f"{total} 件")
+                    t.info_set("已分解", t.tr("{count} 件").format(count=total))
                     continue  # 列表会重排，丢弃所有旧位置
                 if s.cards(split=True) or t.edge(s, True, True):
                     break
@@ -241,7 +242,8 @@ class Dismantle:
             if not from_split:
                 require(order(t.screen()), "未确认分解页已清空")
                 t.return_to_list()
-            t.log_info(f"自动分解结束，共分解 {total} 件，获得 {total*300} 个闪光粒子")
+            t.log_info(t.tr("自动分解结束，共分解 {count} 件，获得 {particles} 个闪光粒子").format(
+                count=total, particles=total*300))
             return total
         except FocusLost as exc:
             raise Pause("分解时窗口被切走或遮挡，请先核对选择和到账情况") from exc

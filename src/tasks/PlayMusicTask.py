@@ -168,43 +168,43 @@ class PlayMusicTask(BaseTask):
         # 步骤1: 由下拉框选择的乐谱名解析完整路径
         sheet_file = self._resolve_sheet_path(sheet_name)
         if not sheet_file:
-            self.log_info("未选择乐谱，请先在任务配置的下拉框中选择乐谱。", notify=True)
+            self.log_info(self.tr("未选择乐谱，请先在任务配置的下拉框中选择乐谱。"), notify=True)
             return
 
         # 步骤2: 加载并解析乐谱 JSON
         steps = self._load_sheet(sheet_file)
         if steps is None:
-            self.log_info(f"乐谱文件加载失败：{sheet_file}", notify=True)
+            self.log_info(self.tr("乐谱文件加载失败：{file}").format(file=sheet_file), notify=True)
             return
 
-        self.log_info(f"乐谱加载成功：共{len(steps)}个步骤。")
+        self.log_info(self.tr("乐谱加载成功：共{count}个步骤。").format(count=len(steps)))
 
         # 步骤3: 等待进入演奏界面（OCR 检测标题，超时则失败）
-        self.log_info(f"等待进入演奏界面...")
+        self.log_info(self.tr("等待进入演奏界面..."))
         result = self.wait_ocr(match=performance_title, time_out=wait_timeout)
         if not result:
-            self.log_info("未检测到演奏界面，已超时。", notify=True)
+            self.log_info(self.tr("未检测到演奏界面，已超时。"), notify=True)
             return
-        self.log_info("已进入演奏界面。")
+        self.log_info(self.tr("已进入演奏界面。"))
 
         # 步骤4: 确保游戏窗口在前台（失败则放弃弹奏）
         if not self._ensure_foreground():
-            self.log_info("游戏窗口未在前台，放弃弹奏。", notify=True)
+            self.log_info(self.tr("游戏窗口未在前台，放弃弹奏。"), notify=True)
             return
 
         # 步骤5: 等待开始延时（让用户有时间点击开始演奏/光标就位）
         if start_delay > 0:
-            self.log_info(f"等待 {start_delay} 秒后开始...")
+            self.log_info(self.tr("等待 {seconds} 秒后开始...").format(seconds=start_delay))
             self.sleep(start_delay)
 
         # 步骤6: 依次执行乐谱步骤
-        self.log_info("开始弹奏...")
+        self.log_info(self.tr("开始弹奏..."))
         try:
             success = self._execute_steps(steps, time_scale=time_scale)
             if success:
-                self.log_info("乐谱弹奏完成。", notify=True)
+                self.log_info(self.tr("乐谱弹奏完成。"), notify=True)
             else:
-                self.log_info("乐谱弹奏提前结束。")
+                self.log_info(self.tr("乐谱弹奏提前结束。"))
         finally:
             # 无论成功失败都松开所有按住的键，避免卡键
             self._release_all_keys()
@@ -263,7 +263,7 @@ class PlayMusicTask(BaseTask):
         full_path = os.path.join(self._sheets_dir(), sheet_name)
         if os.path.exists(full_path):
             return full_path
-        self.log_info(f"未找到乐谱：{sheet_name}")
+        self.log_info(self.tr("未找到乐谱：{name}").format(name=sheet_name))
         return None
 
     def _convert_midi(self):
@@ -276,14 +276,14 @@ class PlayMusicTask(BaseTask):
         try:
             from PySide6.QtWidgets import QFileDialog
             midi_path, _ = QFileDialog.getOpenFileName(
-                None, "选择要导入的曲谱", "",
-                "曲谱文件 (*.mid *.midi);;所有文件 (*)")
+                None, self.tr("选择要导入的曲谱"), "",
+                self.tr("曲谱文件 (*.mid *.midi);;所有文件 (*)"))
         except Exception as e:
-            self.log_info(f"打开文件选择窗口失败: {e}")
+            self.log_info(self.tr("打开文件选择窗口失败: {reason}").format(reason=e))
             return
 
         if not midi_path:
-            self.log_info("已取消选择曲谱文件。")
+            self.log_info(self.tr("已取消选择曲谱文件。"))
             return
 
         # 获取转换参数（最低琴键音高）
@@ -292,12 +292,12 @@ class PlayMusicTask(BaseTask):
         # 执行转换，输出到乐谱目录
         song_name = os.path.splitext(os.path.basename(midi_path))[0]
         out_path = os.path.join(self._sheets_dir(), f"{song_name}.json")
-        self.log_info(f"正在导入曲谱...")
+        self.log_info(self.tr("正在导入曲谱..."))
         result = convert_midi_to_sheet(midi_path, out_path, base_note=base_note,
                                        song_name=song_name)
 
         if not result["success"]:
-            self.log_info(f"转换失败：{result['message']}", notify=True)
+            self.log_info(self.tr("转换失败：{reason}").format(reason=result['message']), notify=True)
             return
 
         # 转换成功：刷新下拉框选项，并把新乐谱设为当前选择
@@ -313,7 +313,7 @@ class PlayMusicTask(BaseTask):
         # 刷新配置界面中的下拉框，让新乐谱立即出现并选中
         self._refresh_sheet_dropdown(sheet_name)
 
-        self.log_info(f"乐谱转换成功，已在任务配置中选择：{sheet_name}", notify=True)
+        self.log_info(self.tr("乐谱转换成功，已在任务配置中选择：{name}").format(name=sheet_name), notify=True)
 
     def _open_sheets_folder(self):
         """GUI 按钮回调：打开乐谱存放目录（configs/sheets）
@@ -323,9 +323,9 @@ class PlayMusicTask(BaseTask):
         try:
             folder = self._sheets_dir()
             os.startfile(folder)
-            self.log_info(f"已打开乐谱目录：{folder}")
+            self.log_info(self.tr("已打开乐谱目录：{folder}").format(folder=folder))
         except Exception as e:
-            self.log_info(f"打开乐谱目录失败：{e}")
+            self.log_info(self.tr("打开乐谱目录失败：{reason}").format(reason=e))
 
     def _refresh_sheet_dropdown(self, selected_name: str):
         """刷新配置界面中 Music Sheet 下拉框的选项并选中新乐谱
@@ -385,7 +385,7 @@ class PlayMusicTask(BaseTask):
             # 标准格式：含 info 字段的对象
             if isinstance(data, dict):
                 if "steps" not in data:
-                    self.log_info(f"乐谱文件缺少 演奏内容：{sheet_file}")
+                    self.log_info(self.tr("乐谱文件缺少 演奏内容：{file}").format(file=sheet_file))
                     return None
                 steps = data["steps"]
                 info = data.get("info", {})
@@ -394,20 +394,20 @@ class PlayMusicTask(BaseTask):
                 # 简化格式：直接是步骤数组
                 steps = data
             else:
-                self.log_info(f"乐谱文件格式无效：{sheet_file}")
+                self.log_info(self.tr("乐谱文件格式无效：{file}").format(file=sheet_file))
                 return None
 
             if not isinstance(steps, list) or len(steps) == 0:
-                self.log_info("乐谱没有步骤。")
+                self.log_info(self.tr("乐谱没有步骤。"))
                 return None
 
             return steps
 
         except json.JSONDecodeError as e:
-            self.log_info(f"无法读取乐谱：{e}")
+            self.log_info(self.tr("无法读取乐谱：{reason}").format(reason=e))
             return None
         except Exception as e:
-            self.log_info(f"加载乐谱出错：{e}")
+            self.log_info(self.tr("加载乐谱出错：{reason}").format(reason=e))
             return None
 
     # ==================== 步骤执行（参考 Whimbox RunMacroTask） ====================
@@ -430,7 +430,7 @@ class PlayMusicTask(BaseTask):
         while i < end:
             # 检查任务是否被用户停止（Stop 按钮会禁用任务，enabled 变 False）
             if not self.enabled:
-                self.log_info("任务被用户停止。")
+                self.log_info(self.tr("任务被用户停止。"))
                 return False
 
             step = steps[i]
@@ -438,7 +438,7 @@ class PlayMusicTask(BaseTask):
             # 音符步骤前周期性确认仍在演奏界面（右下角存在"退出演奏"文字）
             if step.get("type") in ("keyboard", "mouse"):
                 if not self._check_performance_periodic():
-                    self.log_info("未检测到'退出演奏'，已退出演奏界面，停止弹奏。")
+                    self.log_info(self.tr("未检测到'退出演奏'，已退出演奏界面，停止弹奏。"))
                     return False
 
             # 循环步骤：递归执行循环体
@@ -448,7 +448,7 @@ class PlayMusicTask(BaseTask):
                 self.log_debug(f"{'  ' * depth}循环 {loop_count} 次（步骤 {i + 1}~{body_end - 1})")
                 for iteration in range(loop_count):
                     if not self.enabled:
-                        self.log_info("任务被用户停止。")
+                        self.log_info(self.tr("任务被用户停止。"))
                         return False
                     self.log_debug(f"{'  ' * depth}循环进度 {iteration + 1}/{loop_count}")
                     if not self._execute_steps(steps, i + 1, body_end, depth + 1, time_scale):
@@ -599,7 +599,7 @@ class PlayMusicTask(BaseTask):
         for key in list(self.pressing_keys):
             self._key_up(key)
         if self.pressing_keys:
-            self.log_info("已松开所有按住的键。")
+            self.log_info(self.tr("已松开所有按住的键。"))
         self.pressing_keys.clear()
 
     def _mouse_move(self, x: int, y: int):
@@ -659,23 +659,23 @@ class PlayMusicTask(BaseTask):
         """
         hwnd_window = self.hwnd
         if not hwnd_window or not hwnd_window.hwnd:
-            self.log_info("无窗口句柄。")
+            self.log_info(self.tr("无窗口句柄。"))
             return False
 
         hwnd = hwnd_window.hwnd
-        self.log_info(f"确认游戏窗口：{hwnd}...")
+        self.log_info(self.tr("确认游戏窗口：{hwnd}...").format(hwnd=hwnd))
 
         # 情况1: 窗口已在前台
         if hwnd_window.is_foreground():
-            self.log_info("窗口已在前台。")
+            self.log_info(self.tr("窗口已在前台。"))
             return True
 
         # 情况2: 强制激活（AttachThreadInput + SetForegroundWindow）
-        self.log_info("窗口不在前台，强制激活中...")
+        self.log_info(self.tr("窗口不在前台，强制激活中..."))
         try:
             # 恢复最小化
             if win32gui.IsIconic(hwnd):
-                self.log_info("正在恢复游戏窗口……")
+                self.log_info(self.tr("正在恢复游戏窗口……"))
                 win32gui.ShowWindow(hwnd, win32con.SW_RESTORE)
                 self.sleep(0.3)
 
@@ -686,7 +686,8 @@ class PlayMusicTask(BaseTask):
             fg_tid = 0
             if fg_hwnd:
                 fg_tid, _ = win32process.GetWindowThreadProcessId(fg_hwnd)
-            self.log_info(f"窗口信息：当前={current_tid}, 目标={target_tid}, 前台={fg_tid}")
+            self.log_info(self.tr("窗口信息：当前={current}, 目标={target}, 前台={foreground}").format(
+                current=current_tid, target=target_tid, foreground=fg_tid))
 
             def _safe_attach(src: int, dst: int, attach: bool, label: str) -> bool:
                 """安全地附加/分离线程输入队列"""
@@ -696,7 +697,7 @@ class PlayMusicTask(BaseTask):
                     win32process.AttachThreadInput(src, dst, attach)
                     return True
                 except Exception as e:
-                    self.log_info(f"连接游戏窗口失败: {e}")
+                    self.log_info(self.tr("连接游戏窗口失败: {reason}").format(reason=e))
                     return False
 
             # 附加线程后调用 SetForegroundWindow，绕过系统焦点限制
@@ -704,7 +705,7 @@ class PlayMusicTask(BaseTask):
             attached_target = _safe_attach(current_tid, target_tid, True, 'target')
             try:
                 win32gui.SetForegroundWindow(hwnd)
-                self.log_info("已尝试显示游戏窗口")
+                self.log_info(self.tr("已尝试显示游戏窗口"))
             finally:
                 if attached_target:
                     _safe_attach(current_tid, target_tid, False, 'target-detach')
@@ -715,14 +716,14 @@ class PlayMusicTask(BaseTask):
             self.sleep(0.5)
             current_fg = win32gui.GetForegroundWindow()
             if current_fg == hwnd or hwnd_window.is_foreground():
-                self.log_info("窗口已在前台。")
+                self.log_info(self.tr("窗口已在前台。"))
                 return True
             else:
-                self.log_info(f"无法将游戏窗口前置。")
+                self.log_info(self.tr("无法将游戏窗口前置。"))
                 return False
 
         except Exception as e:
-            self.log_info(f"窗口激活异常：{e}")
+            self.log_info(self.tr("窗口激活异常：{reason}").format(reason=e))
             return False
 
     # ==================== 配置验证 ====================

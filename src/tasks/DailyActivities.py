@@ -38,7 +38,7 @@ class DailyActivities:  # 为现有每日灵感任务提供额外玩法。
         costs = self.wait_ocr(.38,.55,.65,.63, match=TRIAL_SPEND, time_out=4)
         match = TRIAL_SPEND.search(costs[0].name) if costs else None
         if not match or tuple(int(v) for v in match.groups() if v) != (40, 1):
-            self.log_warning('祝福闪光：未核验单次40体力，不确认兑换。')
+            self.log_warning(self.tr('祝福闪光：未核验单次40体力，不确认兑换。'))
             return False
         if not self._activity_click((.50,.62,.68,.71), inject, delay=1):
             return False
@@ -49,13 +49,13 @@ class DailyActivities:  # 为现有每日灵感任务提供额外玩法。
         self.send_key('f', down_time=.12, after_sleep=1)
         if self.ocr(.25,.08,.78,.40, match=REWARD):
             self.click_relative(.50,.75, after_sleep=1)
-        self.info_set('祝福闪光幻境', '已快速挑战一次并领取奖励')
+        self.info_set('祝福闪光幻境', self.tr('已快速挑战一次并领取奖励'))
         return True
 
     def _retry_blessing_after_cleanup(self, allowed):
         from src.tasks.BlessingRecovery import clear_overflow_once
         if not allowed or not clear_overflow_once(self):
-            self.log_warning('祝福闪光容量仍不足或分解未核验，请手动分解后重试。')
+            self.log_warning(self.tr('祝福闪光容量仍不足或分解未核验，请手动分解后重试。'))
             return False
         for _ in range(3):
             if not (self.ocr(0,0,.35,.13, match=re.compile(r'^祝福闪光')) or self.ocr(.65,0,.98,.15, match=re.compile('祝福闪光'))):
@@ -65,14 +65,14 @@ class DailyActivities:  # 为现有每日灵感任务提供额外玩法。
         if self.wait_ocr(*TITLE, match=BLESSING_REALM, time_out=3):
             result = self._complete_blessing_once(allow_cleanup=False)
             if not result:
-                self.log_warning('分解后重试仍未成功，请手动分解或检查奖励领取状态。')
+                self.log_warning(self.tr('分解后重试仍未成功，请手动分解或检查奖励领取状态。'))
             return result
         if not self._recover_daily_calendar():
-            self.log_warning('分解后未能返回日历，请手动返回。')
+            self.log_warning(self.tr('分解后未能返回日历，请手动返回。'))
             return False
         result = self._complete_blessing_once(allow_cleanup=False)
         if not result:
-            self.log_warning('分解后重试仍未成功，请手动分解或检查奖励领取状态。')
+            self.log_warning(self.tr('分解后重试仍未成功，请手动分解或检查奖励领取状态。'))
         return result
 
     def _open_blessing_realm(self):
@@ -98,7 +98,7 @@ class DailyActivities:  # 为现有每日灵感任务提供额外玩法。
                     return True
                 self.scroll_relative(0.25, 0.48, direction)
                 self.sleep(0.6)
-        self.log_warning(f'上下滚动后仍未找到副本条目：{labels}')
+        self.log_warning(self.tr('上下滚动后仍未找到副本条目：{labels}').format(labels=labels))
         return False
 
     def _activity_click(self, area, labels, timeout=4, delay=0.45):  # 共用带 OCR 校验的前台按钮点击。
@@ -107,7 +107,7 @@ class DailyActivities:  # 为现有每日灵感任务提供额外玩法。
             return False  # 由玩法流程报告具体失败。
         x, y = buttons[0].center()
         if not self.hwnd.is_foreground():
-            self.log_warning('活动点击时游戏不在前台。')
+            self.log_warning(self.tr('活动点击时游戏不在前台。'))
             return False
         self.move_relative(x / self.width, y / self.height)
         self.sleep(.08)
@@ -144,9 +144,9 @@ class DailyActivities:  # 为现有每日灵感任务提供额外玩法。
         if remaining is None:  # 防止未完成弹窗时继续向后导航。
             return False  # 当前结果未核验。
         remaining = remaining[0]  # 提取核验过的剩余数值。
-        self.info_set("无畏心芒试炼", f"剩余 {remaining}/3" if remaining else "已领完 3/3")  # 记录实际已领取状态。
+        self.info_set("无畏心芒试炼", self.tr("剩余 {remaining}/3").format(remaining=remaining) if remaining else self.tr("已领完 3/3"))  # 记录实际已领取状态。
         if remaining:  # 剩余多于零时提示原因见日志。
-            self.log_warning(f"无畏心芒试炼仍剩 {remaining}/3 次奖励。")  # 体力不足或快捷挑战不可用时保留剩余。
+            self.log_warning(self.tr("无畏心芒试炼仍剩 {remaining}/3 次奖励。").format(remaining=remaining))  # 体力不足或快捷挑战不可用时保留剩余。
         self.send_key("esc", after_sleep=0.55)  # 试炼列表返回幻境总览。
         if not self.wait_ocr(*TITLE, match=REALMS, time_out=4):  # 确认返回层级。
             return False  # 避免多按一次 Esc。
@@ -185,7 +185,7 @@ class DailyActivities:  # 为现有每日灵感任务提供额外玩法。
         expected = (20 * count, count)  # 只确认已核验的自然体力开销。
         if not match or tuple(int(value) for value in match.groups() if value) != expected:  # OCR 必须与请求一致。
             self._activity_click((0.35, 0.61, 0.49, 0.69), ["取消", "Cancel"], timeout=2)  # 关闭已知的兑换框。
-            self.log_warning("无畏心芒试炼兑换框的次数或体力消耗未核验。")  # 回到列表后仍可继续其他每日项目。
+            self.log_warning(self.tr("无畏心芒试炼兑换框的次数或体力消耗未核验。"))  # 回到列表后仍可继续其他每日项目。
             return  # 避免开销不符。
         if self._activity_click(dialog, inject) and self.wait_ocr(0.41, 0.19, 0.61, 0.31, match=REWARD, time_out=6):  # 每次运行只确认一次兑换。
             self.send_key("f", down_time=0.12, after_sleep=0.65)  # 关闭奖励结算。
@@ -258,7 +258,7 @@ class DailyActivities:  # 为现有每日灵感任务提供额外玩法。
                     return False
             if zoom < 2:
                 self.click_relative(0.032, 0.962, after_sleep=0.6)
-        self.log_warning(f'星海锚点图标已搜索，未核验目的地：{place}')
+        self.log_warning(self.tr('星海锚点图标已搜索，未核验目的地：{place}').format(place=place))
         return False
 
     def _star_bell(self):  # 从实机预选的繁星之滨锚点落地并长按召唤。
