@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<title>ok-IN 更新组件状态</title>
+<style>
+  body { width: 1200px; height: 860px; background: #FBF4F5; }
+  .sheet { padding: 32px 44px; display: flex; flex-direction: column; gap: 13px; height: 860px; }
+  .sheet-head h1 { font-size: 21px; font-weight: 700; letter-spacing: -.2px; }
+  .sheet-head p { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .state { display: flex; gap: 18px; align-items: flex-start; }
+  .cap { width: 118px; flex: none; padding-top: 13px; text-align: right; }
+  .cap b { font-size: 12px; font-weight: 700; color: var(--ink); display: block; }
+  .cap span { font-size: 10.5px; color: var(--faint); display: block; margin-top: 4px; line-height: 1.45; }
+  .ucard { flex: 1; }
+  .ucard .card { padding: 14px 18px; }
+  .ucard .row1 { display: flex; align-items: center; gap: 13px; }
+  .ucard .tile {
+    width: 42px; height: 42px; border-radius: 11px; flex: none;
+    background: var(--blush); color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ucard .tile svg { width: 19px; height: 19px; }
+  .ucard .tx { flex: 1; min-width: 0; }
+  .ucard .tx b { font-size: 13.5px; font-weight: 600; }
+  .ucard .tx p { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+  .ucard .acts { display: flex; gap: 8px; flex: none; }
+  .bar { height: 5px; border-radius: 99px; background: rgba(54, 39, 50, .08); margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 99px; background: var(--fill); }
+  .meta-line { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--faint); margin-top: 7px; }
+  .meta-line .sp { flex: 1; }
+  .tag { height: 20px; padding: 0 8px; border-radius: 10px; background: var(--blush); color: var(--accent); font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center; letter-spacing: .2px; }
+  .two { display: flex; gap: 18px; align-items: stretch; }
+  .two > .cap { padding-top: 10px; }
+  .block {
+    flex: 1; border-radius: 14px; border: 1px solid var(--border); background: var(--surface);
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;
+    box-shadow: var(--shadow);
+  }
+  .block .lbl { font-size: 10.5px; font-weight: 700; letter-spacing: .6px; color: var(--faint); text-transform: uppercase; }
+  .toast {
+    display: flex; align-items: center; gap: 11px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 14px; box-shadow: 0 10px 30px -14px rgba(54, 39, 50, .35);
+  }
+  .toast .tile { width: 34px; height: 34px; border-radius: 9px; background: var(--blush); color: var(--accent); display: flex; align-items: center; justify-content: center; flex: none; }
+  .toast .tile svg { width: 17px; height: 17px; }
+  .toast .tx { flex: 1; }
+  .toast .tx b { font-size: 12.5px; font-weight: 700; }
+  .toast .tx p { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .toast .acts { display: flex; gap: 6px; }
+  .mini-nav { display: flex; flex-direction: column; gap: 2px; width: 148px; }
+  .mini-nav .nav-item { height: 34px; font-size: 12.5px; }
+  .mini-nav .nav-item svg { width: 15px; height: 15px; }
+  .badge-demo { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--faint); }
+  .dotb { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-strong); box-shadow: 0 0 0 3px rgba(164, 56, 96, .14); display: inline-block; }
+  .note { font-size: 11px; color: var(--faint); margin-top: auto; padding-top: 6px; display: flex; gap: 6px; align-items: center; }
+  .note svg { width: 12px; height: 12px; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="sheet-head">
+    <h1>更新组件 · 状态与提醒</h1>
+    <p>沿用现有「软件更新」卡的骨架，补齐四种状态与顶部提醒；右侧按钮位置固定，状态切换不跳版。</p>
+  </div>
+
+  <div class="state">
+    <div class="cap"><b>已是最新</b><span>启动后自动检查</span></div>
+    <div class="ucard"><div class="card"><div class="row1">
+      <span class="tile" data-ic="update"></span>
+      <div class="tx"><b>软件更新</b><p>当前版本 v0.1.5 · 已是最新版本</p></div>
+      <div class="acts"><button class="btn ghost sm">检查更新</button></div>
+    </div></div></div>
+  </div>
+
+  <div class="state">
+    <div class="cap"><b>发现新版本</b><span>按钮区固定 2 个</span></div>
+    <div class="ucard"><div class="card"><div class="row1">
+      <span class="tile" data-ic="update"></span>
+      <div class="tx">
+        <b>软件更新</b>
+        <p>当前 v0.1.5 → 新版本 v0.1.6，更新后自动重启</p>
+        <div class="meta-line"><span class="tag">新版本</span>修复祝福闪光识别；日常进度提示更清楚</div>
+      </div>
+      <div class="acts"><button class="btn ghost sm">稍后</button><button class="btn soft sm">立即更新</button></div>
+    </div></div></div>
+  </div>
+
+  <div class="state">
+    <div class="cap"><b>正在下载</b><span>进度条 + 可取消</span></div>
+    <div class="ucard"><div class="card"><div class="row1">
+      <span class="tile" data-ic="download"></span>
+      <div class="tx">
+        <b>正在下载 v0.1.6</b>
+        <p>12 MB / 28 MB · 42%</p>
+        <div class="bar"><i style="width:42%"></i></div>
+      </div>
+      <div class="acts"><button class="btn ghost sm">取消下载</button></div>
+    </div></div></div>
+  </div>
+
+  <div class="state">
+    <div class="cap"><b>已下载 · 安装中</b><span>安装后自动重启</span></div>
+    <div class="ucard"><div class="card"><div class="row1">
+      <span class="tile" data-ic="check"></span>
+      <div class="tx">
+        <b>正在安装，完成后自动重启</b>
+        <p>已校验安装包 · 将保留 configs 中的设置与乐谱</p>
+      </div>
+      <div class="acts"><button class="btn soft sm">重新启动</button></div>
+    </div></div></div>
+  </div>
+
+  <div class="state">
+    <div class="cap"><b>失败 / 已取消</b><span>文案说明下一步</span></div>
+    <div class="ucard"><div class="card"><div class="row1">
+      <span class="tile" data-ic="warn" style="background:rgba(126,35,70,.10);color:var(--deep)"></span>
+      <div class="tx"><b>下载未完成</b><p>网络连接失败，请检查网络后重试；已下载的部分不会保留。</p></div>
+      <div class="acts"><button class="btn ghost sm">稍后</button><button class="btn soft sm">重试</button></div>
+    </div></div></div>
+  </div>
+
+  <div class="two">
+    <div class="cap"><b>顶部提醒</b><span>仅自动检查时出现</span></div>
+    <div class="block">
+      <div class="lbl">窗口顶部 · 不打断操作</div>
+      <div class="toast">
+        <span class="tile" data-ic="update"></span>
+        <div class="tx"><b>发现新版本</b><p>ok-IN v0.1.6 已发布</p></div>
+        <div class="acts"><button class="btn ghost sm">取消</button><button class="btn soft sm">更新</button></div>
+      </div>
+      <div class="badge-demo"><span class="dotb"></span>左上角「关于」保留小红点，关掉提醒后仍可回来更新</div>
+    </div>
+    <div class="block" style="flex:.4">
+      <div class="lbl">侧栏入口</div>
+      <div class="mini-nav">
+        <div class="nav-item">设置</div>
+        <div class="nav-item">关于<span class="dot"></span></div>
+      </div>
+      <div class="badge-demo" style="margin-top:auto">小红点跟随「关于」，状态与更新卡同步</div>
+    </div>
+  </div>
+
+  <div class="note"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.6"/><path d="M8 7.2v3.4"/></svg>
+    仍是 GitHub 正式版检查；下载、校验、安装与重启流程不变，只调整信息层级与状态文案。
+  </div>
+</div>
+
+<script>
+const I = {
+  update: '<path d="M8 2.8a5.2 5.2 0 1 1-5 6.6"/><path d="M8 2.8 5.7 5.2M8 2.8 10.3 5.2"/><path d="M2.9 9.6v3.2h3.2"/>',
+  download: '<path d="M8 2.6v6.6"/><path d="M5 6.6 8 9.6l3-3"/><path d="M2.8 11.4v1.2a1 1 0 0 0 1 1h8.4a1 1 0 0 0 1-1v-1.2"/>',
+  check: '<path d="M2.4 8.2 6 11.6 13.4 4"/>',
+  warn: '<path d="M8 2.8 14 12.6H2Z"/><path d="M8 6.4v3"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none"/>'
+};
+document.querySelectorAll('[data-ic]').forEach(el => {
+  el.innerHTML = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${I[el.dataset.ic]}</svg>`;
+});
+</script>
+</body>
+</html>

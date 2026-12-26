@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<title>ok-IN 首页效果图</title>
+</head>
+<body>
+<div class="frame" id="frame"></div>
+<aside class="legend" id="legend" hidden></aside>
+<script>
+const P = new URLSearchParams(location.search);
+const THEME = P.get('theme') || 'light';
+const STATE = P.get('state') || 'idle';
+const LANG = P.get('lang') || 'zh';
+const ANNOT = P.get('annot') === '1';
+document.body.dataset.theme = THEME;
+if (ANNOT) document.body.classList.add('annot');
+
+const S = {
+  zh: {
+    title: 'ok-IN · 无限暖暖助手', ver: 'v0.1.5',
+    nav: ['首页', '任务', '自动功能'], navb: ['设置', '关于'],
+    h1: '一键日常', sub: '今日 6 项检查 · 完成后自动停止',
+    connected: '游戏已连接', disconnected: '未连接游戏', conn: '连接设置',
+    settings: '日常设置',
+    eyebrow: '今日进度',
+    ready: '准备就绪', running: '正在执行 · 星海拾光',
+    hintIdle: '运行时请保持游戏在前台，可随时暂停。',
+    hintRun: '保持游戏在前台；需要自己操作时先点暂停。',
+    start: '开始日常', pause: '暂停', stop: '停止',
+    capIdle: '尚未开始', capRun: '已完成 2 项 · 剩余 4 项',
+    progress: '今日进度', doneMeta: '0 / 6 已完成', doneMetaRun: '2 / 6 已完成',
+    items: ['月卡奖励', '朝夕心愿', '星海拾光', '美鸭梨挖掘', '奇迹之旅', '每周免费礼包'],
+    st: { pending: '待检查', done: '已完成', running: '进行中' },
+    tipIdle: '开始前请确认「日常设置」中要做的项目，默认只查看进度。',
+    tipRun: '素材激化 已开启 · 无畏心芒试炼 已开启',
+    auto: '自动功能',
+    autos: [
+      ['自动登录', '启动游戏后自动登录'],
+      ['跳过剧情', '自动跳过可跳过的剧情'],
+      ['自动钓鱼', '钓鱼前请先手动抛竿']
+    ],
+    quick: '常用任务', quickItems: ['弹琴', '奇迹之冠', '祝福闪光'],
+    slotTitle: '预留卡片位', slotDesc: '后续可放活动提醒、统计等模块',
+    strip: '运行时请保持游戏在前台，需要自己操作时先暂停。', stripLink: '使用说明'
+  },
+  en: {
+    title: 'ok-IN · Infinity Nikki Helper', ver: 'v0.1.5',
+    nav: ['Home', 'Tasks', 'Automation'], navb: ['Settings', 'About'],
+    h1: 'One-click Dailies', sub: '6 checks today · stops when finished',
+    connected: 'Game connected', disconnected: 'Not connected', conn: 'Connection',
+    settings: 'Daily settings',
+    eyebrow: "TODAY'S PROGRESS",
+    ready: 'Ready to start', running: 'Running · Starlit Moments',
+    hintIdle: 'Keep the game in the foreground while running. Pause anytime.',
+    hintRun: 'Keep the game in the foreground; pause before taking over.',
+    start: 'Start dailies', pause: 'Pause', stop: 'Stop',
+    capIdle: 'Not started yet', capRun: '2 of 6 done · 4 remaining',
+    progress: "Today's progress", doneMeta: '0 of 6 done', doneMetaRun: '2 of 6 done',
+    items: ['Monthly Gift', 'Daily Wishes', 'Starlit Moments', 'Pear-Pal Digging', 'Mira Journey', 'Weekly Free Gift'],
+    st: { pending: 'Not checked', done: 'Done', running: 'Running' },
+    tipIdle: 'Check the items you want in Daily settings. By default ok-IN only inspects progress.',
+    tipRun: 'Material Boost on · Fearless Trial on',
+    auto: 'Automation',
+    autos: [
+      ['Auto login', 'Sign in after the game starts'],
+      ['Skip story', 'Skip cutscenes when possible'],
+      ['Auto fishing', 'Cast the rod manually first']
+    ],
+    quick: 'Quick tasks', quickItems: ['Play music', 'Mira Crown', 'Eurekas'],
+    slotTitle: 'Reserved slot', slotDesc: 'For upcoming event or stats cards',
+    strip: 'Keep the game in the foreground. Pause before taking over.', stripLink: 'Read the guide'
+  }
+}[LANG];
+
+const I = {
+  home: '<path d="M3 7.6 8 3.3l5 4.3v4.9a.9.9 0 0 1-.9.9H3.9a.9.9 0 0 1-.9-.9Z"/><path d="M6.6 13.2V9.6h2.8v3.6"/>',
+  tasks: '<rect x="2.6" y="3.2" width="10.8" height="9.6" rx="2"/><path d="M5.4 6.6h5.2M5.4 9.4h3.4"/>',
+  auto: '<path d="M8.8 2.4 4.6 8.9h2.9l-.9 4.7 4.4-6.6H8.1Z"/>',
+  settings: '<path d="M3 5.4h10M3 10.6h10"/><circle cx="6.2" cy="5.4" r="1.5" fill="currentColor" stroke="none"/><circle cx="9.8" cy="10.6" r="1.5" fill="currentColor" stroke="none"/>',
+  about: '<circle cx="8" cy="8" r="5.6"/><path d="M8 7.2v3.2"/><circle cx="8" cy="5.2" r=".7" fill="currentColor" stroke="none"/>',
+  min: '<path d="M2 5h6"/>',
+  max: '<rect x="2" y="2" width="6" height="6" rx="1"/>',
+  close: '<path d="M2 2l6 6M8 2l-6 6"/>',
+  chev: '<path d="M3 5.5 5.6 8 3 10.5" stroke-width="1.6"/>',
+  up: '<path d="M3 8.5 5.6 6 8.2 8.5" stroke-width="1.6"/>',
+  play: '<path d="M4 2.6 10.4 6 4 9.4Z" fill="currentColor" stroke="none"/>',
+  pause: '<path d="M4.2 2.6v6.8M7.8 2.6v6.8" stroke-width="2.2" stroke-linecap="round"/>',
+  stop: '<rect x="3" y="3" width="6" height="6" rx="1.4" fill="currentColor" stroke="none"/>',
+  check: '<path d="M2.4 6.4 4.8 8.8 9.6 3.6" stroke-width="1.9"/>',
+  calendar: '<rect x="2.4" y="3.2" width="11.2" height="10" rx="2"/><path d="M2.4 6.2h11.2M5.4 2.2v2M10.6 2.2v2"/>',
+  heart: '<path d="M8 12.6S2.8 9.5 2.8 6.3a2.8 2.8 0 0 1 5.2-1.4 2.8 2.8 0 0 1 5.2 1.4c0 3.2-5.2 6.3-5.2 6.3Z"/>',
+  sparkle: '<path d="M8 1.8 9.5 6 13.8 7.5 9.5 9 8 13.2 6.5 9 2.2 7.5 6.5 6Z"/>',
+  dig: '<path d="M8 2v6.2"/><path d="M5.6 8.4 8 12l2.4-3.6"/><path d="M4.4 2.6h7.2"/>',
+  route: '<circle cx="4.2" cy="3.8" r="1.6"/><circle cx="11.8" cy="11.8" r="1.6"/><path d="M5.8 4.4c2.6.8 1.2 4.2 3.4 5.4"/>',
+  gift: '<rect x="2.4" y="5.6" width="11.2" height="8" rx="1.6"/><path d="M2.4 8.6h11.2M8 5.6v8"/><path d="M8 5.6C6.2 5.6 4.8 4.6 4.8 3.4c0-.8.6-1.2 1.4-1.2C7.4 2.2 8 3.6 8 5.6Zm0 0c1.8 0 3.2-1 3.2-2.2 0-.8-.6-1.2-1.4-1.2C8.6 2.2 8 3.6 8 5.6Z"/>',
+  login: '<path d="M9 2.6h2.4a1 1 0 0 1 1 1v8.8a1 1 0 0 1-1 1H9"/><path d="M2.4 8h6.2M6.6 5.6 9 8l-2.4 2.4"/>',
+  skip: '<path d="M3 3.4 7.4 8 3 12.6Z" fill="currentColor" stroke="none"/><path d="M8.6 3.4 13 8l-4.4 4.6Z" fill="currentColor" stroke="none"/>',
+  fish: '<path d="M2.2 8c2.6-3.4 6.8-3.4 9.4 0-2.6 3.4-6.8 3.4-9.4 0Z"/><circle cx="6" cy="7.4" r=".7" fill="currentColor" stroke="none"/><path d="M11.6 8 14 5.8v4.4Z"/>',
+  music: '<path d="M6.2 11.4V4.2l5-1.2v7.2"/><circle cx="4.6" cy="11.6" r="1.7"/><circle cx="9.6" cy="10.2" r="1.7"/>',
+  crown: '<path d="M2.6 11.4 1.8 4.6l3.4 2.2L8 3.2l2.8 3.6 3.4-2.2-.8 6.8Z"/>',
+  gem: '<path d="M5 2.6h6l2.4 3.6L8 13.4 2.6 6.2Z"/><path d="M2.6 6.2h10.8M6.2 2.6 8 6.2l1.8-3.6"/>',
+  info: '<circle cx="8" cy="8" r="5.6"/><path d="M8 7.2v3.4"/><circle cx="8" cy="5" r=".7" fill="currentColor" stroke="none"/>',
+  plus: '<path d="M8 3.6v8.8M3.6 8h8.8"/>',
+  book: '<path d="M3 2.8h7.4a1.4 1.4 0 0 1 1.4 1.4v8.6H4.4A1.4 1.4 0 0 1 3 11.4Z"/><path d="M11.8 12.8H4.4a1.4 1.4 0 0 0 0 2.8"/>',
+  link: '<path d="M6.4 9.6 9.6 6.4"/><path d="M7.2 4.4 8.6 3a2.4 2.4 0 0 1 3.4 3.4l-1.4 1.4"/><path d="M8.8 11.6 7.4 13a2.4 2.4 0 0 1-3.4-3.4l1.4-1.4"/>',
+  slider: '<path d="M3 5h10M3 11h10"/><circle cx="6" cy="5" r="1.7" fill="none"/><circle cx="10" cy="11" r="1.7" fill="none"/>'
+};
+const ic = (n, w) => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"${w ? ` style="width:${w}px;height:${w}px"` : ''}>${I[n]}</svg>`;
+
+const STEP_ICONS = ['calendar', 'heart', 'sparkle', 'dig', 'route', 'gift'];
+const AUTO_ICONS = ['login', 'skip', 'fish'];
+const QUICK_ICONS = ['music', 'crown', 'gem'];
+
+const running = STATE === 'running';
+const states = running ? ['done', 'done', 'running', 'pending', 'pending', 'pending']
+                       : ['pending', 'pending', 'pending', 'pending', 'pending', 'pending'];
+const switches = running ? [true, true, false] : [false, false, false];
+
+function chip(kind) {
+  if (kind === 'pending') return `<span class="chip pending"><i class="led"></i>${S.st.pending}</span>`;
+  if (kind === 'done') return `<span class="chip done">${ic('check')}${S.st.done}</span>`;
+  return `<span class="chip running">${S.st.running}</span>`;
+}
+
+const rows = S.items.map((name, i) => `
+  ${i ? '<div class="hair"></div>' : ''}
+  <div class="row">
+    <span class="tile">${ic(STEP_ICONS[i])}</span>
+    <span class="name">${name}</span>
+    ${chip(states[i])}
+  </div>`).join('');
+
+const autoRows = S.autos.map(([t, d], i) => `
+  <div class="switch-row">
+    <span class="tile">${ic(AUTO_ICONS[i])}</span>
+    <span class="text"><b>${t}</b><span>${d}</span></span>
+    <span class="switch ${switches[i] ? 'on' : ''}"></span>
+  </div>`).join('');
+
+const segs = [0, 1, 2, 3, 4, 5].map(i => {
+  if (!running) return '<i></i>';
+  return i < 2 ? '<i class="on"></i>' : (i === 2 ? '<i class="cur"></i>' : '<i></i>');
+}).join('');
+
+const pills = S.quickItems.map((t, i) =>
+  `<span class="pill">${ic(QUICK_ICONS[i])}${t}</span>`).join('');
+
+document.getElementById('frame').innerHTML = `
+  <div class="titlebar">
+    <img class="app-icon" src="../../icons/icon.png" alt="">
+    <span class="title">${S.title}</span>
+    <span class="ver">${S.ver}</span>
+    <span class="spacer"></span>
+    <div class="win-btns"><i>${ic('min')}</i><i>${ic('max')}</i><i class="close">${ic('close')}</i></div>
+  </div>
+  <div class="body">
+    <nav class="nav">
+      <div class="group">
+        <div class="nav-item active">${ic('home')}${S.nav[0]}</div>
+        <div class="nav-item">${ic('tasks')}${S.nav[1]}</div>
+        <div class="nav-item">${ic('auto')}${S.nav[2]}</div>
+      </div>
+      <div class="grow"></div>
+      <div class="sep"></div>
+      <div class="group">
+        <div class="nav-item">${ic('settings')}${S.navb[0]}</div>
+        <div class="nav-item">${ic('about')}${S.navb[1]}<span class="dot"></span></div>
+      </div>
+    </nav>
+
+    <main class="page">
+      <div class="page-head">
+        <div class="lead">
+          <h1>${S.h1}</h1>
+          <div class="sub">${S.sub}</div>
+        </div>
+        <div class="head-tools">
+          <div class="status-pill">
+            <span class="led"></span>${S.connected}
+            <span class="div"></span>
+            <span class="act">${S.conn}${ic('chev')}</span>
+          </div>
+          <button class="btn ghost">${ic('slider')}${S.settings}</button>
+        </div>
+      </div>
+
+      <div class="hero">
+        <span class="glow"></span>
+        <span class="spark s1"></span><span class="spark s2"></span>
+        <div class="copy">
+          <div class="eyebrow">${S.eyebrow}<span class="count">${running ? '2 / 6' : '0 / 6'}</span></div>
+          <h3>${running ? S.running : S.ready}</h3>
+          <div class="hint">${running ? S.hintRun : S.hintIdle}</div>
+          <div class="seg-row">
+            <div class="segs">${segs}</div>
+            <span class="cap">${running ? S.capRun : S.capIdle}</span>
+          </div>
+        </div>
+        <div class="actions-wrap">
+          <div class="actions">
+            ${running
+              ? `<button class="btn primary">${ic('pause')}${S.pause}</button><button class="btn outline">${ic('stop')}${S.stop}</button>`
+              : `<button class="btn primary">${ic('play')}${S.start}</button>`}
+          </div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="col-main">
+        <section class="card" style="flex:1">
+          <div class="card-head">
+            <h2>${S.progress}</h2>
+            <span class="grow"></span>
+            <span class="meta">${running ? S.doneMetaRun : S.doneMeta}</span>
+          </div>
+          <div class="progress-line"><i style="width:${running ? 33 : 0}%"></i></div>
+          <div class="rows">${rows}</div>
+          <div class="tip ${running ? 'accent' : ''}">${ic('info')}${running ? S.tipRun : S.tipIdle}</div>
+        </section>
+        </div>
+
+        <div class="col-side">
+          <section class="card" style="flex:none">
+            <div class="card-head"><h2>${S.auto}</h2></div>
+            ${autoRows}
+            <div class="mini-head"><h4>${S.quick}</h4></div>
+            <div class="pills">${pills}</div>
+          </section>
+          <div class="slot">
+            <span class="plus">${ic('plus')}</span>
+            <b>${S.slotTitle}</b>
+            <span>${S.slotDesc}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="strip">
+        ${ic('info')}
+        <span class="grow">${S.strip}</span>
+        <span class="btn-link">${S.stripLink}${ic('chev')}</span>
+      </div>
+    </main>
+  </div>`;
+
+/* ---------- 标注 ---------- */
+const MARKS = [
+  ['1', '.head-tools', 'tr', '页头收口入口', '游戏连接状态、连接设置、日常设置统一收到页头右侧，内容区只留任务本身。'],
+  ['2', '.hero', 'tr', '主操作卡', '状态、进度、主次按钮同屏；运行时主按钮变「暂停」，停止降为次要按钮，减少误触。'],
+  ['3', '.seg-row', 'br', '分段进度', '6 段对应 6 项检查，新增检查项自动扩展，不用改版式。'],
+  ['4', '.rows', 'tr', '进度行结构化', '图标方块 + 名称 + 右侧状态徽标，行高统一、条数可增减（超出可滚动）。'],
+  ['5', '.chip.running', 'out-r', '状态语义化', '待检查 / 进行中 / 已完成 / 异常 用同一套粉色梯度区分，不再是满屏灰字。'],
+  ['6', '.col-side .card', 'tr', '开关加说明', '每个自动功能补一句用途，开关右对齐；底部追加分隔与常用任务。'],
+  ['7', '.pills', 'br', '快捷任务胶囊', '文字链接改为带图标胶囊按钮，可继续增删而不错位。'],
+  ['8', '.slot', 'tr', '预留卡片位', '右列固定留一个虚线卡片位，活动提醒、统计等模块可直接插入；进度列表按行扩展，不挤压版式。'],
+  ['9', '.strip', 'tr', '常驻提示条', '把原来空着的下半屏变成常驻运行提示，信息不飘、布局不空。']
+];
+
+if (ANNOT) {
+  const lg = document.getElementById('legend');
+  lg.hidden = false;
+  lg.innerHTML = `<h5>主要改动</h5><div class="lg-sub">标注同时适用于深色主题与英文界面</div>
+    <ol>${MARKS.map(([n, , , t, d]) => `<li><span class="n">${n}</span><span><b>${t}</b>${d}</span></li>`).join('')}</ol>
+    <div class="lg-foot">
+      <span>结构留白</span>所有列表按「行」渲染，卡片按「槽位」堆叠，新增功能只加内容不改版式。
+      <span>实现映射</span>QSS 中的 objectName 与组件一一对应，不需要改 ok-script 外壳。
+    </div>`;
+  MARKS.forEach(([n, sel, pos]) => {
+    const el = document.querySelector(sel);
+    if (!el) return;
+    el.classList.add('has-mark');
+    const m = document.createElement('i');
+    m.className = 'mark ' + pos;
+    m.textContent = n;
+    el.appendChild(m);
+  });
+}
+</script>
+</body>
+</html>

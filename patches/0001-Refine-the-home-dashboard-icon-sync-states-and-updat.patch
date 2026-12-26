@@ -1,0 +1,2466 @@
+From 4391ad0f4065a639534e2730741dd0f8f0e1006d Mon Sep 17 00:00:00 2001
+From: traeagent <traeagent@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 01:09:33 +0800
+Subject: [PATCH 1/2] Refine the home dashboard, icon sync states, and update
+ card
+
+- Home: page header, hero summary, six-segment daily progress, task chips,
+  auto-feature rows and reserved slots, responsive below 780 px.
+- Theme: unify the #home QSS tokens, 168 px navigation, move the update card
+  into the settings page.
+- App icon: show desktop / taskbar / tray sync results and per-step errors.
+- Update card: version tag, download progress bar and scroll-into-view.
+- i18n: add the English strings for the new home, settings and update copy.
+---
+ i18n/en_US/LC_MESSAGES/ok.mo | Bin 6793 -> 22835 bytes
+ i18n/en_US/LC_MESSAGES/ok.po | 351 ++++++++++++++++++++++
+ i18n/zh_CN/LC_MESSAGES/ok.mo | Bin 7954 -> 16864 bytes
+ i18n/zh_CN/LC_MESSAGES/ok.po | 351 ++++++++++++++++++++++
+ src/ui/AppIconPanel.py       | 120 ++++++--
+ src/ui/AtelierTab.py         | 545 ++++++++++++++++++++++++++++-------
+ src/ui/GameLaunchPanel.py    |  55 +++-
+ src/ui/Theme.py              | 102 +++++--
+ src/ui/UpdateCard.py         | 131 ++++++---
+ 9 files changed, 1459 insertions(+), 196 deletions(-)
+
+diff --git a/i18n/en_US/LC_MESSAGES/ok.mo b/i18n/en_US/LC_MESSAGES/ok.mo
+index c3f06910a73249079a795a33027076cabd8505d2..876c90d21f819e5b190695a2946f278aa43469fb 100644
+GIT binary patch
+literal 22835
+zcmc(n33Of6dG8MmVIC4f0;B{^NC-GZG9-mk6B^Ip;MsDqv)Y7f=}5Zh>R#mz7{wt=
+zwvlbwvSp0tAs+CA!2@7CNVY{ulU3R#eNEG@^|Jax0y_6fD|rxJSKe#-)=S>+zxO`(
+zUJVAz(DW|h-`(@{?Qehk-0$$yYc5>p@fmZ0=iLZDdznI|&mGr#9)Dg1|6Bvd!mHqH
+zcm=G1D)J3@HT)L561Kz3;bwR#-0R|xz>g3<1C{?D;78%>F8mIhLHL4?d)_2C3o8FM
+zsQibZ@}F_x|K`$v2Gy^3U?cQCVe==U`txn5^meFzZ-HNj`(6Ac*V**z96txYO8VW7
+ztD)-o1yuRpI9_x;eI)!b$2zEfc0slGcaSc5KY^ORUqSW%LpRubABRf66;{IgpvL<s
+zRQUz)V{kbf0lx#k2LA@mhPQpv^Dco;z>DD$sC=v7XW<E``u+!0J8wbt@4`Q{^<E1<
+zO!#)F@|BP!@a}=???doY@N1B+d*6Z@|2nAk-39N2hv4n-bvO-Pf-pS*=RnEF4tO7Y
+z4oV&h@E-UMWGcPeX+-Ugh8p*5XynU<zX3J>El~Ym<>J2sSwin1R6TzURnNadjrSd>
+z_AkE4wtEd!zi)(!za6T+FGAHn4yyebQ0+hB;v1pLEpYKmp~|m?ny2kh^ZX)YioNeb
+zt@BTz=IvK5{nDFlxlcmnzZGge?tyA|G@J>i!3W_ksPeynYUe`Vj_W$8@)dA0{4+QP
+zu7Jw-1E}<$LCwcIQ1KUi+ViHv8=&fc6iR+ya^Z__vE`;i%}WeE1it~tz|&Ck@H;5E
+zy!<nEJU2s)_w!KcUvl9Gp~m%9sQHaU&Fg%q`Fj#-{2fqoxCu^$+u=m`7Q7JNjW8?U
+zD5!eIL)9}AYQDb?HLh<$$-&>j3Ghv*{*1WQws$vFxzR8Ur$D8@0vq7pyYzcMXX7V8
+z)jtDj9THIGTcPB44P@%P*Wg9)7x2sQf5E%p7j9#XU=38cHBfT79cnx;!!N>a$ky@x
+z4K9UOvzfGh8=%%<KUBUG@JsNQQ0<KvVe7pUD&PI^&)^hzKWvA}_qR~(|09$f{M7Ls
+zIDznmpJ(mhR~&QjQo=i693Fso!fXG?>Xivl^*svJ@A**eJPrR8ZiedbkD>Z?$sIQT
+z^^Uhfmd5)6RQkg%z7A@>vQYip1=Ww2q1K@rN}hiL>ALqe)Oz1QA?3ddA~N21sB-o2
+zL6~;wU5-D5T8E!Q<@-PI3V1=KosX*=tDxdH!x?a&3;zacycdnM?OzF{hi-**$@>yy
+z=w2ME{&i6GY<GMfN={Bf$<=S5*7X`DS^1~ItKnQ1jzj*u4F71}c0=|5HK=^AJH8Fo
+z&hK3K3WQMM8y!bL_4^*j`(6Ba#~D!deGRG~NvL^!9IBrypxWIH)&EYY{Qu$NFZ+Vc
+z??biwMaR)l>o)~*bb0kq^(=yP)!PU)f3HEU@6TNNui-U>FGrZfn;@#xy9=t_>5h*;
+zMAU17%C`k-o(@6v<DVRV=F<Nsl$?5hY|}?Um3shce!dFXie3z=oi?a?HaYHfd<m*Q
+zuek8*P<r8)kS4s(-0gYQ@L~8TunQ{v-=OC6^8~Ji<DlxF;}}5xyfpu4e?AK*!MCC0
+z`A?}#`4>U0Q-=$0a@-3wo|jzs`%wGzpP<J5whNEA*VZ$^aVFGwzwW{*_$uLVL4Ce#
+zCJp@wuOd9gg{Q;I2+x2j{}(Pj;nEkl^l!QJrSK!<+u*n#>T}Yu6G|?+9DfOw|5KwZ
+zE1^DLb{y?E#&IlcBz>F<zu@?y<4cZ5q4K@#!k@uN(YQYA_(dqW8td2y_1WmsH#zQi
+z>Bk-4fSQLZ+0^2vw7L0II99@s5+3Q&$H0#ho&ixUUY$!{@6z|X^b;=qhj1kM{-0w7
+z%Kj3<e+e&!wQvMXI&Oseyz2N}$G>*`9{e!r--jyy_fT^AW5+)DDZ;;Xypcmj@;A!y
+z0jTw=a%_bf$1%qcN<OYdY5XC)87h3A3r~dC5uWGxO{mWr$ETszWv$~gQ1kkt<E!u!
+zgntB8PoE24FxrN%hidOm$NQi@6Gt0(4?xxTAiNUJfoiW7YMeQ!^hHqVYoOA1K&2ms
+z`kWeV;GK3n<Jj%^isN5F_2*R={(%es(1rgyoau4SIabK{;?v@|&~cIDVmO)fCmsLM
+z#osj66!UI|T2J5cZa9+gR~)|yXAwT&_*<y`HglY1HGGJ0*6|gn&lTgX9e5?w=hH5H
+z3%s20Jy3E!*0Bm|{%RewP@hGPi=pK3Nmv1wJDz|S63#>EyI(-n^J~Wsp(H;^_@i(-
+zyu*c`aN&(m{poZ3HPq*ViRK9K{s8LpCoX(1)Vel0eiPn8c&Xz7sB!%OqME$d;iusZ
+z57_y-4}OL4WGFjegX4Ey`rA<QBV~RuxEgBzTn9Cd2jL!A4W-8~Mfr<2LbW#%j)HNh
+zdD#s=44;M4BZnbd!26!#hw02kgeO4B@nop^_zQR$tcRmv21+iDLXD>fUIH(A$j<B4
+zQ0+bfKM%LS%i;H-^uv#!`td7B*S-G@)!#28oEld%ybP{|n&0hk1biN9-~J1{9KHo_
+zgZ}|P25*^S`+pDAKEEF-UlqI=KH}nAT>J(X{|r=rz6&{$z1N`H`7PA?ePXJekK3Wv
+z;a;eEM?;40O@<7?+W<8WZ^A10OL!$5GtG`?8r1l{>X?H%GFLmk237ALAe>jjs~m5F
+zh_F`)HGdh%5$`<(wO)S%weJ4_KLp=^n*Tf;2|qo<&c_U>dh6j;@NvhbE`Gh^UZ{4C
+zLCwpLq1yQgyaN8*@h$if!v7au3a>yJsUM$!(%&PX+M58?pV?6Ju^Ot}cN`DHj}m?b
+zYWzQfH^84d{yWsXU4!zGy;K2}KjxT$TCY~9b>9Y6|511&{2o-hZ$ORvSFjTP4yv9?
+z7E9sLQ0tq58t;5~E&Mi=s(c!%fBy_MuAf8Ydk5YM{~fB`n`Ybf9to9ylnYOU>dy?Q
+zc}&93!3B^b+S>)2;p^~zIQP#jH^A!&|Fh#;Q2XQJhiyNufm-KVpyqid)V^Bj_%BfF
+zdGj1QzWbrdPk<W7ba*X%1gc*-C_T0asvmox*7HrMdHfwz`77tz@bysTJ_o%qi9~9?
+zKRK0Zn8$zq<ak4nv5`@ni^^qF{`h#NF_z3G0&k3h6XTisc(Tq0Ca3D+N&9tHL%hkK
+zl})9aO}Kxl@<OFDDq>5Fja4_)rBk_Njh~HW8Zurf!iD46z<)Rv&-zvI#vql;dSi)E
+zL@}JoW>by+T)#S%O4r1bF$$z={b}Q7`k5e>uCDiE=^*CcerM&K-@dEz&JmSL%CFv9
+zIJzrr?+mwZ4?EZOE#5yj+_pNuW9geMi@dR>#<`{XQneJZm8q^$Rqs{PxL8v*mk#Ji
+zHp|>)JQq<4*9X-N{up)8w(5;5#Y_%rv*qEL@w)nc5ml)smtGx91j(9M+RtQT>C7E|
+zJeg?<s<VFZSdeb^r^M4Se_T2>Kj~L9J$0<r9e#{CuTC{KB?2a_F`miLL0jCPAJ5kN
+z>44NmY7J_9=Djwa%~aaf)ZOylDqQNTLS;Qwu-MP2o3@v(lctaAqUm9=gY+-zp6i_{
+zrM{JQt<<wboS7V#N+oI-r#H?7r`6Un)&89R!MQFt2RSk6@uc4re>_NJ{M&0&X}>m}
+z3@Wm@Bol(P6c(Kfmv+qw7j_i(b@eUnc>C0{aB)ZB=#IBfwHMaz@9A6>o;lQeWbxal
+z+9W)-;km=8dhW2Q?mt31KsP=caHE@J#}-f8k!fK4#&tf!ntM)lp8I%GiG+l7W-OkZ
+zmzwX5v*A)OiS%auDU-%e@=-vu>Vp9BPnlRnW>Yq5d@P=5_9r3o2vIhkN_sXX&Yla>
+zF%**xqh}Q3r*lcIt&5$HUJKYV!Q<7j$4qg%Hy%yp(#fEieK0?ku0i%qC4*WS(1>fJ
+zUlXo{vIdZCSAD5=wjpzokYe>S)#)He+AV4Xnc)Y?Y>@V|^?_d(YYZy=-lYe^<@@u`
+zwB%o2QP|WKo?cg2*WR~nS9tQ6UEAL7En(}P{D~9!WgXslQ@yF(R<7-(s<SCmG4+~i
+zhgoYp6PuR^YP<=_h_;h-A033M3DOy~UsH^QL66L9mda_2F`E-K9Bt(w%2&)bueq4%
+zaTNdbAdT>H6jcY_gaHwLRq%M$#170=7B+b%#uAypi_W75m_pQC5?$ffn5kh9inMXX
+zs7X^NPMSKYYOX(Z(nAkT^8Jy%KW28-v?*h%CQX~_MX4rnWO;&9ztfV5W=|r+(wgrN
+z1wm7B4VfYHozVsE5S(8hPXzWTl$cg}D&W?Jd8!Xec}-SxNScgN!2X=`KLn5O?K!h=
+zPU#R-eRIy^2pm+85oogn#sG+9JIlgpSKFyZ&6bPsnN};;`SnY~gBzq)P1#Z{R)$qa
+zHsxw~&k9lvI^mc=vw_^|Q?ZFBTJmp~-!m#_Y%CM_Q&ZW%1QoJ@STa@@_!BtS8)6x6
+ziV2oNNOe4xz*<W1jZ_<sg7IX$G1urv(VSPgWY(K9F#6%Z9Q7_f%H1z>6j{s~9r4uW
+zj#6(*E)%bIdeeNj`ckHmj^)VYD2B};UJThoycpCWPCy0S;qO9GsnWsk5=@CE^q6Tj
+z<4@#lW=^INWn)}K*;e(f`7=q%;jvi4D^IG5%N8w*F?ol|>T)Jxm_C{UZ+h{on+-*j
+zlFH_0dOB4dWHP=zF&=hj!z`?-1gdCC3WF%iVKE)cvSK>xTobQDVb|Fs!`NA08F+5E
+zDou^9LRVi@T~u3C8M;|jxtfYc#PnPufk66HSeI5OBNNypP$yzp9yK);<t&di`J#xK
+zK@6>&!rZGdhiD?6$!3iG$64vuq_ks<j=96HPQ>Dk3cLQ?;j@#NU1G4v8&T=1Om&&6
+zOieP@sL0e~tBGofDoLeH6~!8Y1b2z@fy@ko#DFemawu=xUw7Qnv?5JhF-lwL{b<CF
+zm-=f&vmee!B@U`6mvr6FN>?CG<IUusRoWuCFb2WULN=2tlqzvGnhJ*&wy3hR2-z$a
+zlp|<XAk$2?l#M70>%NDj6i?{L=f=Qo0;L`#gN*544cA6)6P!dztgT$&H>J5{AXS4-
+zyGl<N!D3aWCR-7GbJaw(xJm|`fz-gx%=+U4_OttLrooS-z@(QYo78@ZjQ5R}y<Sy}
+zgE{3Jv&5GrpqOmRgk3PxP`b!f>9!i(>a?5uS-RYK`s%)M70Gz$!1r-A?b~^*|J9W0
+z&f{J>xSDh>@Mb5gb=So3ncY;Ej@1M_4`_^MqmT=51{z`Fs4{m&M8cn>{qD^sDTO)B
+zbqmwZ-PM$=&1}xuAja)Gm*n0dJzC?0KDy!g^Xp~fMv_#i3Qbd`mWmD0j%lXUiW-qI
+zL=&YJ%<4w<tNOCq|D1!lw%I61&wkfhdHtR(m_SymInP*H=(-B-Ae57uv$pxX95zSN
+zzdghKI9Zb^-VnpKm3>QB=GPzTJJ8;Hc%d~%^6hPXYYr7QKUp}~7Gl+GIM%n}C^yK$
+zzBTT?SpFzO-_^Qpyu5AGv~9W6ur>3~x83@9qi;?aj@gF^MBh^l6_cj=k1b%_8CLTN
+zKRo_o*zr_&VzFnEN-3p;o)ay7YY*i&><Let@On<H=skTp-2FoD(LLOedk-I%F}HnB
+z;hBYnEgK8Zb}|Lwn)bq$L)=;N+ZOk2S}hB2aIwPvmEr1DOlt4pbvDPgLT9(v)72Vo
+z-QU->vG>sKzSfn6(}yS;u5QmC+>_s_8&J=QRpF_YaNmmFj;-O!bz%2&`IX1>>raNK
+zI!rZP%jv1Vpjx)q6Mo;$leT~UtH=HDP<wvaYFf4Tpm5>V{J~wcs1mL~G5@Q_-z~Rp
+zU!8j?dMv;0NPgLRhQY&w-ZN)-$V6;cxO``RM@Q*fxJ4;_TU&bfE+lWb`f#}X*?b!V
+zTa|BH*>h@hxQsCzu>(-)zKyNnswIpS(JFNA3-_!Km%rfkoZgW?_zd&Y)3qw!xw^1p
+zVQ=^9-kt4~3y&;eHVP}A4-d8VKGVuQG2iwy6J;l@(6)@l>N%mNdiO3VY*}xMQ_y~~
+z>(#fk9ck`4aiFKOv-i*$Gx?^7xsCRAFXSPK>Er2c9**=LKAPXS%73G!la7@lOt^bn
+zcyQxjDY2D0;n;XMT)j8!I2<n7WGe06mTzBZZ?p^%$qze@ynSkmoi#1l@fY$>uk1O!
+zm5mm*E@Ok_H!orlRoJa%xO7Rldue#&g+kW>54kR^I>NLv`ux`C2Zqab0dteza+I8`
+zhi1qOw|t#U6aA|z?UZvYy*__z8GR7!ZXj@gX)NqJLQ{DjP_EzPqIwVQlxRg!hkLsA
+zNLY9vVAs^#`n8}Zw=;jF_O-O-S3DaY+Ng~n;o2W=+OMTNtsP`~Z?;gl?1&YJH(M4K
+z#Z=q%rLIEP_I%q$_OQn!6uJ&laenQY{86NFf4*aN-;y<yArpN=CiDAuhTArfRc-a0
+zIOx97Dtg2AlK!C`kknE`%a-O>?xGKGwzTIr>_9c-H?QaK&6bs9b_x%B3Kg?&4ZSCu
+zZNLfz+3ZN%`0`s1^e#SK-k9C$+$)*A@}ZjogH)ESwYU2_`Bi&d|K0PH@>YxL!s>i4
+z+_a&v@MVu3U1(b>CHX=t<L`ZDA*zMVsRcN_i{XT;wv)$gxn0lobRWvEJ!$%HO7?ay
+z4R`NDbubb6m)7+j?m{%|lrcxB-0;*6+lDE#dtbQqh_uMz4wRJ_?pfN~eX{4|ig3w}
+zQXs#f)pOgwz17Z+9f_?MDRa8kW-6)%FFdlD>{hLMjLFI;4YPoDXW2DmF2W@%weieu
+zF+J1yQIhE>%1E24vRc$%P{Ser1W#BNWK-E#;)%gYXx<?sjpA;5w&(OFe?fxB7DlI+
+za@vYV4yxA1_p7uRg>E+$+WK6ceA^i$Qx)59<pOGF5#eSct-MJp4j;E7dloUJqP53*
+zR~^?QyRL)z_VuRjjfeAFTgr42xy<>=cI(@<#OZlDp+E;kPMpwVXmg@?Vdv9mRZbZ?
+z+S|QJdfFU7=sPw7`6PC&Pic>_P#uSf>^Z%PXV^9~N0nKgLA4+loL<ANWi1U#B02G_
+z<e;%NCp!;ubekP6gTZQiwyrkG-i6`9&1`I@oHKyl+H)Q~C<|ii3VW=YPMRa$*&N}i
+zlZDksz3}wYG+~u_ney%zU((9`qWhlP$TZlQ*9m&6gKExJ$B>!JE4B}?w(s%s3wMRP
+zSK2{%Rzq7&OhAWkQEpfdy9af!6*Zjs?O|x?vE|D(l$}UVHs{XHu(Lxa$MeslC<^;l
+zTEl~hwMT}LQmG!~M5}uICA5uZHNR?2-^T4y*H$!TUs%yBNu<?BPLrB#ZhLNH3a6hc
+zbZuogC1qk4iAwY950+;|iJ%NQItsfxJ(tN^MyQ(QJFp^Mth9tR#cVEZL36OX^l0S9
+z07XPFc+3zsZqL7bJip>h*xKghZNO^BsI=+5m*2W9T)ETjto+t(;ckq^#rY?@NjZRe
+z3S0ME`%+=21&ZH_D_BY#aLSs5jb|97-Lewa0~-{}_Oq6Rt+ZGblf)2vy0;b9Z7LU<
+ze&@Byo0G{MNf<Es=XVw-sL=Ive%p4>s_=3f*ehQ-&smGcX73j$lYQNf%kz~ay_8a}
+z;>%)<sj1;ahBa2`(8iN(Am6r+#gj%~kjVy3Pq=n%^sC4FM;f(g51LYw{paLxNBGqK
+zuytkc(UXPUr^5DDFaP4s{MI&fpSA}VvogEJYye|96<5Nulgnz@dOfSq3tjuz7K}?~
+zwvohe_mdb2g>5ZGd)sC0_cM$XqB&T4&{WI$eMYJ{-`0Xou;QmK6!vT@?Ct2=a6n?~
+zE{<keqCi;}J==e)WswLgt#(fAR%08Q(YVV*X;+qy+~fC5X@>5Wuzh_`=e|PQvz{HJ
+zXZN!meYv?#MW}?L9pDwttm<Qj@7m8fmS45ev#T5~-;R*G04f|ocL8TC*=$w;=|D1?
+zh;<3u_T?A1y1adBp6+|$lqXxGb(z%!R$T04Yg-t-Awe_N2fx^s3=mt)>B};slH9Vc
+zj1<}NMMu#h(-exhzqwqlmxol!98gxLvcJQQXSjvfH5hE-YMtqqJq!975@yGgU$*>2
+zET=~`>B`{oU>M~F6+707lK1bv^G;tz!Ls${YeSvaYZ8dJ(R@*)S%_#APIHAgW@ps1
+zbI#c4KPqad8(F(-mCe|p$4d9Fb18PVi(GjvGHRUteqv=FW2tOKi`%v+`iQ8V<H56N
+z%%k(DY0$iOZ^>_6>8!ER;ZrVAp6!FZaJYcovi!>>p%hgL3^^{3$ARIpCFSZ|2T|D}
+zeAex5_mH)~*hTKPxO_|Dxo!_#)6;n<|I$wWJkI}c*#`5R=0&e>*OQz<oQ`yi?kn88
+zZ<#ad_<7+`o)T9~s;S_Knw}Po^35}%%Vq{msdTntN~SJeQ!zGIm#L^qjq>ZW*`~~>
+zkt6H)Ss*vBl81RC$0Xu)u`k>;(i9uXbK_i)xomPQS(oESfKmMD{q@<iE}JrG%7ju2
+zIPqMD7eJO@Vk)Ydo5-c#0Y^6R`$Y0Szq%d=m>_%q?5c?s_m=XdW64Zykgk}JtWM!1
+zR5!}McV0XzM=9gnRPtJSFaM@8x2Si^TJmEW<k;jQaH$=p=hE;CoX!8J^c<TBuueUA
+z2K|0qi2e&&{GgnHhT+`9tbRZqNW*E=dC&~>s40eVRW-jf4f0~)nf(XvEAxAB$r+y0
+zj5mI``QN913+^57?Fpj|agN?8gIrc350rQJPdQ8K5Kb!o`Fp7h%dJH|1LywRtT){3
+z=j3x@eM+nc(Yv^&L>?k%^Bfrz&pUEMxrmf`j127~QuG-a=nc}(@1x{9QuO>7rcX&f
+zM-l55iUbz@JW9?T)=5NjUrHU?DdareNhJArI2WBW27LcdbH#YC-`gX9jC1ks&<H+o
+zFNzP$B}08XtGmQNABy2QOn62VhOvopQTWerd-%ZXJc|cJxl6<c>;h5x5&ZqRQw-?=
+zF=V81i@*%lW0N609|rkC40L`dHzBKr@9Ho-#|W?L92^!R_l4iD$HMQ;JHq-bl>0B(
+z@79B1m`)44&#ZSUhFeO00{xr@ih)611NE^CP82wJr12!ece2KM50pJs^ap2|hU2~Q
+zN;b0^=jD{~xP2s2IH}cQxCS+q&Os3GAe?cUV%351IjS|Dg?>|zHm?e#l5*D`Sh5N~
+zrC1%8L>>ij0#|xf7-!VX%OcZr>39}5@gRdgG~P|T8etuaaQDmknR@QB)j3?4V!X?d
+z!l&2IHPuiDy}}1hF4;9fZ7i3_%GaruepY&scY$%S$*`Mha7N^*CQeRGIM~VaC31@y
+zR^BRAbX!IZ86QAz0(WWr!tu<LXDORG(=acVW^C4tnD2fZM-`T#7N0>p-ThcCqqp~T
+zVl#4}V!Bk&pD<^-8GM3wG7=;j&v$QbDrZKHpRxSr{aPHl{0wf6)wrRnp_*vknwqds
+zaZ;Qo?{8|xzrUvF{>`*$Voio*D(k24FqzN1(^2Y(>chV?lS<-Q8F^Pleq%NRGcG4m
+z(;rpR7{_&qm9XB2)&|YR@nw>afjO5|d0jCITPjiGt7Inj7~MBMq!f#>8OX>?)yCx{
+zY#NEPQgl#$Zq^gq)-T`jLC$RV`AxALs>eAFWn;$MSYwov8osmYOtUvNnC}y(XC)=A
+zFMlKxQ+lxO({{;uX~1f^B{V|Ff>gfm^5f)OpWy8z0k==P=R9j+8j1IeE0+B#2j0?5
+z;FzCdp?RZ-z0icmC@X7Ri14P<l=99<yjm{N#ph<;n5L!#n_Fj$ayaq1!#o&~z)DOq
+z%{>2a^s{Lk`zFfMw28+>l0HOJO_*1m*pk(HIm4cDq#C)88qyr5=xe1v3rAF3(P$5)
+zXT(?S$|E&u&T5@ETDDF$4_l3k_!}+Tq$Gl3&k>JEdXR8cUD8OZP+K1_F&xlX-pDu6
+zDlX)4EzhR(wwH3s*IdGubWWCKt>SQ5hYua%VfJY;x811T*hDnUc%%Ge86&=zS)9eH
+z)2XH=_8X&&`I&FzP*(TZ6-dYNQDy~9|0sapQz}Pi*fknnv7&4$#aPqS%Jf#plDB2G
+zlcglt=hB|+8z~!psIT;<Y5S(q>?Y%N=cnfBSz!FJ0H1iAm)*sp+*{Q)=JWy$6erUR
+z%{3tfUFq?FLfWHTJp5QwlQ&fxR~n1+BvSBN1MM)AS!;?QNxxbhU3L&KBE(y#h&QX5
+zuQi_YIp73v-T}ydGKiuFemB2LSqFo3&`3YE5+6Vn6ZQV1XGMV7tyPe>6t&9`S8ax~
+zO6P;IG!w3qNZFh=XJDx8+c>Lo#-~+B73#+*b1Q@77{}vMJf^)FIlVWhX|o=kjXE3U
+zm2AAgee|M^Z)ryahrQlx+&eQ?@$*VkJ<n=+e~{CSe2=jQg85Q;at?jhs^*(l93<xr
+zb!V+CftP!w)P*_2+=EK(2zh^I{ALcO`Mjd4TI_?Z=+LP2$2J!aWvh<Nxy`AhcX3MR
+zXS7Qt!?HKbWwg<}G%zlgPD|B9>bj(yy?04s=F`O@Oj%O%!R*DX%1ki5%%(Gn%B&$R
+z+4&XJo-mq))#SE^KX%a`Va8G^vl3QEn|CkFK8bXs+bd@gFfG5P8?S!7V~ZZC&$9C+
+znFBOf@whfCuQIjqGy@HIz8{yLcq9z$Ro$NAwH(4Y52L0MxYt%9he3`3IDvNJ+!VyJ
+zIx=-Kp^U8ll+9)LHc~jws8j?Y%}i&}M-8TEHnR2XYkN9uIGBQTI@hGl(q9=jB4tvg
+z^8((E_9RHkkNPxrf~-$E7DdZ|L(3M!=G3=A+~6aR@F=%4naufA_5z7Fi??skI<rt^
+znZf#Vx-1F&u+7Gu!cQIb*iH|`c@Cp`n|<rpZ<Jvz?}X5<RcDd}qdiK>1dZ*YcssQJ
+zIc!E}v-47kc`?KJ>f0YS?0Z$t@U|yObk?&Hh!uvkJL}km8NY!y)hbP=+`(2hOGR5Z
+zGO;6@+U@DGH7)9OY1c@{^Sx}Z=+=7n6l=xkm^88*Su-l+junzB2bom7<Bp8R`5A->
+zH3qu$KX#?FdP^<|gJX;os==~xsJ(ISgjZLrt)p#&T@^IY$V5FGHp|NVm)Sf0Z9nr`
+zV$lS#q0$78Gruyh?e$I!ZIEK$x-eD_!$68TM68rn4sq9?#b(yY;m$LDaSPIQ%^dM&
+z@-pT%5O$2c3-H>ed+p6_SKT6`ack3?;mxw9o30(4BI<#WLL;em<8r)7Q|Z+WtDJRu
+zmF-zqgE9UlL}!fcf>a!1MJw3d&Yn)CEB)!_l36re?M1JWx5eChTI20|T1K+9%)HoQ
+ze)zLOZoeBRd(WsR-S+G&Ek+WWQoJ6I7PI+k-Tw)pXmmsuBb}nr1;7kcf@am_B=Z(T
+zw%MN=Z)k{H<!CHstJ5@hZc%kJi1Y|A+?(|sWS0)5n59ru&tQYwpHyqkN^8<(kh*yG
+z4nOm5MzLP?H%CWwP{{cJ9h%YIO05hS5GlrBvp1*rTUxfI@lLSkJPKc43wR}*HNmW!
+z&OTlPO4Vkub!7b*1^OQE+(s8SOdCB8dC!X;vUb*sUX_fb$jX+`4>4243FYh>Jj3Pz
+z1^e`as>qmm?ka&XgK6i~qS>iVlNI$8yCUk8)9g_g^Tj+yFn5J0vR~j`hRTwlog$TA
+zrW4Lh8;rB|CpVE)jZ9E;-LzZCo5lZ=q}d;vo5$|VSR=xZ*RWGj6TCu-=E@{eS#J`X
+Ni^DB=ERHep{{cOaHhusA
+
+delta 2427
+zcmbu;X-rgC6bJCD(N+;q2SE{#r)bNVvQ@DPvMFP$q7I04X{vdhdBVsn<jnvjHjc!)
+z>!>*jl*Lv9v1*}iML-K(O#8*gm>5k{wVLu~oYZtlH8wGo{txq#_JjRYGR*I;=bpRF
+z`E$c|XL|1%MjR3Ndkg>Z_<uB<YeHNd`Hzt(eusJ(ybZ^~02~LOz+yP+g;0GRbf8`V
+zdEWQB58yf;uUqosP#mx5Kw&&OJ`XjBYcLx1A7Ltd4A;Zyqp%3vhA%XUeb5LGL*yX(
+z^!6)o0_s;`0=y5y;UG+h;iH9E0druO@CvaXg={o5!in$(<jfyJ-sw{q1IJ+d+&>NS
+zNo3)R`%N$cu7W(z0(n6d;v>BHDuH`o5xfIA!I@)(Fk^j@hr&vD5b}`@z@_jpjDiJ-
+zhN4&n`J`mX3%ViiybdmhJK+d;6C!8v1LScUoDBbfW*CV^j<*4NRTL^vK%cm)`!mEf
+zi9aD<#UPA>(b%2=X6P0|9=96uNvww)$Eo*khCJT~IiWUaf}OgLB60rn(U67N9H0hY
+z9AKyJVclc8osa`wf}F^8I2{h?_0c#!6h%Co1Ydz1&!k(Ty8(WMcKbM-Kavq?I9I-_
+zT*v_yLyQq?VLIHT*PEdO^-mzrn~W@2Bb*86>RKSj@j(m~NA>y{$Q$?qrox+E6w*)_
+ziHpVq6`7D<cP=!-MUd~fQg5$@{CKuNe%%Clhi4%t+6OuCuaGx11%vtOjF2C%339@3
+zLr&0ZM}c4Wd-?!^Jn^(XpbO&q#W#>A-hjN|Pmss`220>mSOk}2dnk%#$QwHYSHgRc
+zPjogG<Hv1+$k8hfp}?=P9r96~g}mU`kavC^rodZ}U-w9CgCA2E<Z%-qzwT+!409mI
+z^TFA$339^MAjiKAIgwu=zdtdE0tbl1i{Xhz$UDn~oIpP0{zZ@j$q-Y76Y>%6fP7{3
+za0xsLd51wb2WG~G9;+P=9XaHyI{?EsqR_zw*sBlt7ILPyAm3$BZ=ZxLIP+wP*kT^!
+zKqZh*q7riATc9YY^0=fzo7*8fJ$8jEC&W|3JOd4nE~eIK0}YFDQd9Qpv|-|Yx;$wt
+zrOhv=XY*6(No)pfnVdz*aY^(nCy}yq!>KekgSv84>1xt=IuO5(W+uc$E|Z;dnIf60
+zRHZ_8)0cS*Myay2P<7QfsV+Y|%xsryrDauan}wDqmeTctW%RogLrWKg!mOQYpbJx1
+zQprLCRV^%{q{3NLUKl}5Nvmki^aL`PD#$n^oQ5x&O?5N!Y2HiWQ3KsugNHl)4eeTY
+zw;1Sd4fOWY(U%jVgN@rY-;RN9U!Y@mp!bB<Ua##rOLvUPnIAL+>OK=%+X=1ZjMm)e
+z|MUQ63$1<UgZ`d@p1uBt?LxbF&VRV;f$yT$(-pYX;onzJ_fn?O*wnpbNY9NN>f+F$
+zuDFc&)RtY^{$rs<gukU#YdfO#Z}Y$3kIE^3V_%@HH+X!9cA#Fn+!Hv}Kuxo<re65S
+z-+IvBzg62;KhS$3u=}J4^!b9_9sc7VV?n>Kk&JWVX7o4vTlR<MieSU3f!<F4`D6Hq
+zVB?3{u7<$L-eAKy+C2A4<bU368pUTt>36$LztePDpYy!?OsD9)WU}V{kGo8#(+i$=
+zhp&=WnE0<d%p}L62=5A~l47yjEEQ6rY_r=Gw<s-F71=7eHcI9y)#j-cCYz^RQ6-1X
+zX>(LLM5*kqkW6dLlI*lfcBNXeOR7>Mt5&yIt=P)SJ(A05uN8|uio+c$F0k92Wnx9O
+zqSm-nyH&DcrCQ1L&L+h|zM?TNE^$?<PNkOqS{6I8Bos=rlq;4B#VQusWt&5>($eLP
+zbjbXg;SE`>R@|PU#Z{$Jkv-I2oJRMH<0B*skCiG_m!r}{1%*+RUz$GUT}!#_#E&AB
+eqcAJ7nqrpi_!X9w*_`z7%{WS2Gld4%#QqH-eIAkk
+
+diff --git a/i18n/en_US/LC_MESSAGES/ok.po b/i18n/en_US/LC_MESSAGES/ok.po
+index 4596464..6c303d7 100644
+--- a/i18n/en_US/LC_MESSAGES/ok.po
++++ b/i18n/en_US/LC_MESSAGES/ok.po
+@@ -369,3 +369,354 @@ msgstr ""
+ 
+ msgid "Collect Rainbow"
+ msgstr "Collect Rainbow"
++
++msgid "今日 {count} 项检查 · 完成后自动停止"
++msgstr "{count} checks today · stops when finished"
++
++msgid "未连接游戏"
++msgstr "Not connected"
++
++msgid "连接设置"
++msgstr "Connection"
++
++msgid "打开游戏连接设置"
++msgstr "Open game connection settings"
++
++msgid "日常设置"
++msgstr "Daily settings"
++
++msgid "今日进度"
++msgstr "Today's progress"
++
++msgid "准备就绪"
++msgstr "Ready"
++
++msgid "运行时请保持游戏在前台，可随时暂停。"
++msgstr "Keep the game in the foreground; pause anytime."
++
++msgid "尚未开始"
++msgstr "Not started"
++
++msgid "开始日常"
++msgstr "Start dailies"
++
++msgid "停止"
++msgstr "Stop"
++
++msgid "已完成 {done} / {total}"
++msgstr "{done} of {total} done"
++
++msgid "待检查"
++msgstr "Not checked"
++
++msgid "自动功能"
++msgstr "Automation"
++
++msgid "常用任务"
++msgstr "Quick tasks"
++
++msgid "预留卡片位"
++msgstr "Reserved slot"
++
++msgid "后续可放活动提醒、统计等模块"
++msgstr "For upcoming event or stats cards"
++
++msgid "运行时请保持游戏在前台，需要自己操作时先暂停。"
++msgstr "Keep the game in the foreground. Pause before taking over."
++
++msgid "使用说明 ›"
++msgstr "Read the guide ›"
++
++msgid "日常已停止"
++msgstr "Dailies stopped"
++
++msgid "启动失败，请检查游戏连接"
++msgstr "Start failed — check the game connection"
++
++msgid "本次日常已结束"
++msgstr "Dailies finished"
++
++msgid "游戏已连接"
++msgstr "Game connected"
++
++msgid "日常任务未加载"
++msgstr "Dailies are not loaded"
++
++msgid "保持游戏在前台；需要自己操作时先点暂停。"
++msgstr "Keep the game in the foreground; pause before taking over."
++
++msgid "请先打开无限暖暖，或检查连接设置。"
++msgstr "Open Infinity Nikki first, or check the connection settings."
++
++msgid "等待游戏启动"
++msgstr "Waiting for the game"
++
++msgid "日常已暂停"
++msgstr "Dailies paused"
++
++msgid "继续"
++msgstr "Resume"
++
++msgid "正在执行 · {step}"
++msgstr "Running · {step}"
++
++msgid "日常进行中"
++msgstr "Dailies running"
++
++msgid "暂停"
++msgstr "Pause"
++
++msgid "等待执行"
++msgstr "Queued"
++
++msgid "排队中"
++msgstr "Queued"
++
++msgid "正在连接游戏"
++msgstr "Connecting to the game"
++
++msgid "启动中"
++msgstr "Starting"
++
++msgid "未找到启动器"
++msgstr "Launcher not found"
++
++msgid "启动游戏"
++msgstr "Launch game"
++
++msgid "选择位置"
++msgstr "Choose location"
++
++msgid "可以手动打开游戏，也可以选择官方启动器的位置。"
++msgstr "Open the game manually, or point ok-IN to the official launcher."
++
++msgid "请在官方启动器右下角点「启动游戏」。看不到窗口时，请从任务栏切换。"
++msgstr "Click “Launch game” at the bottom right of the official launcher. If you can't see it, switch to it from the taskbar."
++
++msgid "已找到无限暖暖启动器，打开后请点击「启动游戏」。"
++msgstr "Launcher found. Open it and click “Launch game”."
++
++msgid "日常中断，请检查下方提示"
++msgstr "Dailies interrupted — check the message below"
++
++msgid "进行中"
++msgstr "Running"
++
++msgid "已完成 {done} 项 · 剩余 {left} 项"
++msgstr "{done} done · {left} remaining"
++
++msgid "已完成 {done} 项"
++msgstr "{done} done"
++
++msgid "开始前请确认「日常设置」中要做的项目，默认只查看进度。"
++msgstr "Check the items you want in Daily settings. By default ok-IN only inspects progress."
++
++msgid "每周免费礼包"
++msgstr "Weekly Free Gift"
++
++msgid "自动登录"
++msgstr "Auto login"
++
++msgid "跳过剧情"
++msgstr "Skip story"
++
++msgid "自动钓鱼"
++msgstr "Auto fishing"
++
++msgid "弹琴"
++msgstr "Play music"
++
++msgid "奇迹之冠"
++msgstr "Mira Crown"
++
++msgid "祝福闪光"
++msgstr "Eurekas"
++
++msgid "启动游戏后自动登录"
++msgstr "Sign in after the game starts"
++
++msgid "自动跳过可跳过的剧情"
++msgstr "Skip cutscenes when possible"
++
++msgid "钓鱼前请先手动抛竿"
++msgstr "Cast the rod manually first"
++
++msgid "软件更新"
++msgstr "Software update"
++
++msgid "当前版本 v{version}"
++msgstr "Current version v{version}"
++
++msgid "新版本"
++msgstr "New"
++
++msgid "检查更新"
++msgstr "Check for updates"
++
++msgid "更新"
++msgstr "Update"
++
++msgid "正在检查更新…"
++msgstr "Checking for updates…"
++
++msgid "无法检查更新，请检查网络后重试。"
++msgstr "Can't check for updates. Check your network and try again."
++
++msgid "已是最新版本"
++msgstr "You're up to date"
++
++msgid "当前版本高于最新正式版 v{version}"
++msgstr "Your version is newer than the latest release v{version}"
++
++msgid "发现新版本 v{version}，更新后会自动重启助手。"
++msgstr "Version v{version} is available. ok-IN restarts after updating."
++
++msgid "发现新版本"
++msgstr "New version available"
++
++msgid "ok-IN v{version} 已发布"
++msgstr "ok-IN v{version} has been released"
++
++msgid "取消"
++msgstr "Cancel"
++
++msgid "正在取消下载…"
++msgstr "Cancelling the download…"
++
++msgid "请先停止正在运行的任务，再点击更新。"
++msgstr "Stop the running task before updating."
++
++msgid "安装桌面版"
++msgstr "Install the desktop app"
++
++msgid "你正在从源码运行。将单独安装并打开桌面版，不会覆盖源码。源码目录里的个人设置不会自动迁移。"
++msgstr "You are running from source. The desktop app will be installed separately and will not overwrite the source. Personal settings in the source folder are not migrated."
++
++msgid "取消下载"
++msgstr "Cancel download"
++
++msgid "正在下载 v{version}…"
++msgstr "Downloading v{version}…"
++
++msgid "网络连接失败，请重新下载。"
++msgstr "Network error. Please download again."
++
++msgid "下载失败，请检查磁盘空间和目录权限。"
++msgstr "Download failed. Check disk space and folder permissions."
++
++msgid "下载失败，请稍后重试。"
++msgstr "Download failed. Try again later."
++
++msgid "正在下载"
++msgstr "Downloading"
++
++msgid "已取消下载。"
++msgstr "Download cancelled."
++
++msgid "已下载。请停止任务后再点更新。"
++msgstr "Downloaded. Stop the task, then update."
++
++msgid "安装包未能启动，请重试。"
++msgstr "The installer could not start. Try again."
++
++msgid "正在安装，完成后将自动重启助手。"
++msgstr "Installing. ok-IN restarts automatically when done."
++
++msgid "游戏启动器"
++msgstr "Game launcher"
++
++msgid "自动查找"
++msgstr "Auto detect"
++
++msgid "手动选择"
++msgstr "Choose manually"
++
++msgid "已找到"
++msgstr "Found"
++
++msgid "未找到"
++msgstr "Not found"
++
++msgid "未找到官方启动器"
++msgstr "Official launcher not found"
++
++msgid "未能自动找到启动器，已保留手动选择的位置。"
++msgstr "Auto detect failed; the manually chosen location was kept."
++
++msgid "打开启动器后，请在右下角点击「启动游戏」。"
++msgstr "Open the launcher, then click “Launch game” at the bottom right."
++
++msgid "请选择无限暖暖安装目录里的 launcher.exe。"
++msgstr "Choose launcher.exe inside the Infinity Nikki install folder."
++
++msgid "选择无限暖暖启动器"
++msgstr "Choose the Infinity Nikki launcher"
++
++msgid "这个文件不是无限暖暖启动器，请重新选择 launcher.exe。"
++msgstr "This file is not the Infinity Nikki launcher. Choose launcher.exe again."
++
++msgid "启动器已打开，请从任务栏切换到「无限暖暖」，点击右下角的「启动游戏」。"
++msgstr "The launcher is open. Switch to it from the taskbar and click “Launch game”."
++
++msgid "启动器未能打开，请检查文件位置。"
++msgstr "The launcher could not be opened. Check the file location."
++
++msgid "点击继续，从暂停处接着运行。"
++msgstr "Click Resume to continue from where it paused."
++
++msgid "应用图标"
++msgstr "App icon"
++
++msgid "同步到桌面、任务栏和系统托盘"
++msgstr "Applies to the desktop, taskbar and system tray"
++
++msgid "恢复默认"
++msgstr "Restore default"
++
++msgid "选择图片"
++msgstr "Choose image"
++
++msgid "预览图标"
++msgstr "Icon preview"
++
++msgid "图片已居中裁成正方形，原图不会被修改。"
++msgstr "The image is centre-cropped to a square; the original file is untouched."
++
++msgid "选择图标图片"
++msgstr "Choose an icon image"
++
++msgid "图片过大或无法读取，请换一张图片。"
++msgstr "The image is too large or can't be read. Try another one."
++
++msgid "保存失败，请检查设置目录是否可写。"
++msgstr "Could not save. Check that the config folder is writable."
++
++msgid "部分快捷方式未更新，请重启助手后重试。"
++msgstr "Some shortcuts were not updated. Restart ok-IN and try again."
++
++msgid "系统图标未完全更新，请重启助手后重试。"
++msgstr "System icons were not fully updated. Restart ok-IN and try again."
++
++msgid "桌面快捷方式"
++msgstr "Desktop shortcut"
++
++msgid "任务栏"
++msgstr "Taskbar"
++
++msgid "系统托盘"
++msgstr "System tray"
++
++msgid "仅在默认配置下同步桌面与开始菜单快捷方式。"
++msgstr "Desktop and Start menu shortcuts are only updated for the default profile."
++
++msgid "任务栏图标需要重启助手后才会刷新。"
++msgstr "The taskbar icon refreshes after ok-IN restarts."
++
++msgid "没有可用的系统托盘。"
++msgstr "No system tray is available."
++
++msgid "已同步"
++msgstr "Synced"
++
++msgid "未完全同步"
++msgstr "Not fully synced"
+diff --git a/i18n/zh_CN/LC_MESSAGES/ok.mo b/i18n/zh_CN/LC_MESSAGES/ok.mo
+index c970916d58aa002fc497a232339fabe577b88736..2d5af07ab544a51a0c02bbf296c3cc8c9cd24b1e 100644
+GIT binary patch
+literal 16864
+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
+
+delta 2214
+zcmcK5Z%oxy9LMn!2qYmS2pV2)V@Z&X;!kZTgyx31B15TGEdQ+sZ7pQevDK(uT9YXW
+znm^>4M%pc=7N|ki9sOaj+SK)DW9xxVqzByJ?WS97{aN<F_5Q$j>q!rK61(@l&N;tx
+zzUO<szx%uV`1&meYeQGF=N)qV?c^QcJ&>%Pb2VxIxQOP1^fPf2X5e;A#~ql3FXQdF
+z7Z>6Y+=v4<e$&RYZk?N7h|CYUavBP}7MpRS^+(O`%t>tG`gQZ+`E!9Hn9KMOYUA@Z
+ze%Z!<#(No8wp-vnB!uh6H1>C48uu`840VDFsDPI-1!s`t-5;n*+{6ORxoxfz<yc0)
+z79YnJWQrTbYP^VxF_p6Eph2?~v)JF&(8$Aj)Wqjd0ostYt^-x#gSY@As6c0tmmB3H
+z8^6JPoI+LNFI1ci7U^J%aTAu{5^Tee7WUAn#}lajZ>W=|u}cF6uo0V4fyVGroIoWQ
+zB)c43j_TK<5_kj&<(@?)@&c-&t+)Z(vZ((&8W$PhHo5On3ofBf5=SMF#I6e5h#bmo
+z#hv(~^{341n9BGK)GbsNOCb++unMydHSg(#)So@vRt6Nf#U{Lh3a}rQSU=X`8S{6n
+zp<hi@t$zu%evf&`jF@Lo@jgdhZi0_x7*qW<kWT#+r~q|uN>KsVnT_T)9A~^46|ju^
+zG&|31G`FGRHe0_PHNOjs@IAX8x?qhf<}YRvvlSp0H)9E^lpRQQUBn#574*L{XONc*
+z@Qqet73ONQ9(Da0T(0N8g+?g@M^L3cZ%)ija92=)(s(qK&?3}#q!@J%A3#;C2JgTp
+zQI%}LN(`Y+JdBES33U)3v-SKZv04jqQ5zIlzY3M<dZZ|B3o5`avmLdr%j`1;%`ePv
+zQE?_w@qa}no=UbEdj1#C&@Wp)2C)^DVGpjyv(~?Xv$uptLnkUh-I@)k4F+&6jw5@x
+z6oP1e5S3`T^&dhV<OvL^v7Lr8+JOq(Y7>s4ZplehpdnP?uTjtMRn+=Y{&6UQRk#ux
+zP~)9u7#070)VvRorEV-h{S|nU0Xbt6llgsB#_6a)`Kar~IJ*%lu?DQeCi6Jf(Dza6
+z@1mSqUumu}A2XYR)K>wYXFwagih3>&*o1SaK;x*BPuTc1^G`G7&f(6?q4_z}(e^~o
+zX+PW_i$>jav@bp~>J3yBcxjb+-aGdfr@R%8zjn^sT#%pahj)8p!6n{PRRvyq)f?WL
+zRkfKtpZwJQ>2$O^{@I|vuh*L@40yY$1KtnSIbPYam4zQ4_xld`qwTSMz0)Hn;(JfI
+z_?O*@=%61t$#lQ_uy<|s(xTC${@Y!NNJngcuS<kKm>xOp55LRHB@Q2p?Fq+EjU>WD
+h!)+xi{?}})0<qn1`dyJ&e{Zbwqkl{E?*Eji`x^q&U}XRR
+
+diff --git a/i18n/zh_CN/LC_MESSAGES/ok.po b/i18n/zh_CN/LC_MESSAGES/ok.po
+index 753d5d3..249ef44 100644
+--- a/i18n/zh_CN/LC_MESSAGES/ok.po
++++ b/i18n/zh_CN/LC_MESSAGES/ok.po
+@@ -357,3 +357,354 @@ msgstr "库存达到这个重量就能用，兑换后可能低于这个数。"
+ 
+ msgid "Collect Rainbow"
+ msgstr "强化到集齐彩色"
++
++msgid "今日 {count} 项检查 · 完成后自动停止"
++msgstr "今日 {count} 项检查 · 完成后自动停止"
++
++msgid "未连接游戏"
++msgstr "未连接游戏"
++
++msgid "连接设置"
++msgstr "连接设置"
++
++msgid "打开游戏连接设置"
++msgstr "打开游戏连接设置"
++
++msgid "日常设置"
++msgstr "日常设置"
++
++msgid "今日进度"
++msgstr "今日进度"
++
++msgid "准备就绪"
++msgstr "准备就绪"
++
++msgid "运行时请保持游戏在前台，可随时暂停。"
++msgstr "运行时请保持游戏在前台，可随时暂停。"
++
++msgid "尚未开始"
++msgstr "尚未开始"
++
++msgid "开始日常"
++msgstr "开始日常"
++
++msgid "停止"
++msgstr "停止"
++
++msgid "已完成 {done} / {total}"
++msgstr "已完成 {done} / {total}"
++
++msgid "待检查"
++msgstr "待检查"
++
++msgid "自动功能"
++msgstr "自动功能"
++
++msgid "常用任务"
++msgstr "常用任务"
++
++msgid "预留卡片位"
++msgstr "预留卡片位"
++
++msgid "后续可放活动提醒、统计等模块"
++msgstr "后续可放活动提醒、统计等模块"
++
++msgid "运行时请保持游戏在前台，需要自己操作时先暂停。"
++msgstr "运行时请保持游戏在前台，需要自己操作时先暂停。"
++
++msgid "使用说明 ›"
++msgstr "使用说明 ›"
++
++msgid "日常已停止"
++msgstr "日常已停止"
++
++msgid "启动失败，请检查游戏连接"
++msgstr "启动失败，请检查游戏连接"
++
++msgid "本次日常已结束"
++msgstr "本次日常已结束"
++
++msgid "游戏已连接"
++msgstr "游戏已连接"
++
++msgid "日常任务未加载"
++msgstr "日常任务未加载"
++
++msgid "保持游戏在前台；需要自己操作时先点暂停。"
++msgstr "保持游戏在前台；需要自己操作时先点暂停。"
++
++msgid "请先打开无限暖暖，或检查连接设置。"
++msgstr "请先打开无限暖暖，或检查连接设置。"
++
++msgid "等待游戏启动"
++msgstr "等待游戏启动"
++
++msgid "日常已暂停"
++msgstr "日常已暂停"
++
++msgid "继续"
++msgstr "继续"
++
++msgid "正在执行 · {step}"
++msgstr "正在执行 · {step}"
++
++msgid "日常进行中"
++msgstr "日常进行中"
++
++msgid "暂停"
++msgstr "暂停"
++
++msgid "等待执行"
++msgstr "等待执行"
++
++msgid "排队中"
++msgstr "排队中"
++
++msgid "正在连接游戏"
++msgstr "正在连接游戏"
++
++msgid "启动中"
++msgstr "启动中"
++
++msgid "未找到启动器"
++msgstr "未找到启动器"
++
++msgid "启动游戏"
++msgstr "启动游戏"
++
++msgid "选择位置"
++msgstr "选择位置"
++
++msgid "可以手动打开游戏，也可以选择官方启动器的位置。"
++msgstr "可以手动打开游戏，也可以选择官方启动器的位置。"
++
++msgid "请在官方启动器右下角点「启动游戏」。看不到窗口时，请从任务栏切换。"
++msgstr "请在官方启动器右下角点「启动游戏」。看不到窗口时，请从任务栏切换。"
++
++msgid "已找到无限暖暖启动器，打开后请点击「启动游戏」。"
++msgstr "已找到无限暖暖启动器，打开后请点击「启动游戏」。"
++
++msgid "日常中断，请检查下方提示"
++msgstr "日常中断，请检查下方提示"
++
++msgid "进行中"
++msgstr "进行中"
++
++msgid "已完成 {done} 项 · 剩余 {left} 项"
++msgstr "已完成 {done} 项 · 剩余 {left} 项"
++
++msgid "已完成 {done} 项"
++msgstr "已完成 {done} 项"
++
++msgid "开始前请确认「日常设置」中要做的项目，默认只查看进度。"
++msgstr "开始前请确认「日常设置」中要做的项目，默认只查看进度。"
++
++msgid "每周免费礼包"
++msgstr "每周免费礼包"
++
++msgid "自动登录"
++msgstr "自动登录"
++
++msgid "跳过剧情"
++msgstr "跳过剧情"
++
++msgid "自动钓鱼"
++msgstr "自动钓鱼"
++
++msgid "弹琴"
++msgstr "弹琴"
++
++msgid "奇迹之冠"
++msgstr "奇迹之冠"
++
++msgid "祝福闪光"
++msgstr "祝福闪光"
++
++msgid "启动游戏后自动登录"
++msgstr "启动游戏后自动登录"
++
++msgid "自动跳过可跳过的剧情"
++msgstr "自动跳过可跳过的剧情"
++
++msgid "钓鱼前请先手动抛竿"
++msgstr "钓鱼前请先手动抛竿"
++
++msgid "软件更新"
++msgstr "软件更新"
++
++msgid "当前版本 v{version}"
++msgstr "当前版本 v{version}"
++
++msgid "新版本"
++msgstr "新版本"
++
++msgid "检查更新"
++msgstr "检查更新"
++
++msgid "更新"
++msgstr "更新"
++
++msgid "正在检查更新…"
++msgstr "正在检查更新…"
++
++msgid "无法检查更新，请检查网络后重试。"
++msgstr "无法检查更新，请检查网络后重试。"
++
++msgid "已是最新版本"
++msgstr "已是最新版本"
++
++msgid "当前版本高于最新正式版 v{version}"
++msgstr "当前版本高于最新正式版 v{version}"
++
++msgid "发现新版本 v{version}，更新后会自动重启助手。"
++msgstr "发现新版本 v{version}，更新后会自动重启助手。"
++
++msgid "发现新版本"
++msgstr "发现新版本"
++
++msgid "ok-IN v{version} 已发布"
++msgstr "ok-IN v{version} 已发布"
++
++msgid "取消"
++msgstr "取消"
++
++msgid "正在取消下载…"
++msgstr "正在取消下载…"
++
++msgid "请先停止正在运行的任务，再点击更新。"
++msgstr "请先停止正在运行的任务，再点击更新。"
++
++msgid "安装桌面版"
++msgstr "安装桌面版"
++
++msgid "你正在从源码运行。将单独安装并打开桌面版，不会覆盖源码。源码目录里的个人设置不会自动迁移。"
++msgstr "你正在从源码运行。将单独安装并打开桌面版，不会覆盖源码。源码目录里的个人设置不会自动迁移。"
++
++msgid "取消下载"
++msgstr "取消下载"
++
++msgid "正在下载 v{version}…"
++msgstr "正在下载 v{version}…"
++
++msgid "网络连接失败，请重新下载。"
++msgstr "网络连接失败，请重新下载。"
++
++msgid "下载失败，请检查磁盘空间和目录权限。"
++msgstr "下载失败，请检查磁盘空间和目录权限。"
++
++msgid "下载失败，请稍后重试。"
++msgstr "下载失败，请稍后重试。"
++
++msgid "正在下载"
++msgstr "正在下载"
++
++msgid "已取消下载。"
++msgstr "已取消下载。"
++
++msgid "已下载。请停止任务后再点更新。"
++msgstr "已下载。请停止任务后再点更新。"
++
++msgid "安装包未能启动，请重试。"
++msgstr "安装包未能启动，请重试。"
++
++msgid "正在安装，完成后将自动重启助手。"
++msgstr "正在安装，完成后将自动重启助手。"
++
++msgid "游戏启动器"
++msgstr "游戏启动器"
++
++msgid "自动查找"
++msgstr "自动查找"
++
++msgid "手动选择"
++msgstr "手动选择"
++
++msgid "已找到"
++msgstr "已找到"
++
++msgid "未找到"
++msgstr "未找到"
++
++msgid "未找到官方启动器"
++msgstr "未找到官方启动器"
++
++msgid "未能自动找到启动器，已保留手动选择的位置。"
++msgstr "未能自动找到启动器，已保留手动选择的位置。"
++
++msgid "打开启动器后，请在右下角点击「启动游戏」。"
++msgstr "打开启动器后，请在右下角点击「启动游戏」。"
++
++msgid "请选择无限暖暖安装目录里的 launcher.exe。"
++msgstr "请选择无限暖暖安装目录里的 launcher.exe。"
++
++msgid "选择无限暖暖启动器"
++msgstr "选择无限暖暖启动器"
++
++msgid "这个文件不是无限暖暖启动器，请重新选择 launcher.exe。"
++msgstr "这个文件不是无限暖暖启动器，请重新选择 launcher.exe。"
++
++msgid "启动器已打开，请从任务栏切换到「无限暖暖」，点击右下角的「启动游戏」。"
++msgstr "启动器已打开，请从任务栏切换到「无限暖暖」，点击右下角的「启动游戏」。"
++
++msgid "启动器未能打开，请检查文件位置。"
++msgstr "启动器未能打开，请检查文件位置。"
++
++msgid "点击继续，从暂停处接着运行。"
++msgstr "点击继续，从暂停处接着运行。"
++
++msgid "应用图标"
++msgstr "应用图标"
++
++msgid "同步到桌面、任务栏和系统托盘"
++msgstr "同步到桌面、任务栏和系统托盘"
++
++msgid "恢复默认"
++msgstr "恢复默认"
++
++msgid "选择图片"
++msgstr "选择图片"
++
++msgid "预览图标"
++msgstr "预览图标"
++
++msgid "图片已居中裁成正方形，原图不会被修改。"
++msgstr "图片已居中裁成正方形，原图不会被修改。"
++
++msgid "选择图标图片"
++msgstr "选择图标图片"
++
++msgid "图片过大或无法读取，请换一张图片。"
++msgstr "图片过大或无法读取，请换一张图片。"
++
++msgid "保存失败，请检查设置目录是否可写。"
++msgstr "保存失败，请检查设置目录是否可写。"
++
++msgid "部分快捷方式未更新，请重启助手后重试。"
++msgstr "部分快捷方式未更新，请重启助手后重试。"
++
++msgid "系统图标未完全更新，请重启助手后重试。"
++msgstr "系统图标未完全更新，请重启助手后重试。"
++
++msgid "桌面快捷方式"
++msgstr "桌面快捷方式"
++
++msgid "任务栏"
++msgstr "任务栏"
++
++msgid "系统托盘"
++msgstr "系统托盘"
++
++msgid "仅在默认配置下同步桌面与开始菜单快捷方式。"
++msgstr "仅在默认配置下同步桌面与开始菜单快捷方式。"
++
++msgid "任务栏图标需要重启助手后才会刷新。"
++msgstr "任务栏图标需要重启助手后才会刷新。"
++
++msgid "没有可用的系统托盘。"
++msgstr "没有可用的系统托盘。"
++
++msgid "已同步"
++msgstr "已同步"
++
++msgid "未完全同步"
++msgstr "未完全同步"
+diff --git a/src/ui/AppIconPanel.py b/src/ui/AppIconPanel.py
+index f110672..6dbee78 100644
+--- a/src/ui/AppIconPanel.py
++++ b/src/ui/AppIconPanel.py
+@@ -6,16 +6,26 @@ from PIL import Image
+ from PIL.ImageQt import ImageQt
+ from PySide6.QtCore import Qt
+ from PySide6.QtGui import QIcon, QPixmap
+-from PySide6.QtWidgets import QApplication, QFileDialog, QHBoxLayout, QLabel
+-from qfluentwidgets import BodyLabel, MessageBoxBase, PushButton, SettingCard, SubtitleLabel
++from PySide6.QtWidgets import QApplication, QFileDialog, QHBoxLayout, QLabel, QWidget
++from qfluentwidgets import (BodyLabel, MessageBoxBase, PushButton, SettingCard, SubtitleLabel,
++                            isDarkTheme, qconfig)
++from ok import og
+ 
+ from src import app_icons
+ 
+ 
++def tr(text):
++    app = getattr(og, "app", None)
++    return app.tr(text) if app is not None else text
++
++
++SYNC_TARGETS = (("desktop", "桌面快捷方式"), ("taskbar", "任务栏"), ("tray", "系统托盘"))
++
++
+ class IconPreview(MessageBoxBase):
+     def __init__(self, data, window):
+         super().__init__(window)
+-        self.viewLayout.addWidget(SubtitleLabel("预览图标"))
++        self.viewLayout.addWidget(SubtitleLabel(tr("预览图标")))
+         # Read the largest frame instead of stretching the 16 px tray image.
+         with Image.open(BytesIO(data), formats=("ICO",)) as icon:
+             pixmap = QPixmap.fromImage(ImageQt(icon.convert("RGBA")))
+@@ -28,9 +38,9 @@ class IconPreview(MessageBoxBase):
+             row.addSpacing(14)
+         row.addStretch()
+         self.viewLayout.addLayout(row)
+-        self.viewLayout.addWidget(BodyLabel("图片已居中裁成正方形，原图不会被修改。"))
+-        self.yesButton.setText("应用图标")
+-        self.cancelButton.setText("取消")
++        self.viewLayout.addWidget(BodyLabel(tr("图片已居中裁成正方形，原图不会被修改。")))
++        self.yesButton.setText(tr("应用图标"))
++        self.cancelButton.setText(tr("取消"))
+ 
+ 
+ class AppIconPanel(SettingCard):
+@@ -39,28 +49,88 @@ class AppIconPanel(SettingCard):
+     def __init__(self, window):
+         self.folder = Path(window.config["config_folder"]).resolve()
+         self.path = app_icons.current_icon(self.folder)
+-        super().__init__(str(self.path), "应用图标", self.description)
++        super().__init__(str(self.path), tr("应用图标"), tr(self.description))
+         self.main = window
+         self.iconLabel.setFixedSize(46, 46)
+-        self.reset = PushButton("恢复默认")
+-        self.choose = PushButton("选择图片")
++        self.reset = PushButton(tr("恢复默认"))
++        self.choose = PushButton(tr("选择图片"))
+         self.reset.clicked.connect(lambda: self.save(None))
+         self.choose.clicked.connect(self.select_image)
+         for button in (self.reset, self.choose):
+             self.hBoxLayout.addWidget(button)
+             self.hBoxLayout.addSpacing(12)
++        # 三个同步目标的状态，随 apply_icon 的结果更新。
++        self.sync = {"desktop": None, "taskbar": None, "tray": None}
++        self.chips = QWidget()
++        self.chips.setFixedHeight(20)
++        chips_row = QHBoxLayout(self.chips)
++        chips_row.setContentsMargins(0, 0, 0, 0)
++        chips_row.setSpacing(8)
++        self.sync_caption = QLabel()
++        self.sync_caption.setObjectName("syncCaption")
++        self.sync_caption.setFixedHeight(20)
++        self.sync_caption.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
++        chips_row.addWidget(self.sync_caption)
++        self.sync_chips = {}
++        for key, text in SYNC_TARGETS:
++            chip = QLabel()
++            chip.setObjectName("syncChip")
++            chip.setFixedHeight(20)
++            chip.setAlignment(Qt.AlignCenter)
++            chip.setProperty("synced", "0")
++            chips_row.addWidget(chip)
++            self.sync_chips[key] = chip
++        chips_row.addStretch(1)
++        self.vBoxLayout.addSpacing(5)
++        self.vBoxLayout.addWidget(self.chips)
++        self.setFixedHeight(self.height() + 28)
++        qconfig.themeChangedFinished.connect(self._style_chips)
++        self._style_chips()
+         self.apply_icon()
+ 
++    def _style_chips(self):
++        accent = "#ffadc8" if isDarkTheme() else "#9d345b"
++        tint = "rgba(255, 173, 200, 0.16)" if isDarkTheme() else "#fbe5e9"
++        faint = "#a9949f" if isDarkTheme() else "#9c8892"
++        border = "#513e49" if isDarkTheme() else "#e8d8dd"
++        self.chips.setStyleSheet(
++            "QLabel#syncCaption { color: %s; font-size: 11px; }"
++            "QLabel#syncChip { color: %s; background: %s; border-radius: 10px;"
++            " padding: 0 9px; font-size: 11px; font-weight: 600; }"
++            "QLabel#syncChip[synced=\"0\"] { color: %s; background: transparent;"
++            " border: 1px solid %s; }" % (faint, accent, tint, faint, border))
++
++    def _refresh_sync(self):
++        self.sync_caption.setText(tr("已同步") if all(self.sync.values())
++                                  else tr("未完全同步"))
++        for key, text in SYNC_TARGETS:
++            synced = self.sync.get(key)
++            chip = self.sync_chips[key]
++            chip.setText(("✓ " if synced else "") + tr(text))
++            state = "1" if synced else "0"
++            if chip.property("synced") != state:
++                chip.setProperty("synced", state)
++                chip.style().unpolish(chip)
++                chip.style().polish(chip)
++            if synced:
++                chip.setToolTip("")
++            elif key == "desktop":
++                chip.setToolTip(tr("仅在默认配置下同步桌面与开始菜单快捷方式。"))
++            elif key == "taskbar":
++                chip.setToolTip(tr("任务栏图标需要重启助手后才会刷新。"))
++            else:
++                chip.setToolTip(tr("没有可用的系统托盘。"))
++
+     def select_image(self):
+         filename, _ = QFileDialog.getOpenFileName(
+-            self, "选择图标图片", "", "图片 (*.png *.jpg *.jpeg *.webp *.bmp *.ico)")
++            self, tr("选择图标图片"), "", "图片 (*.png *.jpg *.jpeg *.webp *.bmp *.ico)")
+         if not filename:
+             return
+         try:
+             data = app_icons.make_icon(filename)
+             preview = IconPreview(data, self.main)
+         except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
+-            self.setContent("图片过大或无法读取，请换一张图片。")
++            self.setContent(tr("图片过大或无法读取，请换一张图片。"))
+             return
+         if preview.exec():
+             self.save(data)
+@@ -71,7 +141,7 @@ class AppIconPanel(SettingCard):
+         try:
+             self.path = app_icons.save_icon(self.folder, data)
+         except OSError:
+-            self.setContent("保存失败，请检查设置目录是否可写。")
++            self.setContent(tr("保存失败，请检查设置目录是否可写。"))
+             return
+         if self.apply_icon() and old != app_icons.DEFAULT and old != self.path:
+             try:
+@@ -92,14 +162,28 @@ class AppIconPanel(SettingCard):
+         for card in (self, window.start_tab.start_card, window.about_tab.version_card):
+             card.iconLabel.setIcon(icon)
+         self.reset.setEnabled(self.path != app_icons.DEFAULT)
+-        self.setContent(self.description)
++        self.setContent(tr(self.description))
++        self.sync = {"desktop": None, "taskbar": None,
++                     "tray": bool(getattr(window, "tray", None))}
++        error = ""
+         try:
+             app_icons.set_taskbar_icon(int(window.winId()), self.path)
+-            # Isolated checks and alternate profiles must not touch real shortcuts.
+-            if self.folder == app_icons.ROOT / "configs" and app_icons.sync_shortcuts(self.path):
+-                self.setContent("部分快捷方式未更新，请重启助手后重试。")
+-                return False
++            self.sync["taskbar"] = True
+         except (OSError, pythoncom.com_error):
+-            self.setContent("系统图标未完全更新，请重启助手后重试。")
++            self.sync["taskbar"] = False
++            error = tr("系统图标未完全更新，请重启助手后重试。")
++        # Isolated checks and alternate profiles must not touch real shortcuts.
++        if not error and self.folder == app_icons.ROOT / "configs":
++            try:
++                failed = app_icons.sync_shortcuts(self.path)
++                self.sync["desktop"] = not failed
++                if failed:
++                    error = tr("部分快捷方式未更新，请重启助手后重试。")
++            except (OSError, pythoncom.com_error):
++                self.sync["desktop"] = False
++                error = tr("部分快捷方式未更新，请重启助手后重试。")
++        self._refresh_sync()
++        if error:
++            self.setContent(error)
+             return False
+         return True
+diff --git a/src/ui/AtelierTab.py b/src/ui/AtelierTab.py
+index 7d7eb08..e814f16 100644
+--- a/src/ui/AtelierTab.py
++++ b/src/ui/AtelierTab.py
+@@ -1,8 +1,10 @@
+ """首页使用任务页的同一组任务和开关。"""
+ from functools import partial
+ 
+-from PySide6.QtCore import QSignalBlocker, Qt, QTimer
+-from PySide6.QtWidgets import QBoxLayout, QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
++from PySide6.QtCore import QSize, QSignalBlocker, Qt, QTimer, QUrl
++from PySide6.QtGui import QColor, QDesktopServices, QIcon
++from PySide6.QtWidgets import (QBoxLayout, QFrame, QHBoxLayout, QLabel, QProgressBar,
++                               QPushButton, QSizePolicy, QVBoxLayout, QWidget)
+ from qfluentwidgets import FluentIcon, SwitchButton, isDarkTheme, qconfig
+ 
+ from ok.gui.Communicate import communicate
+@@ -13,6 +15,19 @@ from src.tasks.LoginTask import LoginTask
+ from src.tasks.SkipTask import SkipTask
+ from src.ui.Theme import home_style
+ 
++STEPS = ("月卡奖励", "朝夕心愿", "星海拾光", "美鸭梨挖掘", "奇迹之旅", "每周免费礼包")
++STEP_ICONS = (FluentIcon.CALENDAR, FluentIcon.HEART, FluentIcon.ASTERISK,
++              FluentIcon.TILES, FluentIcon.GLOBE, FluentIcon.TAG)
++TRIGGERS = ((LoginTask, "自动登录", "启动游戏后自动登录", FluentIcon.PEOPLE),
++            (SkipTask, "跳过剧情", "自动跳过可跳过的剧情", FluentIcon.SKIP_FORWARD),
++            (FishingTask, "自动钓鱼", "钓鱼前请先手动抛竿", FluentIcon.GAME))
++QUICK = (("PlayMusicTask", "弹琴", FluentIcon.MUSIC),
++         ("MiraCrownTask", "奇迹之冠", FluentIcon.CERTIFICATE),
++         ("FlashTask", "祝福闪光", FluentIcon.BRIGHTNESS))
++DONE_WORDS = ("已领取", "已收获", "已检查", "已领完", "已完成", "满星", "已激化",
++              "已跳过", "已分解", "已处理")
++ISSUE_WORDS = ("未显示", "未识别", "未完成", "失败", "错误", "无法", "暂不", "请先", "有误")
++
+ 
+ def label(text, role):
+     widget = QLabel(text)
+@@ -29,13 +44,11 @@ def button(text, role, action):
+     return widget
+ 
+ 
+-def panel():
+-    frame = QFrame()
+-    frame.setObjectName("panel")
+-    layout = QVBoxLayout(frame)
+-    layout.setContentsMargins(20, 16, 20, 16)
+-    layout.setSpacing(8)
+-    return frame, layout
++def hairline():
++    rule = QFrame()
++    rule.setObjectName("hairline")
++    rule.setFixedHeight(1)
++    return rule
+ 
+ 
+ class AtelierTab(CustomTab):
+@@ -46,47 +59,26 @@ class AtelierTab(CustomTab):
+         super().__init__()
+         self.icon = FluentIcon.HOME
+         self.view.setObjectName("home")
+-        self.vBoxLayout.setContentsMargins(24, 20, 24, 22)
+-        self.vBoxLayout.setSpacing(16)
++        self.vBoxLayout.setContentsMargins(24, 18, 24, 18)
++        self.vBoxLayout.setSpacing(12)
++        self.vBoxLayout.setAlignment(Qt.AlignmentFlag(0))
+         self._starting = False
+         self._launcher_opened = False
+         self.launch_panel = None
+         self._result = ""
+-        self.step_states = {}
++        self.step_chips = {}
+         self.trigger_buttons = {}
++        self.segments = []
++        self._icon_specs = {}
+ 
+-        top = QHBoxLayout()
+-        top.addWidget(label("一键日常", "heading"), 1)
+-        self.connection = button("游戏连接设置", "link", self.open_connection)
+-        self.connection.setToolTip("打开游戏连接设置")
+-        top.addWidget(self.connection)
+-        self.addLayout(top)
+-
+-        banner = QFrame()
+-        banner.setObjectName("banner")
+-        actions = QHBoxLayout(banner)
+-        actions.setContentsMargins(22, 20, 22, 20)
+-        copy = QVBoxLayout()
+-        self.status = label("准备就绪", "status")
+-        self.status.setWordWrap(True)
+-        self.hint = label("", "note")
+-        self.hint.setWordWrap(True)
+-        copy.addWidget(self.status)
+-        copy.addWidget(self.hint)
+-        actions.addLayout(copy, 1)
+-        self.start_button = button("开始日常", "primary", self._daily_action)
+-        self.stop_button = button("停止", "secondary", self._stop)
+-        self.stop_button.hide()
+-        actions.addWidget(self.start_button)
+-        actions.addWidget(self.stop_button)
+-        self.add_widget(banner)
+-
++        self.addLayout(self._head())
++        self.add_widget(self._hero())
+         self.panels = QBoxLayout(QBoxLayout.LeftToRight)
+-        self.panels.setSpacing(16)
++        self.panels.setSpacing(14)
+         self.panels.addWidget(self._progress(), 5)
+         self.panels.addWidget(self._shortcuts(), 4)
+-        self.addLayout(self.panels)
+-        self.vBoxLayout.addStretch(1)
++        self.addLayout(self.panels, 1)
++        self.add_widget(self._strip())
+         self._style()
+         qconfig.themeChangedFinished.connect(self._style)
+         communicate.task.connect(self._refresh)
+@@ -95,65 +87,315 @@ class AtelierTab(CustomTab):
+         self.timer = QTimer(self, interval=750)
+         self.timer.timeout.connect(self._refresh)
+ 
++    # ---------- 主题与图标 ----------
++
++    def _accent(self):
++        return QColor("#ffadc8" if isDarkTheme() else "#9d345b")
++
++    def _paint_icon(self, widget, icon, size, color):
++        if color == "white":
++            tint = QColor("#ffffff")
++        elif color == "faint":
++            tint = QColor("#a9949f" if isDarkTheme() else "#9c8892")
++        else:
++            tint = color or self._accent()
++        pixmap = icon.icon(color=tint).pixmap(size, size)
++        if isinstance(widget, QPushButton):
++            widget.setIcon(QIcon(pixmap))
++            widget.setIconSize(QSize(size, size))
++        else:
++            widget.setPixmap(pixmap)
++
++    def _icon(self, widget, icon, size=15, color=None):
++        """记住图标的画笔参数，切换主题时按当前强调色重绘。"""
++        self._icon_specs[widget] = (icon, size, color)
++        self._paint_icon(widget, icon, size, color)
++        return widget
++
++    def _tile(self, icon, box=28):
++        widget = QLabel()
++        widget.setObjectName("tile")
++        widget.setFixedSize(box, box)
++        widget.setAlignment(Qt.AlignCenter)
++        return self._icon(widget, icon, 15)
++
+     def _style(self):
+         self.view.setStyleSheet(home_style(isDarkTheme()))
++        for widget, (icon, size, color) in list(self._icon_specs.items()):
++            self._paint_icon(widget, icon, size, color)
++
++    # ---------- 顶部：标题、连接状态、日常设置 ----------
++
++    def _head(self):
++        self.head = QBoxLayout(QBoxLayout.LeftToRight)
++        row = self.head
++        row.setSpacing(12)
++        copy = QVBoxLayout()
++        copy.setSpacing(3)
++        copy.addWidget(label(self.tr("一键日常"), "heading"))
++        copy.addWidget(label(self.tr("今日 {count} 项检查 · 完成后自动停止").format(count=len(STEPS)),
++                             "subtitle"))
++        row.addLayout(copy, 1)
++
++        pill = QFrame()
++        pill.setObjectName("statusPill")
++        pill.setFixedHeight(32)
++        pill_row = QHBoxLayout(pill)
++        pill_row.setContentsMargins(10, 0, 8, 0)
++        pill_row.setSpacing(6)
++        self.led = QLabel()
++        self.led.setObjectName("led")
++        self.led.setFixedSize(7, 7)
++        self.conn_text = label(self.tr("未连接游戏"), "connText")
++        divider = QFrame()
++        divider.setObjectName("pillDivider")
++        divider.setFixedSize(1, 12)
++        self.connection = button(self.tr("连接设置"), "link", self.open_connection)
++        self.connection.setToolTip(self.tr("打开游戏连接设置"))
++        pill_row.addWidget(self.led)
++        pill_row.addWidget(self.conn_text)
++        pill_row.addWidget(divider)
++        pill_row.addWidget(self.connection)
++
++        settings = button(self.tr("日常设置"), "settings", partial(self._settings, "DailyWishesTask"))
++        self._icon(settings, FluentIcon.SETTING, 13)
++        settings.setFixedHeight(32)
++
++        tools = QHBoxLayout()
++        tools.setSpacing(10)
++        tools.addWidget(pill)
++        tools.addWidget(settings)
++        tools.addStretch(1)
++        row.addLayout(tools)
++        return row
++
++    # ---------- 主操作卡 ----------
++
++    def _hero(self):
++        frame = QFrame()
++        frame.setObjectName("hero")
++        frame.setMinimumHeight(126)
++        frame.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Minimum)
++        row = QHBoxLayout(frame)
++        row.setContentsMargins(20, 16, 20, 16)
++        row.setSpacing(16)
++
++        copy = QVBoxLayout()
++        copy.setSpacing(3)
++        eyebrow = QHBoxLayout()
++        eyebrow.setSpacing(8)
++        eyebrow.addWidget(label(self.tr("今日进度"), "eyebrow"))
++        self.count = label("0 / 6", "count")
++        eyebrow.addWidget(self.count)
++        eyebrow.addStretch(1)
++        copy.addLayout(eyebrow)
++        self.status = label(self.tr("准备就绪"), "heroTitle")
++        self.status.setWordWrap(True)
++        copy.addWidget(self.status)
++        self.hint = label(self.tr("运行时请保持游戏在前台，可随时暂停。"), "heroHint")
++        self.hint.setWordWrap(True)
++        copy.addWidget(self.hint)
++
++        seg_row = QHBoxLayout()
++        seg_row.setSpacing(10)
++        segs = QWidget()
++        segs.setFixedWidth(168)
++        segs_row = QHBoxLayout(segs)
++        segs_row.setContentsMargins(0, 0, 0, 0)
++        segs_row.setSpacing(5)
++        for _ in STEPS:
++            segment = QFrame()
++            segment.setObjectName("seg")
++            segment.setFixedHeight(6)
++            segment.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
++            segment.setProperty("on", "0")
++            segs_row.addWidget(segment)
++            self.segments.append(segment)
++        seg_row.addWidget(segs)
++        self.caption = label(self.tr("尚未开始"), "segCaption")
++        seg_row.addWidget(self.caption)
++        seg_row.addStretch(1)
++        copy.addLayout(seg_row)
++        copy.addStretch(1)
++        row.addLayout(copy, 1)
++
++        actions = QHBoxLayout()
++        actions.setSpacing(8)
++        self.start_button = button(self.tr("开始日常"), "primary", self._daily_action)
++        self.start_button.setFixedHeight(42)
++        self.start_button.setMinimumWidth(118)
++        self.stop_button = button(self.tr("停止"), "secondary", self._stop)
++        self.stop_button.setFixedHeight(38)
++        self.stop_button.hide()
++        actions.addWidget(self.start_button)
++        actions.addWidget(self.stop_button)
++        row.addLayout(actions)
++        self._action_button(self.tr("开始日常"), False)
++        return frame
++
++    # ---------- 今日进度 ----------
+ 
+     def _progress(self):
+-        frame, layout = panel()
+-        title = QHBoxLayout()
+-        title.addWidget(label("今日进度", "title"), 1)
+-        title.addWidget(button("日常设置", "link", partial(self._settings, "DailyWishesTask")))
+-        layout.addLayout(title)
+-        for name in ("月卡奖励", "朝夕心愿", "星海拾光", "美鸭梨挖掘", "奇迹之旅", "每周免费礼包"):
+-            row = QHBoxLayout()
+-            field = label(name, "item")
+-            field.setMinimumHeight(38)
+-            row.addWidget(field)
+-            state = label("待检查", "note")
+-            state.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+-            state.setWordWrap(True)
+-            self.step_states[name] = state
+-            row.addWidget(state, 1)
+-            layout.addLayout(row)
+-        self.note = label("", "warning")
++        frame = QFrame()
++        frame.setObjectName("panel")
++        layout = QVBoxLayout(frame)
++        layout.setContentsMargins(16, 14, 16, 14)
++        layout.setSpacing(8)
++
++        head = QHBoxLayout()
++        head.setSpacing(8)
++        head.addWidget(label(self.tr("今日进度"), "cardTitle"))
++        head.addStretch(1)
++        self.meta = label(self.tr("已完成 {done} / {total}").format(done=0, total=len(STEPS)), "cardMeta")
++        head.addWidget(self.meta)
++        layout.addLayout(head)
++
++        self.progress = QProgressBar()
++        self.progress.setObjectName("progress")
++        self.progress.setRange(0, 100)
++        self.progress.setValue(0)
++        self.progress.setTextVisible(False)
++        self.progress.setFixedHeight(4)
++        layout.addWidget(self.progress)
++
++        rows = QVBoxLayout()
++        rows.setSpacing(0)
++        for index, name in enumerate(STEPS):
++            if index:
++                rows.addWidget(hairline())
++            row = QFrame()
++            row.setObjectName("row")
++            row.setMinimumHeight(40)
++            row.setMaximumHeight(56)
++            row.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Expanding)
++            row.setCursor(Qt.ArrowCursor)
++            row_layout = QHBoxLayout(row)
++            row_layout.setContentsMargins(8, 0, 8, 0)
++            row_layout.setSpacing(10)
++            row_layout.addWidget(self._tile(STEP_ICONS[index]))
++            row_layout.addWidget(label(self.tr(name), "rowName"), 1)
++            chip = label(self.tr("待检查"), "chip")
++            chip.setFixedHeight(22)
++            chip.setMaximumWidth(220)
++            chip.setProperty("state", "pending")
++            chip.setAlignment(Qt.AlignCenter)
++            row_layout.addWidget(chip)
++            rows.addWidget(row, 1)
++            self.step_chips[name] = chip
++        layout.addLayout(rows, 1)
++
++        self.tip = QFrame()
++        self.tip.setObjectName("tip")
++        tip_row = QHBoxLayout(self.tip)
++        tip_row.setContentsMargins(10, 6, 10, 6)
++        tip_row.setSpacing(8)
++        tip_icon = QLabel()
++        self._icon(tip_icon, FluentIcon.INFO, 13, "faint")
++        tip_row.addWidget(tip_icon)
++        self.note = label("", "tipText")
+         self.note.setWordWrap(True)
+-        layout.addWidget(self.note)
+-        layout.addStretch()
++        tip_row.addWidget(self.note, 1)
++        layout.addWidget(self.tip)
+         return frame
+ 
++    # ---------- 自动功能与常用任务 ----------
++
+     def _shortcuts(self):
+-        frame, layout = panel()
+-        layout.addWidget(label("自动功能", "title"))
+-        for cls, text in ((LoginTask, "自动登录"), (SkipTask, "跳过剧情"), (FishingTask, "自动钓鱼")):
+-            row = QHBoxLayout()
+-            name = label(text, "item")
+-            name.setMinimumHeight(40)
+-            row.addWidget(name, 1)
++        column = QWidget()
++        column.setMinimumWidth(0)
++        column_layout = QVBoxLayout(column)
++        column_layout.setContentsMargins(0, 0, 0, 0)
++        column_layout.setSpacing(14)
++
++        frame = QFrame()
++        frame.setObjectName("panel")
++        layout = QVBoxLayout(frame)
++        layout.setContentsMargins(16, 14, 16, 14)
++        layout.setSpacing(6)
++        layout.addWidget(label(self.tr("自动功能"), "cardTitle"))
++
++        for cls, text, desc, icon in TRIGGERS:
++            row = QWidget()
++            row_layout = QHBoxLayout(row)
++            row_layout.setContentsMargins(0, 4, 0, 4)
++            row_layout.setSpacing(10)
++            row_layout.addWidget(self._tile(icon))
++            copy = QVBoxLayout()
++            copy.setSpacing(1)
++            copy.addWidget(label(self.tr(text), "rowName"))
++            copy.addWidget(label(self.tr(desc), "rowSub"))
++            row_layout.addLayout(copy, 1)
+             switch = SwitchButton()
+             switch.setAccessibleName(text)
+             switch.setOnText("")
+             switch.setOffText("")
+             switch.checkedChanged.connect(partial(self._toggle, cls))
+-            row.addWidget(switch)
++            row_layout.addWidget(switch)
+             self.trigger_buttons[cls] = switch
+-            layout.addLayout(row)
+-        rule = QFrame()
+-        rule.setObjectName("divider")
+-        rule.setFixedHeight(1)
+-        layout.addWidget(rule)
+-        layout.addSpacing(6)
+-        layout.addWidget(label("常用任务", "title"))
++            layout.addWidget(row)
++        layout.addWidget(hairline())
++        layout.addWidget(label(self.tr("常用任务"), "sectionTitle"))
++
+         links = QHBoxLayout()
+-        for name, text in (("PlayMusicTask", "弹琴"), ("MiraCrownTask", "奇迹之冠"), ("FlashTask", "祝福闪光")):
+-            links.addWidget(button(text, "link", partial(self._settings, name)))
+-        links.addStretch()
++        links.setSpacing(8)
++        for name, text, icon in QUICK:
++            pill = button(self.tr(text), "pill", partial(self._settings, name))
++            pill.setFixedHeight(30)
++            self._icon(pill, icon, 13)
++            links.addWidget(pill)
++        links.addStretch(1)
+         layout.addLayout(links)
+-        layout.addStretch()
++        column_layout.addWidget(frame)
++
++        slot = QFrame()
++        slot.setObjectName("slot")
++        slot.setMinimumHeight(76)
++        slot.setMaximumHeight(280)
++        slot.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Expanding)
++        slot_layout = QVBoxLayout(slot)
++        slot_layout.setContentsMargins(12, 10, 12, 10)
++        slot_layout.setSpacing(3)
++        slot_layout.setAlignment(Qt.AlignCenter)
++        plus = label("+", "slotPlus")
++        plus.setFixedSize(22, 22)
++        plus.setAlignment(Qt.AlignCenter)
++        slot_layout.addWidget(plus, 0, Qt.AlignHCenter)
++        slot_layout.addWidget(label(self.tr("预留卡片位"), "slotTitle"), 0, Qt.AlignHCenter)
++        slot_layout.addWidget(label(self.tr("后续可放活动提醒、统计等模块"), "slotHint"),
++                              0, Qt.AlignHCenter)
++        column_layout.addWidget(slot, 1)
++        return column
++
++    # ---------- 底部提示 ----------
++
++    def _strip(self):
++        frame = QFrame()
++        frame.setObjectName("strip")
++        frame.setFixedHeight(40)
++        row = QHBoxLayout(frame)
++        row.setContentsMargins(14, 0, 10, 0)
++        row.setSpacing(8)
++        icon = QLabel()
++        self._icon(icon, FluentIcon.INFO, 13, "faint")
++        row.addWidget(icon)
++        text = label(self.tr("运行时请保持游戏在前台，需要自己操作时先暂停。"), "stripText")
++        text.setWordWrap(False)
++        row.addWidget(text, 1)
++        guide = button(self.tr("使用说明 ›"), "link", self.open_guide)
++        row.addWidget(guide)
+         return frame
+ 
++    # ---------- 交互 ----------
++
+     def open_connection(self):
+         self.window().switchTo(self.window().start_tab)
+ 
++    def open_guide(self):
++        links = self.window().ok_config.get("links") or {}
++        url = (links.get("default") or {}).get("github")
++        if url:
++            QDesktopServices.openUrl(QUrl(url))
++
+     def game_connected(self):
+         window = self.executor.device_manager.hwnd_window
+         return bool(window and window.hwnd and window.exists)
+@@ -205,72 +447,162 @@ class AtelierTab(CustomTab):
+         if task and task.enabled:
+             task.disable()
+             task.unpause()
+-            self._result = "日常已停止"
++            self._result = self.tr("日常已停止")
+             self._refresh()
+ 
+     def _start_status(self, done, error, _seconds):
+         if done and self._starting:
+             self._starting = False
+             if error:
+-                self._result = "启动失败，请检查游戏连接"
++                self._result = self.tr("启动失败，请检查游戏连接")
+             self._refresh()
+ 
+     def _finished(self, task):
+         if isinstance(task, DailyWishesTask):
+-            self._result = "本次日常已结束"
++            self._result = self.tr("本次日常已结束")
+             self._refresh()
+ 
++    # ---------- 状态刷新 ----------
++
++    @staticmethod
++    def _chip_state(value, is_current):
++        if is_current:
++            return "running"
++        if not value:
++            return "pending"
++        if any(word in value for word in ISSUE_WORDS):
++            return "error"
++        if any(word in value for word in DONE_WORDS):
++            return "done"
++        if any(ch.isdigit() for ch in value):
++            return "done"
++        return "pending"
++
++    def _set_chip(self, chip, state, text):
++        if chip.text() != text:
++            chip.setText(text)
++        if chip.property("state") != state:
++            chip.setProperty("state", state)
++            chip.style().unpolish(chip)
++            chip.style().polish(chip)
++
++    def _set_tip(self, text, accent):
++        state = "accent" if accent else "normal"
++        if self.note.text() != text:
++            self.note.setText(text)
++        if self.tip.property("state") != state:
++            self.tip.setProperty("state", state)
++            self.tip.style().unpolish(self.tip)
++            self.tip.style().polish(self.tip)
++        if self.note.property("state") != state:
++            self.note.setProperty("state", state)
++            self.note.style().unpolish(self.note)
++            self.note.style().polish(self.note)
++
++    def _set_connection(self, connected):
++        self.conn_text.setText(self.tr("游戏已连接") if connected else self.tr("未连接游戏"))
++        off = "0" if connected else "1"
++        if self.led.property("off") != off:
++            self.led.setProperty("off", off)
++            self.led.style().unpolish(self.led)
++            self.led.style().polish(self.led)
++
++    def _action_button(self, text, pause):
++        self.start_button.setText(text)
++        self._icon(self.start_button, FluentIcon.PAUSE if pause else FluentIcon.PLAY, 13, "white")
++
+     def _refresh(self, *_):
+         if self.executor is None:
+             return
+         connected = self.game_connected()
+         if connected:
+             self._launcher_opened = False
+-        self.connection.setText("●  游戏已连接" if connected else "未连接游戏  ·  连接设置 ›")
++        self._set_connection(connected)
++
+         task = self.get_task(DailyWishesTask)
+         if not task:
+-            self.status.setText("日常任务未加载")
++            self.status.setText(self.tr("日常任务未加载"))
+             self.start_button.setEnabled(False)
+             return
++
+         info = task.info
+         active = task.enabled
+-        hint = "运行时请保持游戏在前台" if connected else "请先打开无限暖暖，或检查连接设置。"
+-        state, action = self._result or ("准备就绪" if connected else "等待游戏启动"), "开始日常"
++        step = str(info.get("当前步骤") or "")
++        hint = (self.tr("保持游戏在前台；需要自己操作时先点暂停。") if connected
++                else self.tr("请先打开无限暖暖，或检查连接设置。"))
++        state = self._result or (self.tr("准备就绪") if connected else self.tr("等待游戏启动"))
++        action, pause = self.tr("开始日常"), False
+         if active:
+-            self._result = "日常已停止"
++            self._result = self.tr("日常已停止")
+             if task.paused:
+-                state, action = "日常已暂停", "继续"
+-                hint = "点击继续，从暂停处接着运行。"
++                state, action = self.tr("日常已暂停"), self.tr("继续")
++                hint = self.tr("点击继续，从暂停处接着运行。")
+             elif task.running:
+-                state, action = info.get("当前步骤") or "日常进行中", "暂停"
++                state, action, pause = (self.tr("正在执行 · {step}").format(step=self.tr(step))
++                                        if step else self.tr("日常进行中")), self.tr("暂停"), True
+             else:
+-                state, action = "等待执行", "排队中"
++                state, action = self.tr("等待执行"), self.tr("排队中")
+         elif self._starting:
+-            state, action = "正在连接游戏", "启动中"
++            state, action = self.tr("正在连接游戏"), self.tr("启动中")
+         elif not connected:
+             found = bool(self.launch_panel and self.launch_panel.path)
+-            state = "等待游戏启动" if found else "未找到启动器"
+-            action = "启动游戏" if found else "选择位置"
++            state = self.tr("等待游戏启动") if found else self.tr("未找到启动器")
++            action = self.tr("启动游戏") if found else self.tr("选择位置")
+             if not found:
+-                hint = "可以手动打开游戏，也可以选择官方启动器的位置。"
++                hint = self.tr("可以手动打开游戏，也可以选择官方启动器的位置。")
+             elif self._launcher_opened:
+-                hint = "请在官方启动器右下角点「启动游戏」。看不到窗口时，请从任务栏切换。"
++                hint = self.tr("请在官方启动器右下角点「启动游戏」。看不到窗口时，请从任务栏切换。")
+             else:
+-                hint = "已找到无限暖暖启动器，打开后请点击「启动游戏」。"
++                hint = self.tr("已找到无限暖暖启动器，打开后请点击「启动游戏」。")
+         elif info.get("Error"):
+-            state = "日常中断，请检查下方提示"
++            state = self.tr("日常中断，请检查下方提示")
++
+         self.status.setText(str(state))
+         self.hint.setText(hint)
+-        self.start_button.setText(action)
++        self._action_button(action, pause)
+         self.start_button.setEnabled((task.running or task.paused) if active else
+                                      (not self._starting and not task.running))
+         self.stop_button.setVisible(active)
+-        for name, field in self.step_states.items():
+-            field.setText(str(info.get(name) or "待检查"))
++
++        done = 0
++        for index, name in enumerate(STEPS):
++            value = str(info.get(name) or "")
++            current = active and step == name
++            chip_state = self._chip_state(value, current)
++            self._set_chip(self.step_chips[name], chip_state,
++                           self.tr("进行中") if chip_state == "running"
++                           else (value or self.tr("待检查")))
++            self.step_chips[name].setToolTip(value)
++            if chip_state == "done":
++                done += 1
++            segment = self.segments[index]
++            on = "1" if chip_state == "done" else ("2" if chip_state == "running" else "0")
++            if segment.property("on") != on:
++                segment.setProperty("on", on)
++                segment.style().unpolish(segment)
++                segment.style().polish(segment)
++
++        total = len(STEPS)
++        self.count.setText(f"{done} / {total}")
++        self.meta.setText(self.tr("已完成 {done} / {total}").format(done=done, total=total))
++        self.progress.setValue(done * 100 // total)
++        if active and done < total:
++            self.caption.setText(self.tr("已完成 {done} 项 · 剩余 {left} 项")
++                                 .format(done=done, left=total - done))
++        elif done:
++            self.caption.setText(self.tr("已完成 {done} 项").format(done=done))
++        else:
++            self.caption.setText(self.tr("尚未开始"))
++
+         notes = [f"{key}  {info[key]}" for key in ("无畏心芒试炼", "素材激化") if info.get(key)]
+         notes.extend(str(info[key]) for key in ("Warning", "Error") if info.get(key))
+-        self.note.setText("\n".join(notes))
+-        self.note.setVisible(bool(self.note.text()))
++        if notes:
++            self._set_tip(" · ".join(notes), True)
++        elif active:
++            self._set_tip(self.tr("运行时请保持游戏在前台，可随时暂停。"), False)
++        else:
++            self._set_tip(self.tr("开始前请确认「日常设置」中要做的项目，默认只查看进度。"), False)
++
+         for cls, switch in self.trigger_buttons.items():
+             trigger = self.get_task(cls)
+             switch.setEnabled(trigger is not None)
+@@ -279,9 +611,12 @@ class AtelierTab(CustomTab):
+ 
+     def resizeEvent(self, event):
+         super().resizeEvent(event)
++        wide = self.viewport().width() >= 780
+         if hasattr(self, "panels"):
+-            self.panels.setDirection(QBoxLayout.LeftToRight if self.viewport().width() >= 710
+-                                     else QBoxLayout.TopToBottom)
++            self.panels.setDirection(QBoxLayout.LeftToRight if wide else QBoxLayout.TopToBottom)
++        if hasattr(self, "head"):
++            self.head.setDirection(QBoxLayout.LeftToRight if wide else QBoxLayout.TopToBottom)
++            self.head.setStretch(0, 1 if wide else 0)
+ 
+     def showEvent(self, event):
+         super().showEvent(event)
+diff --git a/src/ui/GameLaunchPanel.py b/src/ui/GameLaunchPanel.py
+index 15d2904..ae94e2e 100644
+--- a/src/ui/GameLaunchPanel.py
++++ b/src/ui/GameLaunchPanel.py
+@@ -1,12 +1,19 @@
+ import os
+ from pathlib import Path
+ 
+-from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QVBoxLayout
+-from qfluentwidgets import BodyLabel, CardWidget, PushButton, StrongBodyLabel
++from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QLabel, QVBoxLayout
++from qfluentwidgets import (BodyLabel, CaptionLabel, CardWidget, PushButton, StrongBodyLabel,
++                            isDarkTheme, qconfig)
++from ok import og
+ 
+ from src.game_launch import find_launcher, is_launcher, preferences, show_running_launcher
+ 
+ 
++def tr(text):
++    app = getattr(og, "app", None)
++    return app.tr(text) if app is not None else text
++
++
+ class GameLaunchPanel(CardWidget):
+     """连接页和首页共用的启动位置。"""
+ 
+@@ -17,23 +24,41 @@ class GameLaunchPanel(CardWidget):
+         self.path = None
+         layout = QVBoxLayout(self)
+         layout.setContentsMargins(18, 14, 18, 14)
++        layout.setSpacing(6)
+         row = QHBoxLayout()
+-        row.addWidget(StrongBodyLabel("游戏启动器"), 1)
+-        auto = PushButton("自动查找")
++        row.setSpacing(10)
++        row.addWidget(StrongBodyLabel(tr("游戏启动器")))
++        self.status = QLabel()
++        self.status.setFixedHeight(22)
++        row.addWidget(self.status)
++        row.addStretch(1)
++        auto = PushButton(tr("自动查找"))
+         auto.clicked.connect(self.discover)
+         row.addWidget(auto)
+-        choose = PushButton("手动选择")
++        choose = PushButton(tr("手动选择"))
+         choose.clicked.connect(self.choose)
+         row.addWidget(choose)
+         layout.addLayout(row)
+-        self.location = BodyLabel()
++        self.location = CaptionLabel()
+         self.location.setWordWrap(True)
+         self.message = BodyLabel()
+         self.message.setWordWrap(True)
+         layout.addWidget(self.location)
+         layout.addWidget(self.message)
++        qconfig.themeChangedFinished.connect(self._style_status)
+         self.refresh()
+ 
++    def _style_status(self):
++        accent = "#ffadc8" if isDarkTheme() else "#9d345b"
++        background = "rgba(255, 173, 200, 0.16)" if isDarkTheme() else "#fbe5e9"
++        neutral = "#a9949f" if isDarkTheme() else "#9c8892"
++        muted_bg = "rgba(255, 173, 200, 0.08)" if isDarkTheme() else "#f4eff0"
++        found = bool(self.path)
++        self.status.setStyleSheet(
++            "QLabel { color: %s; background: %s; border-radius: 11px;"
++            " padding: 0 8px; font-size: 11px; font-weight: 600; }"
++            % ((accent, background) if found else (neutral, muted_bg)))
++
+     def refresh(self, *, auto=False):
+         previous = self.manager.config.get("pc_full_path")
+         manual = self.settings.get("launcher")
+@@ -43,24 +68,26 @@ class GameLaunchPanel(CardWidget):
+             self.path = manual
+         elif auto:
+             self.settings["launcher"] = ""
+-        self.location.setText(self.path or "未找到官方启动器")
++        self.status.setText(tr("已找到") if self.path else tr("未找到"))
++        self._style_status()
++        self.location.setText(self.path or tr("未找到官方启动器"))
+         if keep_manual:
+-            self.message.setText("未能自动找到启动器，已保留手动选择的位置。")
++            self.message.setText(tr("未能自动找到启动器，已保留手动选择的位置。"))
+             return
+-        self.message.setText("打开启动器后，请在右下角点击「启动游戏」。" if self.path else
+-                             "请选择无限暖暖安装目录里的 launcher.exe。")
++        self.message.setText(tr("打开启动器后，请在右下角点击「启动游戏」。") if self.path else
++                             tr("请选择无限暖暖安装目录里的 launcher.exe。"))
+ 
+     def discover(self):
+         self.refresh(auto=True)
+ 
+     def choose(self):
+         filename, _ = QFileDialog.getOpenFileName(
+-            self, "选择无限暖暖启动器", str(Path(self.path).parent) if self.path else "",
++            self, tr("选择无限暖暖启动器"), str(Path(self.path).parent) if self.path else "",
+             "无限暖暖启动器 (launcher.exe)")
+         if not filename:
+             return
+         if not is_launcher(filename):
+-            self.message.setText("这个文件不是无限暖暖启动器，请重新选择 launcher.exe。")
++            self.message.setText(tr("这个文件不是无限暖暖启动器，请重新选择 launcher.exe。"))
+             return
+         self.settings["launcher"] = filename
+         self.refresh()
+@@ -70,11 +97,11 @@ class GameLaunchPanel(CardWidget):
+         if not self.path:
+             return False
+         if show_running_launcher(self.path):
+-            self.message.setText("启动器已打开，请从任务栏切换到「无限暖暖」，点击右下角的「启动游戏」。")
++            self.message.setText(tr("启动器已打开，请从任务栏切换到「无限暖暖」，点击右下角的「启动游戏」。"))
+             return True
+         try:
+             os.startfile(self.path, cwd=str(Path(self.path).parent))
+         except OSError as error:
+-            self.message.setText(f"启动器未能打开，请检查文件位置。{error.strerror or error}")
++            self.message.setText(tr("启动器未能打开，请检查文件位置。") + (error.strerror or str(error)))
+             return False
+         return True
+diff --git a/src/ui/Theme.py b/src/ui/Theme.py
+index 099253a..184d4f5 100644
+--- a/src/ui/Theme.py
++++ b/src/ui/Theme.py
+@@ -5,29 +5,91 @@ from qfluentwidgets import FluentIcon, PushButton, setThemeColor
+ 
+ 
+ def home_style(dark):
+-    ink, muted, accent, surface, border, blush = (
+-        ("#fff5f8", "#d7c6cf", "#ffadc8", "#312931", "#513e49", "#512e42") if dark else
+-        ("#362732", "#74616c", "#9d345b", "#ffffff", "#eee2e4", "#fbe5e9")
++    (ink, muted, faint, accent, accent_strong, accent_hover, surface, border, blush,
++     deep, track) = (
++        ("#fff5f8", "#d7c6cf", "#a9949f", "#ffadc8", "#ae3f66", "#c24a72", "#312931",
++         "#443640", "#4e2d40", "#ff9dbb", "#3d3037") if dark else
++        ("#362732", "#74616c", "#9c8892", "#9d345b", "#a43860", "#8d2c50", "#ffffff",
++         "#eee2e4", "#fbe5e9", "#7e2346", "#f2e6e9")
+     )
++    hero = ("qlineargradient(x1:0, y1:0, x2:1, y2:0.55, stop:0 #55313f, stop:0.55 #3c2d36, "
++            "stop:1 #312931)" if dark else
++            "qlineargradient(x1:0, y1:0, x2:1, y2:0.55, stop:0 #fbe5e9, stop:0.5 #fdf6f7, "
++            "stop:1 #ffffff)")
++    blank = "rgba(255, 173, 200, 0.16)" if dark else "rgba(164, 56, 96, 0.16)"
++    done_bg = "rgba(255, 173, 200, 0.14)" if dark else "rgba(157, 52, 91, 0.08)"
++    error_bg = "rgba(255, 157, 187, 0.16)" if dark else "rgba(126, 35, 70, 0.10)"
++    hover = "rgba(255, 173, 200, 0.10)" if dark else "#fdf6f7"
++    slot_border = "#513e49" if dark else "#e8d8dd"
++    secondary_border = "#5c4652" if dark else border
+     return f"""
+     QWidget#home {{ background: transparent; }}
+-    #home QLabel {{ color: {ink}; background: transparent; font: 15px 'Microsoft YaHei UI'; }}
+-    #home QLabel#heading {{ font-size: 24px; font-weight: 700; }}
+-    #home QLabel#title {{ font-size: 17px; font-weight: 600; min-height: 32px; }}
+-    #home QLabel#status {{ font-size: 20px; font-weight: 600; }}
+-    #home QLabel#note {{ color: {muted}; font-size: 13px; }}
+-    #home QLabel#warning {{ color: {accent}; font-size: 13px; }}
++    #home QLabel {{ color: {ink}; background: transparent; font-family: 'Microsoft YaHei UI';
++      font-size: 13px; }}
++    #home QLabel#heading {{ font-size: 23px; font-weight: 700; }}
++    #home QLabel#subtitle {{ font-size: 12px; color: {muted}; }}
++    #home QLabel#eyebrow {{ font-size: 11px; font-weight: 700; color: {faint}; }}
++    #home QLabel#count {{ font-size: 12px; font-weight: 700; color: {accent}; }}
++    #home QLabel#heroTitle {{ font-size: 22px; font-weight: 700; }}
++    #home QLabel#heroHint {{ font-size: 12px; color: {muted}; }}
++    #home QLabel#segCaption {{ font-size: 11px; color: {faint}; }}
++    #home QLabel#connText {{ font-size: 12px; }}
++    #home QLabel#rowSub {{ font-size: 11px; color: {muted}; }}
++    #home QLabel#sectionTitle {{ font-size: 12px; font-weight: 700; color: {muted}; }}
++    #home QLabel#cardTitle {{ font-size: 14px; font-weight: 700; }}
++    #home QLabel#cardMeta {{ font-size: 11px; color: {faint}; }}
++    #home QLabel#rowName {{ font-size: 13px; }}
++    #home QLabel#tile {{ background: {blush}; border-radius: 8px; }}
++    #home QLabel#chip {{ font-size: 11px; font-weight: 600; border-radius: 11px;
++      padding: 0 8px; min-height: 22px; }}
++    #home QLabel#chip[state="pending"] {{ color: {faint}; background: transparent; }}
++    #home QLabel#chip[state="running"] {{ color: #ffffff; background: {accent_strong}; }}
++    #home QLabel#chip[state="done"] {{ color: {accent}; background: {done_bg}; }}
++    #home QLabel#chip[state="error"] {{ color: {deep}; background: {error_bg}; }}
++    #home QLabel#led {{ background: {accent_strong}; border-radius: 4px; }}
++    #home QLabel#led[off="1"] {{ background: {faint}; }}
++    #home QLabel#slotPlus {{ color: {faint}; font-size: 15px; font-weight: 600;
++      border: 1px solid {border}; border-radius: 11px; }}
++    #home QLabel#slotTitle {{ font-size: 12px; font-weight: 600; color: {muted}; }}
++    #home QLabel#slotHint {{ font-size: 11px; color: {faint}; }}
++    #home QLabel#tipText {{ font-size: 12px; color: {muted}; }}
++    #home QLabel#tipText[state="accent"] {{ color: {accent}; }}
++    #home QLabel#stripText {{ font-size: 12px; color: {muted}; }}
+     #home QFrame#panel {{ background: {surface}; border: 1px solid {border}; border-radius: 16px; }}
+-    #home QFrame#divider {{ background: {border}; }}
+-    #home QFrame#banner {{ border-radius: 16px; background:
+-      qlineargradient(x1:0,y1:0,x2:1,y2:0.45,stop:0 {blush}, stop:1 {surface}); }}
++    #home QFrame#hero {{ background: {hero}; border: 1px solid {border}; border-radius: 18px; }}
++    #home QFrame#hairline {{ background: {border}; max-height: 1px; }}
++    #home QFrame#tip {{ background: {hover}; border: 1px solid transparent; border-radius: 9px; }}
++    #home QFrame#tip[state="accent"] {{ background: {blush}; }}
++    #home QFrame#slot {{ border: 1px dashed {slot_border}; border-radius: 12px; background: transparent; }}
++    #home QFrame#strip {{ background: {surface}; border: 1px solid {border}; border-radius: 12px; }}
++    #home QFrame#statusPill {{ background: {surface}; border: 1px solid {border}; border-radius: 16px; }}
++    #home QFrame#pillDivider {{ background: {border}; max-width: 1px; }}
++    #home QFrame#seg {{ background: {blank}; border-radius: 3px; }}
++    #home QFrame#seg[on="1"] {{ background: {accent_strong}; }}
++    #home QFrame#seg[on="2"] {{ background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
++      stop:0 {accent_strong}, stop:0.5 {accent_strong}, stop:0.5 {blank}, stop:1 {blank}); }}
++    #home QFrame#row {{ background: transparent; border-radius: 9px; }}
++    #home QFrame#row:hover {{ background: {hover}; }}
++    #home QProgressBar#progress {{ background: {track}; border: none; border-radius: 2px;
++      max-height: 4px; min-height: 4px; }}
++    #home QProgressBar#progress::chunk {{ background: {accent_strong}; border-radius: 2px; }}
+     #home QPushButton {{ color: {accent}; background: transparent; border: none;
+-      font: 600 14px 'Microsoft YaHei UI'; border-radius: 9px; padding: 7px 5px; }}
++      font-family: 'Microsoft YaHei UI'; font-size: 12px; font-weight: 600;
++      border-radius: 8px; padding: 6px 4px; }}
+     #home QPushButton#link:hover {{ background: {blush}; }}
+-    #home QPushButton#secondary {{ background: {blush}; padding: 12px 20px; }}
+-    #home QPushButton#primary {{ color: white; background: #a43860; padding: 12px 24px; }}
+-    #home QPushButton#primary:hover {{ background: #8d2c50; }}
+-    #home QPushButton#primary:disabled {{ background: {border}; color: {muted}; }}
++    #home QPushButton#settings {{ color: {ink}; border: 1px solid {border};
++      background: {surface}; padding: 6px 12px; font-size: 12px; }}
++    #home QPushButton#settings:hover {{ background: {hover}; }}
++    #home QPushButton#primary {{ color: #ffffff; background: {accent_strong};
++      font-size: 13px; padding: 0 20px; border-radius: 10px; }}
++    #home QPushButton#primary:hover {{ background: {accent_hover}; }}
++    #home QPushButton#primary:disabled {{ background: {track}; color: {faint}; }}
++    #home QPushButton#secondary {{ color: {muted}; border: 1px solid {secondary_border};
++      background: transparent; font-size: 12px; padding: 0 14px; border-radius: 10px; }}
++    #home QPushButton#secondary:hover {{ color: {ink}; background: {hover}; }}
++    #home QPushButton#pill {{ color: {ink}; border: 1px solid {border}; background: {surface};
++      font-size: 12px; font-weight: 500; border-radius: 15px; padding: 0 12px; }}
++    #home QPushButton#pill:hover {{ background: {blush}; border-color: {blush}; }}
+     #home QPushButton:focus {{ border: 1px solid {accent}; }}
+     """
+ 
+@@ -43,7 +105,7 @@ def apply_theme(window, home):
+ 
+     nav = window.navigationInterface
+     nav.setReturnButtonVisible(False)
+-    nav.setExpandWidth(156)
++    nav.setExpandWidth(168)
+     nav.setMinimumExpandWidth(990)
+     # 保留连接页面供首次连接和故障排查使用。
+     nav.widget(window.start_tab.objectName()).hide()
+@@ -63,8 +125,8 @@ def apply_theme(window, home):
+     if hasattr(window.about_tab, "group"):
+         window.about_tab.group.hide()
+     from src.ui.UpdateCard import UpdateCard
+-    window.about_tab.update_card = UpdateCard(window)
+-    window.about_tab.vBoxLayout.insertWidget(1, window.about_tab.update_card)
++    window.setting_tab.update_card = UpdateCard(window)
++    window.setting_tab.vBoxLayout.addWidget(window.setting_tab.update_card)
+     start = window.start_tab
+     from src.ui.GameLaunchPanel import GameLaunchPanel
+     home.launch_panel = GameLaunchPanel(window.executor.device_manager)
+diff --git a/src/ui/UpdateCard.py b/src/ui/UpdateCard.py
+index d5b902d..ce72cba 100644
+--- a/src/ui/UpdateCard.py
++++ b/src/ui/UpdateCard.py
+@@ -2,14 +2,22 @@
+ from threading import Event, Thread
+ 
+ from PySide6.QtCore import Qt, QTimer, Signal
++from PySide6.QtWidgets import QLabel, QProgressBar
+ from qfluentwidgets import (DotInfoBadge, FluentIcon, InfoBar, InfoBarPosition,
+-                            MessageBox, PrimaryPushButton, PushButton, SettingCard)
++                            MessageBox, PrimaryPushButton, PushButton, SettingCard,
++                            isDarkTheme, qconfig)
+ import requests
++from ok import og
+ from ok.gui.Communicate import communicate
+ from src.app_update import (UpdateError, clear_installed_download, download_release, installed,
+                             latest_version, start_installer, version_number)
+ 
+ 
++def tr(text):
++    app = getattr(og, "app", None)
++    return app.tr(text) if app is not None else text
++
++
+ class UpdateCard(SettingCard):
+     checked = Signal(str, bool)
+     progress = Signal(int, int)
+@@ -17,9 +25,11 @@ class UpdateCard(SettingCard):
+ 
+     def __init__(self, window):
+         self.current = window.config["version"]
+-        super().__init__(FluentIcon.UPDATE, "软件更新", f"当前版本 v{self.current}")
++        super().__init__(FluentIcon.UPDATE, tr("软件更新"), tr("当前版本 v{version}").format(
++            version=self.current))
+         self.main = window
+         self.cancel = Event()
++        self._base_height = self.height() or 70
+         self.downloading = False
+         self.progress.connect(self.show_progress)
+         self.downloaded.connect(self.finish_download)
+@@ -27,15 +37,28 @@ class UpdateCard(SettingCard):
+         communicate.starting_emulator.connect(self.game_status)
+         self.new_version = None
+         self.toast = None
+-        self.check_button = PushButton("检查更新")
++        # 版本徽标与进度条：只在有新版本/下载时出现，按钮位置保持不变。
++        self.tag = QLabel(tr("新版本"))
++        self.tag.setFixedHeight(20)
++        self.tag.hide()
++        self.bar = QProgressBar()
++        self.bar.setRange(0, 100)
++        self.bar.setValue(0)
++        self.bar.setTextVisible(False)
++        self.bar.setFixedSize(220, 4)
++        self.bar.hide()
++        self.vBoxLayout.addWidget(self.bar, 0, Qt.AlignLeft)
++        self.check_button = PushButton(tr("检查更新"))
+         self.check_button.clicked.connect(lambda: self.check())
+-        self.update_button = PrimaryPushButton("更新")
++        self.update_button = PrimaryPushButton(tr("更新"))
+         self.update_button.clicked.connect(self.download)
+         self.update_button.hide()
+-        for button in (self.check_button, self.update_button):
+-            self.hBoxLayout.addWidget(button)
++        for widget in (self.tag, self.check_button, self.update_button):
++            self.hBoxLayout.addWidget(widget)
+             self.hBoxLayout.addSpacing(12)
+-        item = window.navigationInterface.widget(window.about_tab.objectName())
++        self._restyle()
++        qconfig.themeChangedFinished.connect(self._restyle)
++        item = window.navigationInterface.widget(window.setting_tab.objectName())
+         self.badge = DotInfoBadge(item)
+         self.badge.setFixedSize(8, 8)
+         self.badge.move(24, 4)
+@@ -47,6 +70,22 @@ class UpdateCard(SettingCard):
+         self.startup.start(500)
+         QTimer.singleShot(6000, lambda: clear_installed_download(self.current))
+ 
++    def _restyle(self):
++        accent = "#ffadc8" if isDarkTheme() else "#9d345b"
++        tag_bg = "rgba(255, 173, 200, 0.16)" if isDarkTheme() else "#fbe5e9"
++        track = "#3d3037" if isDarkTheme() else "#f2e6e9"
++        chunk = "#ae3f66" if isDarkTheme() else "#a43860"
++        self.tag.setStyleSheet(
++            f"QLabel {{ color: {accent}; background: {tag_bg}; border-radius: 10px;"
++            f" padding: 0 8px; font-size: 11px; font-weight: 600; }}")
++        self.bar.setStyleSheet(
++            f"QProgressBar {{ background: {track}; border: none; border-radius: 2px; }}"
++            f"QProgressBar::chunk {{ background: {chunk}; border-radius: 2px; }}")
++
++    def _show_bar(self, visible):
++        self.bar.setVisible(visible)
++        self.setFixedHeight(self._base_height + 20 if visible else self._base_height)
++
+     def game_status(self, done, *_):
+         self.starting_game = not done
+         if not done and self.toast:
+@@ -61,7 +100,7 @@ class UpdateCard(SettingCard):
+                 self.busy() or self.main.basic_global_config.get("Auto Start Game When App Starts"))):
+             return
+         self.check_button.setEnabled(False)
+-        self.setContent("正在检查更新…")
++        self.setContent(tr("正在检查更新…"))
+ 
+         def fetch():
+             try:
+@@ -78,29 +117,30 @@ class UpdateCard(SettingCard):
+     def show_result(self, version, automatic):
+         self.check_button.setEnabled(True)
+         if not version:
+-            self.setContent("无法检查更新，请检查网络后重试。")
++            self.setContent(tr("无法检查更新，请检查网络后重试。"))
+             return
+         newer = version_number(version) > version_number(self.current)
+         self.new_version = version if newer else None
+         self.badge.setVisible(newer)
+         self.update_button.setVisible(newer)
++        self.tag.setVisible(newer)
+         if self.toast:
+             self.toast.close()
+         if not newer:
+-            self.setContent("已是最新版本" if version_number(version) == version_number(self.current)
+-                            else f"当前版本高于最新正式版 v{version}")
++            self.setContent(tr("已是最新版本") if version_number(version) == version_number(self.current)
++                            else tr("当前版本高于最新正式版 v{version}").format(version=version))
+             return
+-        self.setContent(f"发现新版本 v{version}，更新后会自动重启助手。")
++        self.setContent(tr("发现新版本 v{version}，更新后会自动重启助手。").format(version=version))
+         if automatic and not self.busy():
+             self.show_toast(version)
+ 
+     def show_toast(self, version):
+-        bar = InfoBar(FluentIcon.UPDATE, "发现新版本", f"ok-IN v{version} 已发布",
+-                      isClosable=False, duration=-1, position=InfoBarPosition.TOP,
+-                      parent=self.main)
+-        update = PrimaryPushButton("更新", bar)
++        bar = InfoBar(FluentIcon.UPDATE, tr("发现新版本"), tr("ok-IN v{version} 已发布").format(
++            version=version), isClosable=False, duration=-1, position=InfoBarPosition.TOP,
++            parent=self.main)
++        update = PrimaryPushButton(tr("更新"), bar)
+         update.clicked.connect(self.download)
+-        cancel = PushButton("取消", bar)
++        cancel = PushButton(tr("取消"), bar)
+         cancel.clicked.connect(bar.close)
+         bar.addWidget(update)
+         bar.addWidget(cancel)
+@@ -115,29 +155,34 @@ class UpdateCard(SettingCard):
+         if self.downloading:
+             self.cancel.set()
+             self.update_button.setEnabled(False)
+-            self.setContent("正在取消下载…")
++            self.setContent(tr("正在取消下载…"))
+             return
+         if not self.new_version:
+             return
+         if self.toast:
+             self.toast.close()
+-        self.main.switchTo(self.main.about_tab)
++        self.main.switchTo(self.main.setting_tab)
++        QTimer.singleShot(200, lambda: self.main.setting_tab.ensureWidgetVisible(self))
+         if self.busy():
+-            self.setContent("请先停止正在运行的任务，再点击更新。")
++            self.setContent(tr("请先停止正在运行的任务，再点击更新。"))
+             return
+         if not installed():
+-            dialog = MessageBox("安装桌面版", "你正在从源码运行。将单独安装并打开桌面版，"
+-                                "不会覆盖源码。源码目录里的个人设置不会自动迁移。", self.main)
+-            dialog.yesButton.setText("安装桌面版")
+-            dialog.cancelButton.setText("取消")
++            dialog = MessageBox(tr("安装桌面版"), tr("你正在从源码运行。将单独安装并打开桌面版，"
++                                                  "不会覆盖源码。源码目录里的个人设置不会自动迁移。"),
++                                self.main)
++            dialog.yesButton.setText(tr("安装桌面版"))
++            dialog.cancelButton.setText(tr("取消"))
+             if not dialog.exec():
+                 return
+         version = self.new_version
+         self.downloading = True
+         self.cancel.clear()
+         self.check_button.setEnabled(False)
+-        self.update_button.setText("取消下载")
+-        self.setContent(f"正在下载 v{version}…")
++        self.update_button.setText(tr("取消下载"))
++        self.setContent(tr("正在下载 v{version}…").format(version=version))
++        self.bar.setRange(0, 100)
++        self.bar.setValue(0)
++        self._show_bar(True)
+ 
+         def fetch():
+             try:
+@@ -146,11 +191,11 @@ class UpdateCard(SettingCard):
+             except UpdateError as error:
+                 message = str(error)
+             except requests.RequestException:
+-                message = "网络连接失败，请重新下载。"
++                message = tr("网络连接失败，请重新下载。")
+             except OSError:
+-                message = "下载失败，请检查磁盘空间和目录权限。"
++                message = tr("下载失败，请检查磁盘空间和目录权限。")
+             except Exception:
+-                message = "下载失败，请稍后重试。"
++                message = tr("下载失败，请稍后重试。")
+             try:
+                 self.downloaded.emit(version, message)
+             except RuntimeError:
+@@ -159,30 +204,38 @@ class UpdateCard(SettingCard):
+         Thread(target=fetch, name="ReleaseDownload", daemon=True).start()
+ 
+     def show_progress(self, received, total):
+-        if not self.cancel.is_set():
+-            size = f"{received // 1048576} MB"
+-            if total:
+-                size += f" / {total // 1048576} MB · {received * 100 // total}%"
+-            self.setContent("正在下载 " + size)
++        if self.cancel.is_set():
++            return
++        size = f"{received // 1048576} MB"
++        if total:
++            self.bar.setRange(0, 100)
++            self.bar.setValue(received * 100 // total)
++            size += f" / {total // 1048576} MB · {received * 100 // total}%"
++        else:
++            self.bar.setRange(0, 0)
++        self.setContent(f"{tr('正在下载')} {size}")
+ 
+     def finish_download(self, version, message):
+         self.downloading = False
++        self._show_bar(False)
++        self.bar.setRange(0, 100)
++        self.bar.setValue(0)
+         self.check_button.setEnabled(True)
+         self.update_button.setEnabled(True)
+-        self.update_button.setText("更新")
++        self.update_button.setText(tr("更新"))
+         if self.cancel.is_set():
+-            self.setContent("已取消下载。")
++            self.setContent(tr("已取消下载。"))
+         elif message:
+             self.setContent(message)
+         elif self.main.app.exit_event.is_set():
+             return
+         elif self.busy():
+-            self.setContent("已下载。请停止任务后再点更新。")
++            self.setContent(tr("已下载。请停止任务后再点更新。"))
+         else:
+             try:
+                 start_installer(version)
+             except (UpdateError, OSError):
+-                self.setContent("安装包未能启动，请重试。")
++                self.setContent(tr("安装包未能启动，请重试。"))
+                 return
+-            self.setContent("正在安装，完成后将自动重启助手。")
++            self.setContent(tr("正在安装，完成后将自动重启助手。"))
+             self.main.tray_quit()
+-- 
+2.47.3
+
