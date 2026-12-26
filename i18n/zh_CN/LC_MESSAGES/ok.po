@@ -357,3 +357,354 @@ msgstr "库存达到这个重量就能用，兑换后可能低于这个数。"
 
 msgid "Collect Rainbow"
 msgstr "强化到集齐彩色"
+
+msgid "今日 {count} 项检查 · 完成后自动停止"
+msgstr "今日 {count} 项检查 · 完成后自动停止"
+
+msgid "未连接游戏"
+msgstr "未连接游戏"
+
+msgid "连接设置"
+msgstr "连接设置"
+
+msgid "打开游戏连接设置"
+msgstr "打开游戏连接设置"
+
+msgid "日常设置"
+msgstr "日常设置"
+
+msgid "今日进度"
+msgstr "今日进度"
+
+msgid "准备就绪"
+msgstr "准备就绪"
+
+msgid "运行时请保持游戏在前台，可随时暂停。"
+msgstr "运行时请保持游戏在前台，可随时暂停。"
+
+msgid "尚未开始"
+msgstr "尚未开始"
+
+msgid "开始日常"
+msgstr "开始日常"
+
+msgid "停止"
+msgstr "停止"
+
+msgid "已完成 {done} / {total}"
+msgstr "已完成 {done} / {total}"
+
+msgid "待检查"
+msgstr "待检查"
+
+msgid "自动功能"
+msgstr "自动功能"
+
+msgid "常用任务"
+msgstr "常用任务"
+
+msgid "预留卡片位"
+msgstr "预留卡片位"
+
+msgid "后续可放活动提醒、统计等模块"
+msgstr "后续可放活动提醒、统计等模块"
+
+msgid "运行时请保持游戏在前台，需要自己操作时先暂停。"
+msgstr "运行时请保持游戏在前台，需要自己操作时先暂停。"
+
+msgid "使用说明 ›"
+msgstr "使用说明 ›"
+
+msgid "日常已停止"
+msgstr "日常已停止"
+
+msgid "启动失败，请检查游戏连接"
+msgstr "启动失败，请检查游戏连接"
+
+msgid "本次日常已结束"
+msgstr "本次日常已结束"
+
+msgid "游戏已连接"
+msgstr "游戏已连接"
+
+msgid "日常任务未加载"
+msgstr "日常任务未加载"
+
+msgid "保持游戏在前台；需要自己操作时先点暂停。"
+msgstr "保持游戏在前台；需要自己操作时先点暂停。"
+
+msgid "请先打开无限暖暖，或检查连接设置。"
+msgstr "请先打开无限暖暖，或检查连接设置。"
+
+msgid "等待游戏启动"
+msgstr "等待游戏启动"
+
+msgid "日常已暂停"
+msgstr "日常已暂停"
+
+msgid "继续"
+msgstr "继续"
+
+msgid "正在执行 · {step}"
+msgstr "正在执行 · {step}"
+
+msgid "日常进行中"
+msgstr "日常进行中"
+
+msgid "暂停"
+msgstr "暂停"
+
+msgid "等待执行"
+msgstr "等待执行"
+
+msgid "排队中"
+msgstr "排队中"
+
+msgid "正在连接游戏"
+msgstr "正在连接游戏"
+
+msgid "启动中"
+msgstr "启动中"
+
+msgid "未找到启动器"
+msgstr "未找到启动器"
+
+msgid "启动游戏"
+msgstr "启动游戏"
+
+msgid "选择位置"
+msgstr "选择位置"
+
+msgid "可以手动打开游戏，也可以选择官方启动器的位置。"
+msgstr "可以手动打开游戏，也可以选择官方启动器的位置。"
+
+msgid "请在官方启动器右下角点「启动游戏」。看不到窗口时，请从任务栏切换。"
+msgstr "请在官方启动器右下角点「启动游戏」。看不到窗口时，请从任务栏切换。"
+
+msgid "已找到无限暖暖启动器，打开后请点击「启动游戏」。"
+msgstr "已找到无限暖暖启动器，打开后请点击「启动游戏」。"
+
+msgid "日常中断，请检查下方提示"
+msgstr "日常中断，请检查下方提示"
+
+msgid "进行中"
+msgstr "进行中"
+
+msgid "已完成 {done} 项 · 剩余 {left} 项"
+msgstr "已完成 {done} 项 · 剩余 {left} 项"
+
+msgid "已完成 {done} 项"
+msgstr "已完成 {done} 项"
+
+msgid "开始前请确认「日常设置」中要做的项目，默认只查看进度。"
+msgstr "开始前请确认「日常设置」中要做的项目，默认只查看进度。"
+
+msgid "每周免费礼包"
+msgstr "每周免费礼包"
+
+msgid "自动登录"
+msgstr "自动登录"
+
+msgid "跳过剧情"
+msgstr "跳过剧情"
+
+msgid "自动钓鱼"
+msgstr "自动钓鱼"
+
+msgid "弹琴"
+msgstr "弹琴"
+
+msgid "奇迹之冠"
+msgstr "奇迹之冠"
+
+msgid "祝福闪光"
+msgstr "祝福闪光"
+
+msgid "启动游戏后自动登录"
+msgstr "启动游戏后自动登录"
+
+msgid "自动跳过可跳过的剧情"
+msgstr "自动跳过可跳过的剧情"
+
+msgid "钓鱼前请先手动抛竿"
+msgstr "钓鱼前请先手动抛竿"
+
+msgid "软件更新"
+msgstr "软件更新"
+
+msgid "当前版本 v{version}"
+msgstr "当前版本 v{version}"
+
+msgid "新版本"
+msgstr "新版本"
+
+msgid "检查更新"
+msgstr "检查更新"
+
+msgid "更新"
+msgstr "更新"
+
+msgid "正在检查更新…"
+msgstr "正在检查更新…"
+
+msgid "无法检查更新，请检查网络后重试。"
+msgstr "无法检查更新，请检查网络后重试。"
+
+msgid "已是最新版本"
+msgstr "已是最新版本"
+
+msgid "当前版本高于最新正式版 v{version}"
+msgstr "当前版本高于最新正式版 v{version}"
+
+msgid "发现新版本 v{version}，更新后会自动重启助手。"
+msgstr "发现新版本 v{version}，更新后会自动重启助手。"
+
+msgid "发现新版本"
+msgstr "发现新版本"
+
+msgid "ok-IN v{version} 已发布"
+msgstr "ok-IN v{version} 已发布"
+
+msgid "取消"
+msgstr "取消"
+
+msgid "正在取消下载…"
+msgstr "正在取消下载…"
+
+msgid "请先停止正在运行的任务，再点击更新。"
+msgstr "请先停止正在运行的任务，再点击更新。"
+
+msgid "安装桌面版"
+msgstr "安装桌面版"
+
+msgid "你正在从源码运行。将单独安装并打开桌面版，不会覆盖源码。源码目录里的个人设置不会自动迁移。"
+msgstr "你正在从源码运行。将单独安装并打开桌面版，不会覆盖源码。源码目录里的个人设置不会自动迁移。"
+
+msgid "取消下载"
+msgstr "取消下载"
+
+msgid "正在下载 v{version}…"
+msgstr "正在下载 v{version}…"
+
+msgid "网络连接失败，请重新下载。"
+msgstr "网络连接失败，请重新下载。"
+
+msgid "下载失败，请检查磁盘空间和目录权限。"
+msgstr "下载失败，请检查磁盘空间和目录权限。"
+
+msgid "下载失败，请稍后重试。"
+msgstr "下载失败，请稍后重试。"
+
+msgid "正在下载"
+msgstr "正在下载"
+
+msgid "已取消下载。"
+msgstr "已取消下载。"
+
+msgid "已下载。请停止任务后再点更新。"
+msgstr "已下载。请停止任务后再点更新。"
+
+msgid "安装包未能启动，请重试。"
+msgstr "安装包未能启动，请重试。"
+
+msgid "正在安装，完成后将自动重启助手。"
+msgstr "正在安装，完成后将自动重启助手。"
+
+msgid "游戏启动器"
+msgstr "游戏启动器"
+
+msgid "自动查找"
+msgstr "自动查找"
+
+msgid "手动选择"
+msgstr "手动选择"
+
+msgid "已找到"
+msgstr "已找到"
+
+msgid "未找到"
+msgstr "未找到"
+
+msgid "未找到官方启动器"
+msgstr "未找到官方启动器"
+
+msgid "未能自动找到启动器，已保留手动选择的位置。"
+msgstr "未能自动找到启动器，已保留手动选择的位置。"
+
+msgid "打开启动器后，请在右下角点击「启动游戏」。"
+msgstr "打开启动器后，请在右下角点击「启动游戏」。"
+
+msgid "请选择无限暖暖安装目录里的 launcher.exe。"
+msgstr "请选择无限暖暖安装目录里的 launcher.exe。"
+
+msgid "选择无限暖暖启动器"
+msgstr "选择无限暖暖启动器"
+
+msgid "这个文件不是无限暖暖启动器，请重新选择 launcher.exe。"
+msgstr "这个文件不是无限暖暖启动器，请重新选择 launcher.exe。"
+
+msgid "启动器已打开，请从任务栏切换到「无限暖暖」，点击右下角的「启动游戏」。"
+msgstr "启动器已打开，请从任务栏切换到「无限暖暖」，点击右下角的「启动游戏」。"
+
+msgid "启动器未能打开，请检查文件位置。"
+msgstr "启动器未能打开，请检查文件位置。"
+
+msgid "点击继续，从暂停处接着运行。"
+msgstr "点击继续，从暂停处接着运行。"
+
+msgid "应用图标"
+msgstr "应用图标"
+
+msgid "同步到桌面、任务栏和系统托盘"
+msgstr "同步到桌面、任务栏和系统托盘"
+
+msgid "恢复默认"
+msgstr "恢复默认"
+
+msgid "选择图片"
+msgstr "选择图片"
+
+msgid "预览图标"
+msgstr "预览图标"
+
+msgid "图片已居中裁成正方形，原图不会被修改。"
+msgstr "图片已居中裁成正方形，原图不会被修改。"
+
+msgid "选择图标图片"
+msgstr "选择图标图片"
+
+msgid "图片过大或无法读取，请换一张图片。"
+msgstr "图片过大或无法读取，请换一张图片。"
+
+msgid "保存失败，请检查设置目录是否可写。"
+msgstr "保存失败，请检查设置目录是否可写。"
+
+msgid "部分快捷方式未更新，请重启助手后重试。"
+msgstr "部分快捷方式未更新，请重启助手后重试。"
+
+msgid "系统图标未完全更新，请重启助手后重试。"
+msgstr "系统图标未完全更新，请重启助手后重试。"
+
+msgid "桌面快捷方式"
+msgstr "桌面快捷方式"
+
+msgid "任务栏"
+msgstr "任务栏"
+
+msgid "系统托盘"
+msgstr "系统托盘"
+
+msgid "仅在默认配置下同步桌面与开始菜单快捷方式。"
+msgstr "仅在默认配置下同步桌面与开始菜单快捷方式。"
+
+msgid "任务栏图标需要重启助手后才会刷新。"
+msgstr "任务栏图标需要重启助手后才会刷新。"
+
+msgid "没有可用的系统托盘。"
+msgstr "没有可用的系统托盘。"
+
+msgid "已同步"
+msgstr "已同步"
+
+msgid "未完全同步"
+msgstr "未完全同步"

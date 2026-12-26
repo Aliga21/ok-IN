@@ -369,3 +369,354 @@ msgstr ""
 
 msgid "Collect Rainbow"
 msgstr "Collect Rainbow"
+
+msgid "今日 {count} 项检查 · 完成后自动停止"
+msgstr "{count} checks today · stops when finished"
+
+msgid "未连接游戏"
+msgstr "Not connected"
+
+msgid "连接设置"
+msgstr "Connection"
+
+msgid "打开游戏连接设置"
+msgstr "Open game connection settings"
+
+msgid "日常设置"
+msgstr "Daily settings"
+
+msgid "今日进度"
+msgstr "Today's progress"
+
+msgid "准备就绪"
+msgstr "Ready"
+
+msgid "运行时请保持游戏在前台，可随时暂停。"
+msgstr "Keep the game in the foreground; pause anytime."
+
+msgid "尚未开始"
+msgstr "Not started"
+
+msgid "开始日常"
+msgstr "Start dailies"
+
+msgid "停止"
+msgstr "Stop"
+
+msgid "已完成 {done} / {total}"
+msgstr "{done} of {total} done"
+
+msgid "待检查"
+msgstr "Not checked"
+
+msgid "自动功能"
+msgstr "Automation"
+
+msgid "常用任务"
+msgstr "Quick tasks"
+
+msgid "预留卡片位"
+msgstr "Reserved slot"
+
+msgid "后续可放活动提醒、统计等模块"
+msgstr "For upcoming event or stats cards"
+
+msgid "运行时请保持游戏在前台，需要自己操作时先暂停。"
+msgstr "Keep the game in the foreground. Pause before taking over."
+
+msgid "使用说明 ›"
+msgstr "Read the guide ›"
+
+msgid "日常已停止"
+msgstr "Dailies stopped"
+
+msgid "启动失败，请检查游戏连接"
+msgstr "Start failed — check the game connection"
+
+msgid "本次日常已结束"
+msgstr "Dailies finished"
+
+msgid "游戏已连接"
+msgstr "Game connected"
+
+msgid "日常任务未加载"
+msgstr "Dailies are not loaded"
+
+msgid "保持游戏在前台；需要自己操作时先点暂停。"
+msgstr "Keep the game in the foreground; pause before taking over."
+
+msgid "请先打开无限暖暖，或检查连接设置。"
+msgstr "Open Infinity Nikki first, or check the connection settings."
+
+msgid "等待游戏启动"
+msgstr "Waiting for the game"
+
+msgid "日常已暂停"
+msgstr "Dailies paused"
+
+msgid "继续"
+msgstr "Resume"
+
+msgid "正在执行 · {step}"
+msgstr "Running · {step}"
+
+msgid "日常进行中"
+msgstr "Dailies running"
+
+msgid "暂停"
+msgstr "Pause"
+
+msgid "等待执行"
+msgstr "Queued"
+
+msgid "排队中"
+msgstr "Queued"
+
+msgid "正在连接游戏"
+msgstr "Connecting to the game"
+
+msgid "启动中"
+msgstr "Starting"
+
+msgid "未找到启动器"
+msgstr "Launcher not found"
+
+msgid "启动游戏"
+msgstr "Launch game"
+
+msgid "选择位置"
+msgstr "Choose location"
+
+msgid "可以手动打开游戏，也可以选择官方启动器的位置。"
+msgstr "Open the game manually, or point ok-IN to the official launcher."
+
+msgid "请在官方启动器右下角点「启动游戏」。看不到窗口时，请从任务栏切换。"
+msgstr "Click “Launch game” at the bottom right of the official launcher. If you can't see it, switch to it from the taskbar."
+
+msgid "已找到无限暖暖启动器，打开后请点击「启动游戏」。"
+msgstr "Launcher found. Open it and click “Launch game”."
+
+msgid "日常中断，请检查下方提示"
+msgstr "Dailies interrupted — check the message below"
+
+msgid "进行中"
+msgstr "Running"
+
+msgid "已完成 {done} 项 · 剩余 {left} 项"
+msgstr "{done} done · {left} remaining"
+
+msgid "已完成 {done} 项"
+msgstr "{done} done"
+
+msgid "开始前请确认「日常设置」中要做的项目，默认只查看进度。"
+msgstr "Check the items you want in Daily settings. By default ok-IN only inspects progress."
+
+msgid "每周免费礼包"
+msgstr "Weekly Free Gift"
+
+msgid "自动登录"
+msgstr "Auto login"
+
+msgid "跳过剧情"
+msgstr "Skip story"
+
+msgid "自动钓鱼"
+msgstr "Auto fishing"
+
+msgid "弹琴"
+msgstr "Play music"
+
+msgid "奇迹之冠"
+msgstr "Mira Crown"
+
+msgid "祝福闪光"
+msgstr "Eurekas"
+
+msgid "启动游戏后自动登录"
+msgstr "Sign in after the game starts"
+
+msgid "自动跳过可跳过的剧情"
+msgstr "Skip cutscenes when possible"
+
+msgid "钓鱼前请先手动抛竿"
+msgstr "Cast the rod manually first"
+
+msgid "软件更新"
+msgstr "Software update"
+
+msgid "当前版本 v{version}"
+msgstr "Current version v{version}"
+
+msgid "新版本"
+msgstr "New"
+
+msgid "检查更新"
+msgstr "Check for updates"
+
+msgid "更新"
+msgstr "Update"
+
+msgid "正在检查更新…"
+msgstr "Checking for updates…"
+
+msgid "无法检查更新，请检查网络后重试。"
+msgstr "Can't check for updates. Check your network and try again."
+
+msgid "已是最新版本"
+msgstr "You're up to date"
+
+msgid "当前版本高于最新正式版 v{version}"
+msgstr "Your version is newer than the latest release v{version}"
+
+msgid "发现新版本 v{version}，更新后会自动重启助手。"
+msgstr "Version v{version} is available. ok-IN restarts after updating."
+
+msgid "发现新版本"
+msgstr "New version available"
+
+msgid "ok-IN v{version} 已发布"
+msgstr "ok-IN v{version} has been released"
+
+msgid "取消"
+msgstr "Cancel"
+
+msgid "正在取消下载…"
+msgstr "Cancelling the download…"
+
+msgid "请先停止正在运行的任务，再点击更新。"
+msgstr "Stop the running task before updating."
+
+msgid "安装桌面版"
+msgstr "Install the desktop app"
+
+msgid "你正在从源码运行。将单独安装并打开桌面版，不会覆盖源码。源码目录里的个人设置不会自动迁移。"
+msgstr "You are running from source. The desktop app will be installed separately and will not overwrite the source. Personal settings in the source folder are not migrated."
+
+msgid "取消下载"
+msgstr "Cancel download"
+
+msgid "正在下载 v{version}…"
+msgstr "Downloading v{version}…"
+
+msgid "网络连接失败，请重新下载。"
+msgstr "Network error. Please download again."
+
+msgid "下载失败，请检查磁盘空间和目录权限。"
+msgstr "Download failed. Check disk space and folder permissions."
+
+msgid "下载失败，请稍后重试。"
+msgstr "Download failed. Try again later."
+
+msgid "正在下载"
+msgstr "Downloading"
+
+msgid "已取消下载。"
+msgstr "Download cancelled."
+
+msgid "已下载。请停止任务后再点更新。"
+msgstr "Downloaded. Stop the task, then update."
+
+msgid "安装包未能启动，请重试。"
+msgstr "The installer could not start. Try again."
+
+msgid "正在安装，完成后将自动重启助手。"
+msgstr "Installing. ok-IN restarts automatically when done."
+
+msgid "游戏启动器"
+msgstr "Game launcher"
+
+msgid "自动查找"
+msgstr "Auto detect"
+
+msgid "手动选择"
+msgstr "Choose manually"
+
+msgid "已找到"
+msgstr "Found"
+
+msgid "未找到"
+msgstr "Not found"
+
+msgid "未找到官方启动器"
+msgstr "Official launcher not found"
+
+msgid "未能自动找到启动器，已保留手动选择的位置。"
+msgstr "Auto detect failed; the manually chosen location was kept."
+
+msgid "打开启动器后，请在右下角点击「启动游戏」。"
+msgstr "Open the launcher, then click “Launch game” at the bottom right."
+
+msgid "请选择无限暖暖安装目录里的 launcher.exe。"
+msgstr "Choose launcher.exe inside the Infinity Nikki install folder."
+
+msgid "选择无限暖暖启动器"
+msgstr "Choose the Infinity Nikki launcher"
+
+msgid "这个文件不是无限暖暖启动器，请重新选择 launcher.exe。"
+msgstr "This file is not the Infinity Nikki launcher. Choose launcher.exe again."
+
+msgid "启动器已打开，请从任务栏切换到「无限暖暖」，点击右下角的「启动游戏」。"
+msgstr "The launcher is open. Switch to it from the taskbar and click “Launch game”."
+
+msgid "启动器未能打开，请检查文件位置。"
+msgstr "The launcher could not be opened. Check the file location."
+
+msgid "点击继续，从暂停处接着运行。"
+msgstr "Click Resume to continue from where it paused."
+
+msgid "应用图标"
+msgstr "App icon"
+
+msgid "同步到桌面、任务栏和系统托盘"
+msgstr "Applies to the desktop, taskbar and system tray"
+
+msgid "恢复默认"
+msgstr "Restore default"
+
+msgid "选择图片"
+msgstr "Choose image"
+
+msgid "预览图标"
+msgstr "Icon preview"
+
+msgid "图片已居中裁成正方形，原图不会被修改。"
+msgstr "The image is centre-cropped to a square; the original file is untouched."
+
+msgid "选择图标图片"
+msgstr "Choose an icon image"
+
+msgid "图片过大或无法读取，请换一张图片。"
+msgstr "The image is too large or can't be read. Try another one."
+
+msgid "保存失败，请检查设置目录是否可写。"
+msgstr "Could not save. Check that the config folder is writable."
+
+msgid "部分快捷方式未更新，请重启助手后重试。"
+msgstr "Some shortcuts were not updated. Restart ok-IN and try again."
+
+msgid "系统图标未完全更新，请重启助手后重试。"
+msgstr "System icons were not fully updated. Restart ok-IN and try again."
+
+msgid "桌面快捷方式"
+msgstr "Desktop shortcut"
+
+msgid "任务栏"
+msgstr "Taskbar"
+
+msgid "系统托盘"
+msgstr "System tray"
+
+msgid "仅在默认配置下同步桌面与开始菜单快捷方式。"
+msgstr "Desktop and Start menu shortcuts are only updated for the default profile."
+
+msgid "任务栏图标需要重启助手后才会刷新。"
+msgstr "The taskbar icon refreshes after ok-IN restarts."
+
+msgid "没有可用的系统托盘。"
+msgstr "No system tray is available."
+
+msgid "已同步"
+msgstr "Synced"
+
+msgid "未完全同步"
+msgstr "Not fully synced"
