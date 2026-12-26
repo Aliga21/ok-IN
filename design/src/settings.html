@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<title>ok-IN 设置页</title>
+<style>
+  body { width: 1200px; height: 800px; }
+  .set-list { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; overflow: hidden; }
+  .set-row { display: flex; align-items: center; gap: 14px; }
+  .set-icon {
+    width: 46px; height: 46px; border-radius: 12px; flex: none; overflow: hidden;
+    box-shadow: 0 2px 8px -3px rgba(54, 39, 50, .28), 0 0 0 1px rgba(54, 39, 50, .06);
+  }
+  .set-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .set-icon.plain {
+    background: var(--blush); color: var(--accent); box-shadow: none;
+    border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+  }
+  .set-icon.plain svg { width: 21px; height: 21px; }
+  .set-text { flex: 1; min-width: 0; }
+  .set-text b { font-size: 14px; font-weight: 600; display: block; }
+  .set-text p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .set-text .path {
+    font-family: "DejaVu Sans Mono", monospace; font-size: 11px; color: var(--faint);
+    margin-top: 7px; display: flex; align-items: center; gap: 6px;
+  }
+  .set-text .path svg { width: 12px; height: 12px; }
+  .set-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+  .sync-row {
+    display: flex; align-items: center; gap: 8px; margin-top: 12px;
+    padding-top: 12px; border-top: 1px solid var(--border); font-size: 11.5px; color: var(--faint);
+  }
+  .sync {
+    display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px;
+    border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border);
+    font-size: 11px; color: var(--muted);
+  }
+  .sync svg { width: 10px; height: 10px; color: var(--accent); }
+  .set-foot { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--faint); padding: 2px 4px; }
+  .set-foot svg { width: 13px; height: 13px; }
+  .keys { display: flex; gap: 8px; margin-top: 12px; }
+  .keycap {
+    height: 30px; min-width: 52px; padding: 0 10px; border-radius: 8px;
+    border: 1px solid var(--border-strong); background: var(--surface-2);
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 12px; color: var(--ink);
+    box-shadow: 0 1px 0 var(--border-strong);
+  }
+  .keycap span { color: var(--faint); font-size: 10.5px; }
+  .version-line { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 11.5px; color: var(--muted); }
+  .version-line .tag { height: 20px; padding: 0 8px; border-radius: 10px; background: var(--blush); color: var(--accent); font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; }
+  .slot.wide { margin-top: 0; min-height: 92px; }
+</style>
+</head>
+<body>
+<div class="frame" id="frame"></div>
+<script>
+const THEME = new URLSearchParams(location.search).get('theme') || 'light';
+document.body.dataset.theme = THEME;
+const I = {
+  home: '<path d="M3 7.6 8 3.3l5 4.3v4.9a.9.9 0 0 1-.9.9H3.9a.9.9 0 0 1-.9-.9Z"/><path d="M6.6 13.2V9.6h2.8v3.6"/>',
+  tasks: '<rect x="2.6" y="3.2" width="10.8" height="9.6" rx="2"/><path d="M5.4 6.6h5.2M5.4 9.4h3.4"/>',
+  auto: '<path d="M8.8 2.4 4.6 8.9h2.9l-.9 4.7 4.4-6.6H8.1Z"/>',
+  settings: '<path d="M3 5.4h10M3 10.6h10"/><circle cx="6.2" cy="5.4" r="1.5" fill="currentColor" stroke="none"/><circle cx="9.8" cy="10.6" r="1.5" fill="currentColor" stroke="none"/>',
+  about: '<circle cx="8" cy="8" r="5.6"/><path d="M8 7.2v3.2"/><circle cx="8" cy="5.2" r=".7" fill="currentColor" stroke="none"/>',
+  min: '<path d="M2 5h6"/>', max: '<rect x="2" y="2" width="6" height="6" rx="1"/>', close: '<path d="M2 2l6 6M8 2l-6 6"/>',
+  chev: '<path d="M3 5.5 5.6 8 3 10.5" stroke-width="1.6"/>',
+  check: '<path d="M2.4 6.4 4.8 8.8 9.6 3.6" stroke-width="1.9"/>',
+  image: '<rect x="2.2" y="3" width="11.6" height="10" rx="2"/><circle cx="6" cy="6.6" r="1.1"/><path d="M3.2 11.6 6.6 8.4l2.2 2 1.8-1.6 2.2 2"/>',
+  reset: '<path d="M3 8a5 5 0 1 0 1.6-3.7"/><path d="M3.2 3.2v3.2h3.2"/>',
+  folder: '<path d="M2.2 5.4V4a1 1 0 0 1 1-1h2.4l1.4 1.6h4.8a1 1 0 0 1 1 1v6.4a1 1 0 0 1-1 1H3.2a1 1 0 0 1-1-1Z"/>',
+  link: '<path d="M6.4 9.6 9.6 6.4"/><path d="M7.2 4.4 8.6 3a2.4 2.4 0 0 1 3.4 3.4l-1.4 1.4"/><path d="M8.8 11.6 7.4 13a2.4 2.4 0 0 1-3.4-3.4l1.4-1.4"/>',
+  search: '<circle cx="7" cy="7" r="4"/><path d="M10 10l3 3"/>',
+  keyboard: '<rect x="1.8" y="4" width="12.4" height="8" rx="1.6"/><path d="M4.4 6.6h.01M6.8 6.6h.01M9.2 6.6h.01M11.6 6.6h.01M4.4 9.4h7.2" stroke-width="1.6"/>',
+  update: '<path d="M8 2.6a5.4 5.4 0 1 1-5.2 6.8"/><path d="M8 2.6 5.6 5M8 2.6 10.4 5"/><path d="M2.8 9.4v3.2h3.2"/>',
+  info: '<circle cx="8" cy="8" r="5.6"/><path d="M8 7.2v3.4"/><circle cx="8" cy="5" r=".7" fill="currentColor" stroke="none"/>',
+  plus: '<path d="M8 3.6v8.8M3.6 8h8.8"/>',
+  sliders: '<path d="M3 5h10M3 11h10"/><circle cx="6" cy="5" r="1.7" fill="none"/><circle cx="10" cy="11" r="1.7" fill="none"/>'
+};
+const ic = n => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
+
+document.getElementById('frame').innerHTML = `
+  <div class="titlebar">
+    <img class="app-icon" src="../../icons/icon.png" alt="">
+    <span class="title">ok-IN · 无限暖暖助手</span>
+    <span class="ver">v0.1.5</span>
+    <span class="spacer"></span>
+    <div class="win-btns"><i>${ic('min')}</i><i>${ic('max')}</i><i class="close">${ic('close')}</i></div>
+  </div>
+  <div class="body">
+    <nav class="nav">
+      <div class="group">
+        <div class="nav-item">${ic('home')}首页</div>
+        <div class="nav-item">${ic('tasks')}任务</div>
+        <div class="nav-item">${ic('auto')}自动功能</div>
+      </div>
+      <div class="grow"></div>
+      <div class="sep"></div>
+      <div class="group">
+        <div class="nav-item active">${ic('settings')}设置</div>
+        <div class="nav-item">${ic('about')}关于<span class="dot"></span></div>
+      </div>
+    </nav>
+
+    <main class="page">
+      <div class="page-head">
+        <div class="lead">
+          <h1>设置</h1>
+          <div class="sub">应用图标、启动方式与更新</div>
+        </div>
+        <div class="head-tools">
+          <button class="btn ghost">${ic('link')}游戏连接设置</button>
+        </div>
+      </div>
+
+      <div class="set-list">
+        <section class="card">
+          <div class="set-row">
+            <span class="set-icon"><img src="../../icons/icon.png" alt=""></span>
+            <div class="set-text">
+              <b>应用图标</b>
+              <p>同步到桌面快捷方式、任务栏和系统托盘</p>
+              <div class="path">${ic('folder')}configs / icons / app.ico</div>
+            </div>
+            <div class="set-actions">
+              <button class="btn ghost sm">${ic('reset')}恢复默认</button>
+              <button class="btn soft sm">${ic('image')}选择图片</button>
+            </div>
+          </div>
+          <div class="sync-row">
+            已同步
+            <span class="sync">${ic('check')}桌面快捷方式</span>
+            <span class="sync">${ic('check')}任务栏</span>
+            <span class="sync">${ic('check')}系统托盘</span>
+            <span style="flex:1"></span>
+            图片会居中裁成正方形，原图不会被修改
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="set-row">
+            <span class="set-icon plain">${ic('folder')}</span>
+            <div class="set-text">
+              <b>游戏启动器</b>
+              <p>打开启动器后，请在右下角点击「启动游戏」。</p>
+              <div class="path">D:\\InfinityNikki\\launcher\\launcher.exe</div>
+            </div>
+            <div class="set-actions">
+              <span class="chip done">${ic('check')}已找到</span>
+              <button class="btn ghost sm">${ic('search')}自动查找</button>
+              <button class="btn ghost sm">${ic('folder')}手动选择</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="set-row">
+            <span class="set-icon plain">${ic('keyboard')}</span>
+            <div class="set-text">
+              <b>无限暖暖快捷键</b>
+              <p>修改过游戏按键时，先在这里核对菜单键；没改过保持默认即可。</p>
+            </div>
+            <div class="set-actions">
+              <button class="btn ghost sm">${ic('sliders')}修改按键</button>
+            </div>
+          </div>
+          <div class="keys">
+            <span class="keycap">L<span>奇想日历</span></span>
+            <span class="keycap">M<span>地图</span></span>
+            <span class="keycap">J<span>奇迹之旅</span></span>
+            <span class="keycap">H<span>商城</span></span>
+            <span class="keycap">P<span>相机</span></span>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="set-row">
+            <span class="set-icon plain">${ic('update')}</span>
+            <div class="set-text">
+              <b>软件更新</b>
+              <p>当前版本 v0.1.5 · 发现新版本 v0.1.6</p>
+            </div>
+            <div class="set-actions">
+              <button class="btn ghost sm">稍后</button>
+              <button class="btn soft sm">${ic('update')}立即更新</button>
+            </div>
+          </div>
+          <div class="version-line">
+            <span class="tag">新版本</span>
+            修复祝福闪光识别；日常进度提示更清楚
+            <span style="flex:1"></span>
+            更新后会自动重启，保留设置与乐谱
+          </div>
+        </section>
+
+        <div class="slot wide">
+          <span class="plus">${ic('plus')}</span>
+          <b>预留设置区</b>
+          <span>后续新增截图、代理或通知设置时，按同一卡片样式追加</span>
+        </div>
+
+        <div class="set-foot">${ic('info')}设置保存在 configs 目录；更换图标只在本机保存副本。</div>
+      </div>
+    </main>
+  </div>`;
+</script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<title>ok-IN 组件与配色</title>
+<style>
+  body { width: 1200px; height: 900px; background: #FBF4F5; }
+  .sheet { padding: 32px 44px; height: 900px; display: flex; flex-direction: column; gap: 16px; }
+  .sheet-head h1 { font-size: 21px; font-weight: 700; }
+  .sheet-head p { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .cols { display: flex; gap: 26px; flex: 1; min-height: 0; }
+  .col { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+  .blk { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .blk h3 { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .3px; margin-bottom: 13px; }
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .sw { font-size: 10px; color: var(--faint); }
+  .sw i { display: block; height: 34px; border-radius: 9px; border: 1px solid rgba(54,39,50,.08); margin-bottom: 5px; }
+  .sw b { display: block; font-size: 10.5px; color: var(--muted); font-weight: 600; margin-bottom: 1px; }
+  .typo { display: flex; flex-direction: column; gap: 9px; }
+  .typo div { display: flex; align-items: baseline; gap: 10px; }
+  .typo span { font-size: 10px; color: var(--faint); width: 62px; flex: none; }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .chips-demo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sw-row { display: flex; align-items: center; gap: 12px; }
+  .rg { display: flex; gap: 10px; }
+  .rg div { flex: 1; height: 46px; border: 1px dashed var(--border-strong); border-radius: 9px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 5px; font-size: 9.5px; color: var(--faint); }
+  .rg div:nth-child(2) { border-radius: 11px; }
+  .rg div:nth-child(3) { border-radius: 16px; }
+  .rg div:nth-child(4) { border-radius: 18px; }
+  .grid-demo { display: flex; gap: 10px; }
+  .grid-demo div { flex: 1; height: 34px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--faint); }
+  .hint { font-size: 10.5px; color: var(--faint); margin-top: 10px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="sheet-head">
+    <h1>组件与配色 · 沿用现有基调</h1>
+    <p>字色、强调色、主按钮色全部取自 src/ui/Theme.py 现有 token；新增的只是同色系的透明度层级与细分字号。</p>
+  </div>
+
+  <div class="cols">
+    <div class="col">
+      <div class="blk">
+        <h3>浅色主题（现有 token）</h3>
+        <div class="swatches">
+          <div class="sw"><i style="background:#FFFBF8"></i><b>底色</b>#FFFBF8</div>
+          <div class="sw"><i style="background:#FFFFFF"></i><b>卡片</b>#FFFFFF</div>
+          <div class="sw"><i style="background:#EEE2E4"></i><b>描边</b>#EEE2E4</div>
+          <div class="sw"><i style="background:#FBE5E9"></i><b>浅粉</b>#FBE5E9</div>
+          <div class="sw"><i style="background:#9D345B"></i><b>强调</b>#9D345B</div>
+          <div class="sw"><i style="background:#A43860"></i><b>主按钮</b>#A43860</div>
+          <div class="sw"><i style="background:#362732"></i><b>正文</b>#362732</div>
+          <div class="sw"><i style="background:#74616C"></i><b>次要</b>#74616C</div>
+        </div>
+      </div>
+
+      <div class="blk">
+        <h3>深色主题（现有 token）</h3>
+        <div class="swatches">
+          <div class="sw"><i style="background:#241F24"></i><b>底色</b>#241F24</div>
+          <div class="sw"><i style="background:#312931"></i><b>卡片</b>#312931</div>
+          <div class="sw"><i style="background:#513E49"></i><b>描边</b>#513E49</div>
+          <div class="sw"><i style="background:#512E42"></i><b>浅粉</b>#512E42</div>
+          <div class="sw"><i style="background:#FFADC8"></i><b>强调</b>#FFADC8</div>
+          <div class="sw"><i style="background:#A43860"></i><b>主按钮</b>#A43860</div>
+          <div class="sw"><i style="background:#FFF5F8"></i><b>正文</b>#FFF5F8</div>
+          <div class="sw"><i style="background:#D7C6CF"></i><b>次要</b>#D7C6CF</div>
+        </div>
+      </div>
+
+      <div class="blk" style="flex:1">
+        <h3>字号阶梯</h3>
+        <div class="typo">
+          <div><span>页标题</span><b style="font-size:25px;font-weight:700;letter-spacing:-.2px">一键日常</b></div>
+          <div><span>卡片标题</span><b style="font-size:15.5px;font-weight:700">今日进度</b></div>
+          <div><span>列表项</span><b style="font-size:13.5px;font-weight:400">星海拾光</b></div>
+          <div><span>说明</span><b style="font-size:12.5px;font-weight:400;color:var(--muted)">运行时请保持游戏在前台</b></div>
+          <div><span>徽标</span><b style="font-size:11.5px;font-weight:600;color:var(--accent)">已完成</b></div>
+          <div><span>小标题</span><b style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--faint)">今日进度 0 / 6</b></div>
+        </div>
+        <div class="hint">页标题 700 / 卡片标题 700 / 正文 400，字重只分三档；数字用等宽数位，进度不跳动。</div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="blk">
+        <h3>按钮</h3>
+        <div class="btns">
+          <button class="btn primary" style="height:40px;padding:0 18px;font-size:13.5px">开始日常</button>
+          <button class="btn soft">暂停</button>
+          <button class="btn ghost">日常设置</button>
+          <button class="btn ghost sm">自动查找</button>
+          <span class="btn-link">使用说明 ›</span>
+          <button class="btn primary disabled" style="height:40px;padding:0 18px;font-size:13.5px">排队中</button>
+        </div>
+        <div class="hint">主操作只有一个：浅色 #A43860，深色提亮到 #AE3F66 保证对比；次要动作用描边或浅粉底。</div>
+      </div>
+
+      <div class="blk">
+        <h3>状态徽标</h3>
+        <div class="chips-demo">
+          <span class="chip pending"><i class="led"></i>待检查</span>
+          <span class="chip running">进行中</span>
+          <span class="chip done"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" style="width:11px;height:11px"><path d="M2.4 6.4 4.8 8.8 9.6 3.6"/></svg>已完成</span>
+          <span class="chip error">需处理</span>
+          <span class="chip done" style="background:transparent;color:var(--faint)">已跳过</span>
+        </div>
+        <div class="hint">同一套粉色梯度：未开始最轻，进行中最重（实心），完成次之（浅底），异常用深玫红。</div>
+      </div>
+
+      <div class="blk">
+        <h3>开关与分段进度</h3>
+        <div class="sw-row">
+          <span class="switch on"></span>
+          <span class="switch"></span>
+          <div class="segs" style="width:176px;margin-left:8px">
+            <i class="on"></i><i class="on"></i><i class="cur"></i><i></i><i></i><i></i>
+          </div>
+          <span style="font-size:11.5px;color:var(--faint)">2 / 6</span>
+        </div>
+        <div class="hint">开关 38×21，滑块留 2px 内缩；分段进度按检查项数量渲染，新增项自动加段。</div>
+      </div>
+
+      <div class="blk" style="flex:1">
+        <h3>圆角与间距</h3>
+        <div class="rg"><div>9 按钮</div><div>11 主按钮</div><div>16 卡片</div><div>18 主操作卡</div></div>
+        <div class="grid-demo" style="margin-top:12px">
+          <div>8</div><div>12</div><div>16</div><div>24</div>
+        </div>
+        <div class="hint">卡片内边距 16/20，卡片间距 16，页面留白 30/24；8 的倍数栅格，方便后续插卡片。</div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

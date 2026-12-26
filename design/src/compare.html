@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<title>ok-IN 改版前后对比</title>
+<style>
+  body { width: 1240px; height: 660px; background: #FBF4F5; }
+  .sheet { padding: 28px 40px; height: 660px; display: flex; flex-direction: column; gap: 16px; }
+  .head h1 { font-size: 21px; font-weight: 700; letter-spacing: -.2px; }
+  .head p { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .pair { display: flex; gap: 24px; }
+  .shot { flex: 1; }
+  .shot .lbl { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .shot .lbl b { font-size: 12.5px; font-weight: 700; }
+  .shot .lbl span { font-size: 10.5px; color: var(--faint); }
+  .shot .pic {
+    border-radius: 12px; overflow: hidden; background: #fff;
+    border: 1px solid var(--border); box-shadow: 0 14px 34px -22px rgba(54, 39, 50, .45);
+    height: 376px;
+  }
+  .shot .pic img { display: block; width: 100%; }
+  .shot.old .pic { border-color: #E7DADC; }
+  .deltas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 18px; margin-top: 2px; }
+  .delta { display: flex; gap: 8px; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+  .delta i {
+    width: 16px; height: 16px; border-radius: 50%; flex: none; margin-top: 1px;
+    background: var(--blush); color: var(--accent); font-size: 10px; font-style: normal; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .delta b { color: var(--ink); font-weight: 600; }
+  .foot { margin-top: auto; display: flex; align-items: center; gap: 8px; font-size: 10.5px; color: var(--faint); }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="head">
+    <h1>首页改版前后对比</h1>
+    <p>结构、信息层级与状态表达重做，配色、圆角语气与主按钮色沿用现状；窗口偏大 60px 是等比展示，不代表实际最小尺寸。</p>
+  </div>
+
+  <div class="pair">
+    <div class="shot old">
+      <div class="lbl"><b>现状 · v0.1.5</b><span>1024 × 690</span></div>
+      <div class="pic"><img src="../../docs/images/home.png" alt="现状"></div>
+    </div>
+    <div class="shot new">
+      <div class="lbl"><b>优化方案</b><span>1200 × 800</span></div>
+      <div class="pic"><img src="../mockups/01-home-light.png" alt="优化后"></div>
+    </div>
+  </div>
+
+  <div class="deltas">
+    <div class="delta"><i>1</i><span><b>信息层级</b>：状态、进度、入口分区，页头只留身份与设置。</span></div>
+    <div class="delta"><i>2</i><span><b>主操作卡</b>：状态 + 分段进度 + 主次按钮同屏，减少误触。</span></div>
+    <div class="delta"><i>3</i><span><b>进度可视化</b>：图标、状态徽标、顶部细进度条替代整列灰字。</span></div>
+    <div class="delta"><i>4</i><span><b>自动功能</b>：每项补一句用途，开关右对齐，胶囊入口替代文字链。</span></div>
+    <div class="delta"><i>5</i><span><b>可扩展</b>：右列与页底留槽位，新增卡片不用重排版面。</span></div>
+    <div class="delta"><i>6</i><span><b>一致性</b>：深色主题与英文文案同构，窄窗口下两列自动上下堆叠。</span></div>
+  </div>
+
+  <div class="foot">字体在实际客户端为 Microsoft YaHei UI，效果图用 Noto Sans SC 近似渲染；间距与字号已换算为 pt / px 可直接落 QSS。</div>
+</div>
+</body>
+</html>
