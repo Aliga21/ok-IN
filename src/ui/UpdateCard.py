@@ -2,12 +2,20 @@
 from threading import Event, Thread
 
 from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtWidgets import QLabel, QProgressBar
 from qfluentwidgets import (DotInfoBadge, FluentIcon, InfoBar, InfoBarPosition,
-                            MessageBox, PrimaryPushButton, PushButton, SettingCard)
+                            MessageBox, PrimaryPushButton, PushButton, SettingCard,
+                            isDarkTheme, qconfig)
 import requests
+from ok import og
 from ok.gui.Communicate import communicate
 from src.app_update import (UpdateError, clear_installed_download, download_release, installed,
                             latest_version, start_installer, version_number)
+
+
+def tr(text):
+    app = getattr(og, "app", None)
+    return app.tr(text) if app is not None else text
 
 
 class UpdateCard(SettingCard):
@@ -17,9 +25,11 @@ class UpdateCard(SettingCard):
 
     def __init__(self, window):
         self.current = window.config["version"]
-        super().__init__(FluentIcon.UPDATE, "软件更新", f"当前版本 v{self.current}")
+        super().__init__(FluentIcon.UPDATE, tr("软件更新"), tr("当前版本 v{version}").format(
+            version=self.current))
         self.main = window
         self.cancel = Event()
+        self._base_height = self.height() or 70
         self.downloading = False
         self.progress.connect(self.show_progress)
         self.downloaded.connect(self.finish_download)
@@ -27,15 +37,28 @@ class UpdateCard(SettingCard):
         communicate.starting_emulator.connect(self.game_status)
         self.new_version = None
         self.toast = None
-        self.check_button = PushButton("检查更新")
+        # 版本徽标与进度条：只在有新版本/下载时出现，按钮位置保持不变。
+        self.tag = QLabel(tr("新版本"))
+        self.tag.setFixedHeight(20)
+        self.tag.hide()
+        self.bar = QProgressBar()
+        self.bar.setRange(0, 100)
+        self.bar.setValue(0)
+        self.bar.setTextVisible(False)
+        self.bar.setFixedSize(220, 4)
+        self.bar.hide()
+        self.vBoxLayout.addWidget(self.bar, 0, Qt.AlignLeft)
+        self.check_button = PushButton(tr("检查更新"))
         self.check_button.clicked.connect(lambda: self.check())
-        self.update_button = PrimaryPushButton("更新")
+        self.update_button = PrimaryPushButton(tr("更新"))
         self.update_button.clicked.connect(self.download)
         self.update_button.hide()
-        for button in (self.check_button, self.update_button):
-            self.hBoxLayout.addWidget(button)
+        for widget in (self.tag, self.check_button, self.update_button):
+            self.hBoxLayout.addWidget(widget)
             self.hBoxLayout.addSpacing(12)
-        item = window.navigationInterface.widget(window.about_tab.objectName())
+        self._restyle()
+        qconfig.themeChangedFinished.connect(self._restyle)
+        item = window.navigationInterface.widget(window.setting_tab.objectName())
         self.badge = DotInfoBadge(item)
         self.badge.setFixedSize(8, 8)
         self.badge.move(24, 4)
@@ -46,6 +69,22 @@ class UpdateCard(SettingCard):
         self.startup.timeout.connect(lambda: self.check(automatic=True))
         self.startup.start(500)
         QTimer.singleShot(6000, lambda: clear_installed_download(self.current))
+
+    def _restyle(self):
+        accent = "#ffadc8" if isDarkTheme() else "#9d345b"
+        tag_bg = "rgba(255, 173, 200, 0.16)" if isDarkTheme() else "#fbe5e9"
+        track = "#3d3037" if isDarkTheme() else "#f2e6e9"
+        chunk = "#ae3f66" if isDarkTheme() else "#a43860"
+        self.tag.setStyleSheet(
+            f"QLabel {{ color: {accent}; background: {tag_bg}; border-radius: 10px;"
+            f" padding: 0 8px; font-size: 11px; font-weight: 600; }}")
+        self.bar.setStyleSheet(
+            f"QProgressBar {{ background: {track}; border: none; border-radius: 2px; }}"
+            f"QProgressBar::chunk {{ background: {chunk}; border-radius: 2px; }}")
+
+    def _show_bar(self, visible):
+        self.bar.setVisible(visible)
+        self.setFixedHeight(self._base_height + 20 if visible else self._base_height)
 
     def game_status(self, done, *_):
         self.starting_game = not done
@@ -61,7 +100,7 @@ class UpdateCard(SettingCard):
                 self.busy() or self.main.basic_global_config.get("Auto Start Game When App Starts"))):
             return
         self.check_button.setEnabled(False)
-        self.setContent("正在检查更新…")
+        self.setContent(tr("正在检查更新…"))
 
         def fetch():
             try:
@@ -78,29 +117,30 @@ class UpdateCard(SettingCard):
     def show_result(self, version, automatic):
         self.check_button.setEnabled(True)
         if not version:
-            self.setContent("无法检查更新，请检查网络后重试。")
+            self.setContent(tr("无法检查更新，请检查网络后重试。"))
             return
         newer = version_number(version) > version_number(self.current)
         self.new_version = version if newer else None
         self.badge.setVisible(newer)
         self.update_button.setVisible(newer)
+        self.tag.setVisible(newer)
         if self.toast:
             self.toast.close()
         if not newer:
-            self.setContent("已是最新版本" if version_number(version) == version_number(self.current)
-                            else f"当前版本高于最新正式版 v{version}")
+            self.setContent(tr("已是最新版本") if version_number(version) == version_number(self.current)
+                            else tr("当前版本高于最新正式版 v{version}").format(version=version))
             return
-        self.setContent(f"发现新版本 v{version}，更新后会自动重启助手。")
+        self.setContent(tr("发现新版本 v{version}，更新后会自动重启助手。").format(version=version))
         if automatic and not self.busy():
             self.show_toast(version)
 
     def show_toast(self, version):
-        bar = InfoBar(FluentIcon.UPDATE, "发现新版本", f"ok-IN v{version} 已发布",
-                      isClosable=False, duration=-1, position=InfoBarPosition.TOP,
-                      parent=self.main)
-        update = PrimaryPushButton("更新", bar)
+        bar = InfoBar(FluentIcon.UPDATE, tr("发现新版本"), tr("ok-IN v{version} 已发布").format(
+            version=version), isClosable=False, duration=-1, position=InfoBarPosition.TOP,
+            parent=self.main)
+        update = PrimaryPushButton(tr("更新"), bar)
         update.clicked.connect(self.download)
-        cancel = PushButton("取消", bar)
+        cancel = PushButton(tr("取消"), bar)
         cancel.clicked.connect(bar.close)
         bar.addWidget(update)
         bar.addWidget(cancel)
@@ -115,29 +155,34 @@ class UpdateCard(SettingCard):
         if self.downloading:
             self.cancel.set()
             self.update_button.setEnabled(False)
-            self.setContent("正在取消下载…")
+            self.setContent(tr("正在取消下载…"))
             return
         if not self.new_version:
             return
         if self.toast:
             self.toast.close()
-        self.main.switchTo(self.main.about_tab)
+        self.main.switchTo(self.main.setting_tab)
+        QTimer.singleShot(200, lambda: self.main.setting_tab.ensureWidgetVisible(self))
         if self.busy():
-            self.setContent("请先停止正在运行的任务，再点击更新。")
+            self.setContent(tr("请先停止正在运行的任务，再点击更新。"))
             return
         if not installed():
-            dialog = MessageBox("安装桌面版", "你正在从源码运行。将单独安装并打开桌面版，"
-                                "不会覆盖源码。源码目录里的个人设置不会自动迁移。", self.main)
-            dialog.yesButton.setText("安装桌面版")
-            dialog.cancelButton.setText("取消")
+            dialog = MessageBox(tr("安装桌面版"), tr("你正在从源码运行。将单独安装并打开桌面版，"
+                                                  "不会覆盖源码。源码目录里的个人设置不会自动迁移。"),
+                                self.main)
+            dialog.yesButton.setText(tr("安装桌面版"))
+            dialog.cancelButton.setText(tr("取消"))
             if not dialog.exec():
                 return
         version = self.new_version
         self.downloading = True
         self.cancel.clear()
         self.check_button.setEnabled(False)
-        self.update_button.setText("取消下载")
-        self.setContent(f"正在下载 v{version}…")
+        self.update_button.setText(tr("取消下载"))
+        self.setContent(tr("正在下载 v{version}…").format(version=version))
+        self.bar.setRange(0, 100)
+        self.bar.setValue(0)
+        self._show_bar(True)
 
         def fetch():
             try:
@@ -146,11 +191,11 @@ class UpdateCard(SettingCard):
             except UpdateError as error:
                 message = str(error)
             except requests.RequestException:
-                message = "网络连接失败，请重新下载。"
+                message = tr("网络连接失败，请重新下载。")
             except OSError:
-                message = "下载失败，请检查磁盘空间和目录权限。"
+                message = tr("下载失败，请检查磁盘空间和目录权限。")
             except Exception:
-                message = "下载失败，请稍后重试。"
+                message = tr("下载失败，请稍后重试。")
             try:
                 self.downloaded.emit(version, message)
             except RuntimeError:
@@ -159,30 +204,38 @@ class UpdateCard(SettingCard):
         Thread(target=fetch, name="ReleaseDownload", daemon=True).start()
 
     def show_progress(self, received, total):
-        if not self.cancel.is_set():
-            size = f"{received // 1048576} MB"
-            if total:
-                size += f" / {total // 1048576} MB · {received * 100 // total}%"
-            self.setContent("正在下载 " + size)
+        if self.cancel.is_set():
+            return
+        size = f"{received // 1048576} MB"
+        if total:
+            self.bar.setRange(0, 100)
+            self.bar.setValue(received * 100 // total)
+            size += f" / {total // 1048576} MB · {received * 100 // total}%"
+        else:
+            self.bar.setRange(0, 0)
+        self.setContent(f"{tr('正在下载')} {size}")
 
     def finish_download(self, version, message):
         self.downloading = False
+        self._show_bar(False)
+        self.bar.setRange(0, 100)
+        self.bar.setValue(0)
         self.check_button.setEnabled(True)
         self.update_button.setEnabled(True)
-        self.update_button.setText("更新")
+        self.update_button.setText(tr("更新"))
         if self.cancel.is_set():
-            self.setContent("已取消下载。")
+            self.setContent(tr("已取消下载。"))
         elif message:
             self.setContent(message)
         elif self.main.app.exit_event.is_set():
             return
         elif self.busy():
-            self.setContent("已下载。请停止任务后再点更新。")
+            self.setContent(tr("已下载。请停止任务后再点更新。"))
         else:
             try:
                 start_installer(version)
             except (UpdateError, OSError):
-                self.setContent("安装包未能启动，请重试。")
+                self.setContent(tr("安装包未能启动，请重试。"))
                 return
-            self.setContent("正在安装，完成后将自动重启助手。")
+            self.setContent(tr("正在安装，完成后将自动重启助手。"))
             self.main.tray_quit()

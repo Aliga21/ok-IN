@@ -11,16 +11,33 @@ import win32gui
 import win32process
 
 
-def show_running_launcher(path):
-    """启动器可能已在后台，再次运行 launcher.exe 不一定能唤起它。"""
+def launcher_window(path):
+    """不要把标题相似的客户端、网页或其他游戏启动器当作暖暖启动器。"""
     try:
         hwnd = win32gui.FindWindow(None, "无限暖暖")
         if not hwnd:
-            return False
+            return None
         _, pid = win32process.GetWindowThreadProcessId(hwnd)
         exe = Path(psutil.Process(pid).exe())
         if exe.name.lower() != "xstarter.exe" or not exe.is_relative_to(Path(path).parent):
-            return False
+            return None
+        return hwnd
+    except (psutil.Error, OSError, win32api.error):
+        return None
+
+
+def game_running():
+    """窗口在启动动画结束前可能还没创建。"""
+    return any((p.info.get("name") or "").casefold() == "x6game-win64-shipping.exe"
+               for p in psutil.process_iter(["name"]))
+
+
+def show_running_launcher(path):
+    """启动器可能已在后台，再次运行 launcher.exe 不一定能唤起它。"""
+    hwnd = launcher_window(path)
+    if not hwnd:
+        return False
+    try:
         win32gui.ShowWindow(hwnd, win32con.SW_RESTORE if win32gui.IsIconic(hwnd) else win32con.SW_SHOW)
         try:
             win32gui.SetForegroundWindow(hwnd)

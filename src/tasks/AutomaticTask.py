@@ -1,7 +1,8 @@
 from ok import TriggerTask
+from src.ocr_memory import MemoryBoundOcr
 
 
-class AutomaticTask(TriggerTask):
+class AutomaticTask(MemoryBoundOcr, TriggerTask):
     """开启日常时沿用用户选择，避免把已关闭的自动功能重新打开。"""
 
     def on_create(self):

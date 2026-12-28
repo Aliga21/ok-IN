@@ -295,6 +295,72 @@ msgstr "收线最长时间（秒）"
 msgid "Click Cooldown"
 msgstr "自动继续间隔（秒）"
 
+msgid "Wish Eureka Stage"
+msgstr "心愿的祝福闪光关卡"
+
+msgid "Wish Eureka Stage Name"
+msgstr "心愿关卡名"
+
+msgid "Wish Eureka Stage Index"
+msgstr "心愿关卡倒数第几关"
+
+msgid "Remaining Energy Use"
+msgstr "剩余体力用途"
+
+msgid "Energy Eureka Stage"
+msgstr "剩余体力的祝福闪光关卡"
+
+msgid "Energy Eureka Stage Name"
+msgstr "剩余体力关卡名"
+
+msgid "Energy Eureka Stage Index"
+msgstr "剩余体力关卡倒数第几关"
+
+msgid "只在朝夕心愿需要时挑战一次。默认从最下方往上找能快速挑战的关卡。"
+msgstr "只在朝夕心愿需要时挑战一次。默认从最下方往上找能快速挑战的关卡。"
+
+msgid "填写游戏里的关卡名。不能快速挑战就跳过。"
+msgstr "填写游戏里的关卡名。不能快速挑战就跳过。"
+
+msgid "1 是最下方的关卡。指定关卡不可用时跳过。"
+msgstr "1 是最下方的关卡。指定关卡不可用时跳过。"
+
+msgid "完成心愿所需的挑战后，再按这里的选择使用剩余体力。"
+msgstr "完成心愿所需的挑战后，再按这里的选择使用剩余体力。"
+
+msgid "每次消耗40体力，不足40就停止。默认从最下方往上找能快速挑战的关卡。"
+msgstr "每次消耗40体力，不足40就停止。默认从最下方往上找能快速挑战的关卡。"
+
+msgid "最新可快速挑战"
+msgstr "最新可快速挑战"
+
+msgid "按名称指定"
+msgstr "按名称指定"
+
+msgid "从下往上数"
+msgstr "从下往上数"
+
+msgid "素材激化"
+msgstr "素材激化"
+
+msgid "祝福闪光"
+msgstr "祝福闪光"
+
+msgid "保留剩余体力"
+msgstr "保留剩余体力"
+
+msgid "关闭后只跳过试炼，剩余体力按下方设置处理。"
+msgstr "关闭后只跳过试炼，剩余体力按下方设置处理。"
+
+msgid "先检查挖掘并续派，再做朝夕心愿，满分后再做星海拾光。"
+msgstr "先检查挖掘并续派，再做朝夕心愿，满分后再做星海拾光。"
+
+msgid "Run Fearless Heart Trial"
+msgstr "挑战无畏心芒试炼"
+
+msgid "关闭后跳过试炼，素材激化仍会使用剩余体力。"
+msgstr "关闭后跳过试炼，素材激化仍会使用剩余体力。"
+
 msgid "Allow Lookbook Likes"
 msgstr "允许给作品点赞"
 
@@ -357,3 +423,510 @@ msgstr "库存达到这个重量就能用，兑换后可能低于这个数。"
 
 msgid "Collect Rainbow"
 msgstr "强化到集齐彩色"
+
+msgid "Artists Exam"
+msgstr "艺术家们，请作答！"
+
+msgid "Art Exam"
+msgstr "选择玩法"
+
+msgid "Art Volume"
+msgstr "选择卷数"
+
+msgid "活动大厅"
+msgstr "活动大厅"
+
+msgid "全部玩法"
+msgstr "全部玩法"
+
+msgid "只做未完成"
+msgstr "只做未完成"
+
+msgid "识万色流变"
+msgstr "识万色流变"
+
+msgid "替光影还真"
+msgstr "替光影还真"
+
+msgid "令万象归位"
+msgstr "令万象归位"
+
+msgid "听世界发问"
+msgstr "听世界发问"
+
+msgid "让灵感相逢"
+msgstr "让灵感相逢"
+
+msgid "第一卷"
+msgstr "第一卷"
+
+msgid "第二卷"
+msgstr "第二卷"
+
+msgid "第三卷"
+msgstr "第三卷"
+
+msgid "第四卷"
+msgstr "第四卷"
+
+msgid "第五卷"
+msgstr "第五卷"
+
+msgid "第六卷"
+msgstr "第六卷"
+
+msgid "在能控制暖暖的游戏主画面点开始，自动进入活动并完成考核。已在活动页也能启动。"
+msgstr "在能控制暖暖的游戏主画面点开始，自动进入活动并完成考核。已在活动页也能启动。"
+
+msgid "全部玩法只补未完成的卷。选择一种玩法可以指定卷数。"
+msgstr "全部玩法只补未完成的卷。选择一种玩法可以指定卷数。"
+
+msgid "指定一卷时，即使已通过也会重做。"
+msgstr "指定一卷时，即使已通过也会重做。"
+
+msgid "需要时给一条作品点赞。关闭后，部分日期的星海拾光可能无法达到 500 分。"
+msgstr "需要时给一条作品点赞。关闭后，部分日期的星海拾光可能无法达到 500 分。"
+
+msgid "Cicia Travel"
+msgstr "西西亚游记 · 领取奖励"
+
+msgid "在能控制暖暖的游戏主画面或活动大厅开始，自动领取西西亚游记五天的任务和进度奖励。"
+msgstr "在能控制暖暖的游戏主画面或活动大厅开始，自动领取西西亚游记五天的任务和进度奖励。"
+
+msgid "Frog Press"
+msgstr "蛙蛙，压压！"
+
+msgid "走到蛙蛙桌旁出现“进行游戏”时开始，也可在刚开局、还没移动时开始。自动完成一局。"
+msgstr "走到蛙蛙桌旁出现“进行游戏”时开始，也可在刚开局、还没移动时开始。自动完成一局。"
+
+msgid "工具"
+msgstr "工具"
+
+msgid "Alchemy Cards"
+msgstr "“炼金”大师牌"
+
+msgid "True Divination"
+msgstr "真真占卜"
+
+msgid "今日 {count} 项检查 · 完成后自动停止"
+msgstr "今日 {count} 项检查 · 完成后自动停止"
+
+msgid "未连接游戏"
+msgstr "未连接游戏"
+
+msgid "连接设置"
+msgstr "连接设置"
+
+msgid "打开游戏连接设置"
+msgstr "打开游戏连接设置"
+
+msgid "日常设置"
+msgstr "日常设置"
+
+msgid "今日进度"
+msgstr "今日进度"
+
+msgid "准备就绪"
+msgstr "准备就绪"
+
+msgid "运行时请保持游戏在前台，可随时暂停。"
+msgstr "运行时请保持游戏在前台，可随时暂停。"
+
+msgid "尚未开始"
+msgstr "尚未开始"
+
+msgid "开始日常"
+msgstr "开始日常"
+
+msgid "停止"
+msgstr "停止"
+
+msgid "已完成 {done} / {total}"
+msgstr "已完成 {done} / {total}"
+
+msgid "待检查"
+msgstr "待检查"
+
+msgid "自动功能"
+msgstr "自动功能"
+
+msgid "常用任务"
+msgstr "常用任务"
+
+msgid "运行时请保持游戏在前台，需要自己操作时先暂停。"
+msgstr "运行时请保持游戏在前台，需要自己操作时先暂停。"
+
+msgid "使用说明 ›"
+msgstr "使用说明 ›"
+
+msgid "日常已停止"
+msgstr "日常已停止"
+
+msgid "启动失败，请检查游戏连接"
+msgstr "启动失败，请检查游戏连接"
+
+msgid "本次日常已结束"
+msgstr "本次日常已结束"
+
+msgid "游戏已连接"
+msgstr "游戏已连接"
+
+msgid "日常任务未加载"
+msgstr "日常任务未加载"
+
+msgid "保持游戏在前台；需要自己操作时先点暂停。"
+msgstr "保持游戏在前台；需要自己操作时先点暂停。"
+
+msgid "请先打开无限暖暖，或检查连接设置。"
+msgstr "请先打开无限暖暖，或检查连接设置。"
+
+msgid "等待游戏启动"
+msgstr "等待游戏启动"
+
+msgid "日常已暂停"
+msgstr "日常已暂停"
+
+msgid "继续"
+msgstr "继续"
+
+msgid "正在执行 · {step}"
+msgstr "正在执行 · {step}"
+
+msgid "日常进行中"
+msgstr "日常进行中"
+
+msgid "暂停"
+msgstr "暂停"
+
+msgid "等待执行"
+msgstr "等待执行"
+
+msgid "排队中"
+msgstr "排队中"
+
+msgid "正在连接游戏"
+msgstr "正在连接游戏"
+
+msgid "启动中"
+msgstr "启动中"
+
+msgid "未找到启动器"
+msgstr "未找到启动器"
+
+msgid "启动游戏"
+msgstr "启动游戏"
+
+msgid "选择位置"
+msgstr "选择位置"
+
+msgid "可以手动打开游戏，也可以选择官方启动器的位置。"
+msgstr "可以手动打开游戏，也可以选择官方启动器的位置。"
+
+msgid "请在官方启动器右下角点「启动游戏」。看不到窗口时，请从任务栏切换。"
+msgstr "请在官方启动器右下角点「启动游戏」。看不到窗口时，请从任务栏切换。"
+
+msgid "已找到无限暖暖启动器，打开后请点击「启动游戏」。"
+msgstr "已找到无限暖暖启动器，打开后请点击「启动游戏」。"
+
+msgid "日常中断，请检查下方提示"
+msgstr "日常中断，请检查下方提示"
+
+msgid "进行中"
+msgstr "进行中"
+
+msgid "已完成 {done} 项 · 剩余 {left} 项"
+msgstr "已完成 {done} 项 · 剩余 {left} 项"
+
+msgid "已完成 {done} 项"
+msgstr "已完成 {done} 项"
+
+msgid "每周免费礼包"
+msgstr "每周免费礼包"
+
+msgid "自动登录"
+msgstr "自动登录"
+
+msgid "跳过剧情"
+msgstr "跳过剧情"
+
+msgid "自动钓鱼"
+msgstr "自动钓鱼"
+
+msgid "弹琴"
+msgstr "弹琴"
+
+msgid "奇迹之冠"
+msgstr "奇迹之冠"
+
+msgid "启动游戏后自动登录"
+msgstr "启动游戏后自动登录"
+
+msgid "自动跳过可跳过的剧情"
+msgstr "自动跳过可跳过的剧情"
+
+msgid "钓鱼前请先手动抛竿"
+msgstr "钓鱼前请先手动抛竿"
+
+msgid "软件更新"
+msgstr "软件更新"
+
+msgid "当前版本 v{version}"
+msgstr "当前版本 v{version}"
+
+msgid "新版本"
+msgstr "新版本"
+
+msgid "检查更新"
+msgstr "检查更新"
+
+msgid "更新"
+msgstr "更新"
+
+msgid "正在检查更新…"
+msgstr "正在检查更新…"
+
+msgid "无法检查更新，请检查网络后重试。"
+msgstr "无法检查更新，请检查网络后重试。"
+
+msgid "已是最新版本"
+msgstr "已是最新版本"
+
+msgid "当前版本高于最新正式版 v{version}"
+msgstr "当前版本高于最新正式版 v{version}"
+
+msgid "发现新版本 v{version}，更新后会自动重启助手。"
+msgstr "发现新版本 v{version}，更新后会自动重启助手。"
+
+msgid "发现新版本"
+msgstr "发现新版本"
+
+msgid "ok-IN v{version} 已发布"
+msgstr "ok-IN v{version} 已发布"
+
+msgid "取消"
+msgstr "取消"
+
+msgid "正在取消下载…"
+msgstr "正在取消下载…"
+
+msgid "请先停止正在运行的任务，再点击更新。"
+msgstr "请先停止正在运行的任务，再点击更新。"
+
+msgid "安装桌面版"
+msgstr "安装桌面版"
+
+msgid "你正在从源码运行。将单独安装并打开桌面版，不会覆盖源码。源码目录里的个人设置不会自动迁移。"
+msgstr "你正在从源码运行。将单独安装并打开桌面版，不会覆盖源码。源码目录里的个人设置不会自动迁移。"
+
+msgid "取消下载"
+msgstr "取消下载"
+
+msgid "正在下载 v{version}…"
+msgstr "正在下载 v{version}…"
+
+msgid "网络连接失败，请重新下载。"
+msgstr "网络连接失败，请重新下载。"
+
+msgid "下载失败，请检查磁盘空间和目录权限。"
+msgstr "下载失败，请检查磁盘空间和目录权限。"
+
+msgid "下载失败，请稍后重试。"
+msgstr "下载失败，请稍后重试。"
+
+msgid "正在下载"
+msgstr "正在下载"
+
+msgid "已取消下载。"
+msgstr "已取消下载。"
+
+msgid "已下载。请停止任务后再点更新。"
+msgstr "已下载。请停止任务后再点更新。"
+
+msgid "安装包未能启动，请重试。"
+msgstr "安装包未能启动，请重试。"
+
+msgid "正在安装，完成后将自动重启助手。"
+msgstr "正在安装，完成后将自动重启助手。"
+
+msgid "游戏启动器"
+msgstr "游戏启动器"
+
+msgid "自动查找"
+msgstr "自动查找"
+
+msgid "手动选择"
+msgstr "手动选择"
+
+msgid "已找到"
+msgstr "已找到"
+
+msgid "未找到"
+msgstr "未找到"
+
+msgid "未找到官方启动器"
+msgstr "未找到官方启动器"
+
+msgid "未能自动找到启动器，已保留手动选择的位置。"
+msgstr "未能自动找到启动器，已保留手动选择的位置。"
+
+msgid "打开启动器后，请在右下角点击「启动游戏」。"
+msgstr "打开启动器后，请在右下角点击「启动游戏」。"
+
+msgid "请选择无限暖暖安装目录里的 launcher.exe。"
+msgstr "请选择无限暖暖安装目录里的 launcher.exe。"
+
+msgid "选择无限暖暖启动器"
+msgstr "选择无限暖暖启动器"
+
+msgid "这个文件不是无限暖暖启动器，请重新选择 launcher.exe。"
+msgstr "这个文件不是无限暖暖启动器，请重新选择 launcher.exe。"
+
+msgid "启动器已打开，请从任务栏切换到「无限暖暖」，点击右下角的「启动游戏」。"
+msgstr "启动器已打开，请从任务栏切换到「无限暖暖」，点击右下角的「启动游戏」。"
+
+msgid "启动器未能打开，请检查文件位置。"
+msgstr "启动器未能打开，请检查文件位置。"
+
+msgid "点击继续，从暂停处接着运行。"
+msgstr "点击继续，从暂停处接着运行。"
+
+msgid "应用图标"
+msgstr "应用图标"
+
+msgid "同步到桌面、任务栏和系统托盘"
+msgstr "同步到桌面、任务栏和系统托盘"
+
+msgid "恢复默认"
+msgstr "恢复默认"
+
+msgid "选择图片"
+msgstr "选择图片"
+
+msgid "预览图标"
+msgstr "预览图标"
+
+msgid "图片已居中裁成正方形，原图不会被修改。"
+msgstr "图片已居中裁成正方形，原图不会被修改。"
+
+msgid "选择图标图片"
+msgstr "选择图标图片"
+
+msgid "图片过大或无法读取，请换一张图片。"
+msgstr "图片过大或无法读取，请换一张图片。"
+
+msgid "保存失败，请检查设置目录是否可写。"
+msgstr "保存失败，请检查设置目录是否可写。"
+
+msgid "部分快捷方式未更新，请重启助手后重试。"
+msgstr "部分快捷方式未更新，请重启助手后重试。"
+
+msgid "系统图标未完全更新，请重启助手后重试。"
+msgstr "系统图标未完全更新，请重启助手后重试。"
+
+msgid "桌面快捷方式"
+msgstr "桌面快捷方式"
+
+msgid "任务栏"
+msgstr "任务栏"
+
+msgid "系统托盘"
+msgstr "系统托盘"
+
+msgid "仅在默认配置下同步桌面与开始菜单快捷方式。"
+msgstr "仅在默认配置下同步桌面与开始菜单快捷方式。"
+
+msgid "任务栏图标需要重启助手后才会刷新。"
+msgstr "任务栏图标需要重启助手后才会刷新。"
+
+msgid "没有可用的系统托盘。"
+msgstr "没有可用的系统托盘。"
+
+msgid "已同步"
+msgstr "已同步"
+
+msgid "未完全同步"
+msgstr "未完全同步"
+
+msgid "活动与工具"
+msgstr "活动与工具"
+
+msgid "全部任务 ›"
+msgstr "全部任务 ›"
+
+msgid "真真占卜"
+msgstr "真真占卜"
+
+msgid "盗心奇幻夜"
+msgstr "盗心奇幻夜"
+
+msgid "在游戏主画面或活动大厅开始。自动领取盗心奇幻夜已完成的任务和影月信函奖励。"
+msgstr "在游戏主画面或活动大厅开始。自动领取盗心奇幻夜已完成的任务和影月信函奖励。"
+
+msgid "全部任务"
+msgstr "全部任务"
+
+msgid "奇想手账与抽数计算"
+msgstr "奇想手账与抽数计算"
+
+msgid "邮件"
+msgstr "邮件"
+
+msgid "游戏已连接。"
+msgstr "游戏已连接。"
+
+msgid "点击后通过官方启动器打开无限暖暖。"
+msgstr "点击后通过官方启动器打开无限暖暖。"
+
+msgid "启动时会自动点击官方启动器的「启动游戏」。"
+msgstr "启动时会自动点击官方启动器的「启动游戏」。"
+
+msgid "游戏已在运行，正在等待连接。"
+msgstr "游戏已在运行，正在等待连接。"
+
+msgid "正在等待官方启动器就绪。"
+msgstr "正在等待官方启动器就绪。"
+
+msgid "日常未跑完，请检查下方提示"
+msgstr "日常未跑完，请检查下方提示"
+
+msgid "已查看日常进度"
+msgstr "已查看日常进度"
+
+msgid "朝夕心愿还没满，已跳过星海"
+msgstr "朝夕心愿还没满，已跳过星海"
+
+msgid "朝夕心愿已满，星海还差一些积分"
+msgstr "朝夕心愿已满，星海还差一些积分"
+
+msgid "朝夕心愿和星海拾光都已满分"
+msgstr "朝夕心愿和星海拾光都已满分"
+
+msgid "当前只查看进度，不执行日常。"
+msgstr "当前只查看进度，不执行日常。"
+
+msgid "开始前请在「日常设置」中确认要做的项目。"
+msgstr "开始前请在「日常设置」中确认要做的项目。"
+
+msgid "祝福闪光幻境"
+msgstr "祝福闪光幻境"
+
+msgid "剩余体力"
+msgstr "剩余体力"
+
+msgid "星海摆饰"
+msgstr "星海摆饰"
+
+msgid "星绘图册"
+msgstr "星绘图册"
+
+msgid "游戏连接设置"
+msgstr "游戏连接设置"
+
+msgid "已领取邮件附件"
+msgstr "已领取邮件附件"
+
+msgid "没有可领取的附件"
+msgstr "没有可领取的附件"
+
+msgid "Masquerade Rewards"
+msgstr "盗心奇幻夜 · 领取奖励"

@@ -4,6 +4,8 @@ from pathlib import Path
 import cv2  # 区分摆饰底座与已点赞图标的颜色。
 import pydirectinput  # PyDirect 前台绝对移动无法转动锁定的游戏镜头。
 
+from src.tasks.GameKeys import WORLD
+
 
 TITLE = (0.04, 0.011, 0.32, 0.095)  # 左上角页面标题。
 REALMS = ["幻境挑战", "Realm Challenges"]  # 奇想日历的幻境入口及总览。
@@ -18,7 +20,6 @@ PEAR_PAL = ["美鸭梨", "Pear-Pal"]  # 识别游戏 ESC 菜单。
 MAP = ["地图", "Map"]  # 左上角地图标题。
 STAR_SEA = ["星海", "Sea of Stars"]  # 地图右上地区标签。
 STAR_HUB = ["无界枢纽", "Unbound Nexus"]  # 星海南侧传送点。
-WORLD = re.compile(r"奇想日历|Whim Calendar", re.I)  # 星海操作结束后确认世界界面。
 BELL_WARP = ["繁星之滨", "Starlit Shore"]  # 实测在此落地可直接长按摇铃。
 BLESSING_REALM = ['祝福闪光幻境', 'Realm of Eureka']
 
@@ -26,31 +27,8 @@ BLESSING_REALM = ['祝福闪光幻境', 'Realm of Eureka']
 
 class DailyActivities:  # 为现有每日灵感任务提供额外玩法。
     def _complete_blessing_once(self, allow_cleanup=True):
-        from src.tasks.BlessingRecovery import OVERFLOW
-        if self.ocr(.15,.10,.85,.55, match=OVERFLOW):
-            return self._retry_blessing_after_cleanup(allow_cleanup)
-        if not self.wait_ocr(*TITLE, match=BLESSING_REALM, time_out=3) and not self._open_blessing_realm():
-            return False
-        inject = ['注入活跃能量', 'Infuse Vital Energy']
-        if not self.ocr(.50,.62,.68,.71, match=inject):
-            if not self._activity_click((.54,.87,.71,.97), ['快速挑战'], delay=.8):
-                return False
-        costs = self.wait_ocr(.38,.55,.65,.63, match=TRIAL_SPEND, time_out=4)
-        match = TRIAL_SPEND.search(costs[0].name) if costs else None
-        if not match or tuple(int(v) for v in match.groups() if v) != (40, 1):
-            self.log_warning('祝福闪光：未核验单次40体力，不确认兑换。')
-            return False
-        if not self._activity_click((.50,.62,.68,.71), inject, delay=1):
-            return False
-        if not self.wait_ocr(.25,.08,.78,.40, match=REWARD, time_out=8):
-            if self.ocr(.15,.10,.85,.55, match=OVERFLOW):
-                return self._retry_blessing_after_cleanup(allow_cleanup)
-            return False
-        self.send_key('f', down_time=.12, after_sleep=1)
-        if self.ocr(.25,.08,.78,.40, match=REWARD):
-            self.click_relative(.50,.75, after_sleep=1)
-        self.info_set('祝福闪光幻境', '已快速挑战一次并领取奖励')
-        return True
+        from src.tasks.BlessingTrial import challenge
+        return challenge(self, remaining=False, allow_cleanup=allow_cleanup)
 
     def _retry_blessing_after_cleanup(self, allowed):
         from src.tasks.BlessingRecovery import clear_overflow_once
@@ -289,29 +267,113 @@ class DailyActivities:  # 为现有每日灵感任务提供额外玩法。
             return False  # 地图未切换。
         if not self._star_camera(-34, 0, 37):  # 实测从枢纽落点向左转至沙滩方向。
             return False  # 游戏失去焦点时停止操作。
-        self.send_key("w", down_time=5.7, after_sleep=0.55)  # 从锚点走到平坦沙滩。
-        self.send_key("z", down_time=2.8, after_sleep=0.5)  # 打开道具快捷列表。
-        self.click_relative(721 / 1920, 602 / 1080, after_sleep=0.6)  # 点击快捷列表顶端齿轮。
-        if not self._activity_click((0.80, 0.89, 0.95, 0.966), ["完成设置", "Finish Setup", "Done"]):  # 核对实际已打开道具设置。
-            return False  # 不能继续操作未知菜单。
-        self.click_relative(0.978, 0.712, after_sleep=0.6)  # 切换右侧摆饰分类。
-        if not self.wait_ocr(0.81, 0.018, 0.95, 0.10, match=["摆饰", "Decorations", "Placeable Items"], time_out=4):  # 验证摆饰栏。
-            return False  # 避免选中其他类别道具。
-        self.click_relative(0.842, 0.224, after_sleep=0.65)  # 选择一个库存摆饰，只继续确认实际显示的摆放预览。
-        if not self.wait_ocr(0.87, 0.10, 0.995, 0.18, match=re.compile(r"总负载|Total Load", re.I), time_out=5):  # 检测摆放模式，忽略河灯等消耗确认。
-            self.send_key("esc", after_sleep=0.6)  # 退出未确认的摆饰预览或弹窗。
-            return False  # 禁止确认消耗类型的摆饰。
-        if not self._star_camera(0, 25, 12):  # 实测略向下把摆饰投影对准沙地。
-            return False  # 游戏失去焦点时停止操作。
-        if not self.wait_until(self._green_base, time_out=2):  # 绿色底座表示地点可放置。
-            self.send_key("esc", after_sleep=0.6)  # 没找到合适地面时关闭预览。
-            return False  # 保留星海剩余任务。
-        self.mouse_down()  # 前台按住左键让世界交互接收鼠标事件。
-        try:  # 任务被手动停止时也释放按键。
-            self.sleep(0.14)  # 实机关卡要求鼠标事件跨帧。
-        finally:  # 执行清理。
-            self.mouse_up()  # 松开前台左键。
-        return bool(self.wait_ocr(0.77, 0.06, 0.84, 0.117, match=WORLD, time_out=5))  # 通过退出摆放模式核对。
+        self.send_key("w", down_time=5.7, after_sleep=1.3)  # 等停下脚步后再开预览。
+        return self._place_equipped()
+
+    def _place_equipped(self):
+        # 长按只会展开快捷栏，点齿轮再选格子会把已装备的物品撤下。
+        # 仅使用当前选中、有摆饰手形标志且不限次数的物品。
+        if not self._equipped_decoration():
+            self.info_set('星海摆饰', '请先在快捷栏选中可重复使用的摆饰')
+            return False
+        for _ in range(2):
+            self.send_key("z", down_time=.03, after_sleep=1.2)
+            if self.wait_until(self._decoration_preview, time_out=3):
+                return self._place_decoration()
+            if self._decoration_blocked() or not self._equipped_decoration():
+                break
+        self.info_set('星海摆饰', '未进入放置预览，已跳过')
+        return False
+
+    def _equipped_decoration(self):
+        if not self.hwnd.is_foreground() or not self.ocr(.60, .06, .88, .13, match=WORLD):
+            return False
+        return self._decoration_icon(self.frame)
+
+    @staticmethod
+    def _decoration_icon(frame):
+        # 以 1920×1080 界面为基准，同时检查绿色手形角标、∞ 和下方快捷键。
+        bar = cv2.resize(frame, (1920, 1080))[978:1052, 682:759]
+        hsv = cv2.cvtColor(bar, cv2.COLOR_BGR2HSV)
+        hand = hsv[2:22, 5:24]
+        if ((cv2.inRange(hand, (30, 30, 50), (87, 255, 255)) > 0).mean() < .2
+                or (cv2.inRange(hand, (0, 0, 186), (179, 65, 255)) > 0).mean() < .11
+                or (bar[53:72, 27:49].min(axis=2) > 180).mean() < .45):
+            return False
+        # 两个环必须有暗色内孔且交叉处发亮，数字或空格不作为无限次。
+        badge = cv2.cvtColor(bar[40:51, 54:72], cv2.COLOR_BGR2GRAY)
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                patch = badge[3+dy:9+dy, 3+dx:14+dx]
+                middle = patch[2:4, 4:7].mean()
+                holes = max(patch[2:4, 2:4].mean(), patch[2:4, 7:9].mean())
+                edges = [patch[r, c].mean() for r in (0, -1) for c in (slice(1,4), slice(7,10))]
+                if middle > 135 and min(edges) > 105 and min(middle, *edges) > holes + 28:
+                    return True
+        return False
+
+    def _decoration_preview(self):
+        return bool(self.ocr(.87, .10, .995, .18, match=re.compile(r"总负载|Total Load", re.I)))
+
+    def _decoration_blocked(self):
+        return bool(self.ocr(0, 0, 1, 1, match=re.compile(
+            r'完成设置|编辑快捷|撤下|卸下|收回|回收|替换|已放置|确认使用|是否消耗|'
+            r'finish setup|unequip|remove|retrieve|recall|replace|already placed|consume', re.I)))
+
+    def _open_decoration_preview(self):
+        # 只使用普通道具栏中明确可放置的物品，不打开齿轮、不提交快捷栏修改。
+        if self._decoration_blocked():
+            return False
+        if self._decoration_preview():
+            return True
+        tab = ['摆饰', 'Decorations', 'Placeable Items']
+        if not self.ocr(.81, .018, .95, .10, match=tab):
+            if not self.ocr(.8, .01, .98, .11, match=['道具', '工具', 'Items', 'Tools']):
+                return False
+            if not self._activity_click((.68, .1, .995, .93), tab, timeout=2):
+                return False
+            if not self.wait_ocr(.81, .018, .95, .10, match=tab, time_out=3):
+                return False
+        if self._decoration_blocked():
+            return False
+        # 不按固定格子猜测是否为已装备的道具。
+        choices = self.ocr(.70, .11, .97, .95, match=re.compile(r'^(?:放置|摆放|Place)$', re.I))
+        if not choices:
+            return False
+        self.click_box(choices[0], after_sleep=.65)
+        return bool(self.wait_until(self._decoration_preview, time_out=4)) and not self._decoration_blocked()
+
+    def _place_decoration(self):
+        # 调整预览视角，不移动或收回已摆放的物品。
+        for dx, dy, count in [(0, 0, 0), (0, 25, 12), (-24, 0, 8), (24, 0, 16)]:
+            if not self._decoration_preview() or self._decoration_blocked():
+                return False
+            if not self._star_camera(dx, dy, count):
+                return False
+            if not self.wait_until(self._green_base, time_out=1.5, settle_time=.35):
+                continue
+            self.next_frame()
+            if not self._decoration_preview() or self._decoration_blocked():
+                return False
+            if not self._green_base() or not self.hwnd.is_foreground():
+                continue
+            self.mouse_down()
+            try:
+                self.sleep(.14)
+            finally:
+                self.mouse_up()
+            # 只尝试一次。负载满、替换、收回等提示一律不确认。
+            self.sleep(.5)
+            if self._decoration_blocked():
+                self.info_set('星海摆饰', '未确认放置，已停止操作')
+                return False
+            if not self._decoration_preview() and self.wait_ocr(.60, .06, .88, .13, match=WORLD, time_out=4):
+                return True
+            break
+        if self._decoration_preview() and not self._decoration_blocked():
+            self.send_key('esc', after_sleep=.6)
+        self.info_set('星海摆饰', '没有找到合适的空地，已跳过')
+        return False
 
     def _star_camera(self, dx, dy, repeats):  # 在前台世界中以相对位移转镜头。
         for _ in range(repeats):  # 分帧移动，避免游戏丢失大幅鼠标输入。
@@ -324,10 +386,21 @@ class DailyActivities:  # 为现有每日灵感任务提供额外玩法。
     def _green_base(self):  # 用放置模式中央底座的绿色确认落点有效。
         frame = self.frame  # 取当前有效截图。
         height, width = frame.shape[:2]  # 使用游戏客户区比例裁剪。
-        patch = frame[int(height * 0.48):int(height * 0.79), int(width * 0.37):int(width * 0.63)]  # 保留物件脚下的底座。
+        patch = frame[int(height * 0.48):int(height * 0.84), int(width * 0.37):int(width * 0.63)]
         hsv = cv2.cvtColor(patch, cv2.COLOR_BGR2HSV)  # 过滤沙地与蓝色摆件。
-        mask = cv2.inRange(hsv, (36, 18, 56), (95, 200, 255))  # 提取绿色或浅绿投影。
-        return cv2.countNonZero(mask) / mask.size >= 0.035  # 用面积门槛过滤少量杂色。
+        red = cv2.inRange(hsv, (0, 65, 65), (10, 255, 255)) | cv2.inRange(hsv, (170, 65, 65), (179, 255, 255))
+        if cv2.countNonZero(red) / red.size >= .008:
+            return False
+        mask = cv2.inRange(hsv, (36, 22, 65), (99, 255, 255))
+        # 沙滩上的有效底座是半透明的浅绿色。要求中央出现连续的底座，避开旁边的海水。
+        if cv2.countNonZero(mask) / mask.size < .035:
+            return False
+        mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5)))
+        for x, y, w, h, area in cv2.connectedComponentsWithStats(mask)[2][1:]:
+            if (x < mask.shape[1] * .5 < x + w and y + h > mask.shape[0] * .55
+                    and w > mask.shape[1] * .15 and area > mask.size * .03):
+                return True
+        return False
 
     def _star_like(self):  # 仅在用户开启自动点赞时尝试一个未点赞作品。
         if not self._leave_daily_pages():  # 先退回世界以打开美鸭梨。
@@ -340,23 +413,41 @@ class DailyActivities:  # 为现有每日灵感任务提供额外玩法。
             return False  # 找不到图册入口。
         if not self.wait_ocr(*TITLE, match=gallery, time_out=5):  # 核验图册已打开。
             return False  # 保留当前界面。
+        self.sleep(1.2)
         liked = False  # 默认未发送点赞。
         for x in (0.255, 0.46, 0.67, 0.88):  # 依次查看首页上排作品。
-            self.click_relative(x, 0.342, after_sleep=0.7)  # 打开作品详情。
+            if not self.wait_until(lambda: self._lookbook_ready(x), time_out=6, settle_time=.35):
+                break
+            self.click_relative(x, 0.342, after_sleep=1.1)
             if not self.wait_ocr(*TITLE, match=["详情界面", "Details"], time_out=3):  # 详情页才允许查看点赞按钮。
                 break  # 版式异常时停止试探。
-            if not self._already_liked():  # 排除已经染红的点赞状态。
+            if not self._already_liked() and self._like_button_ready():
                 self.click_relative(1330 / 1920, 738 / 1080, after_sleep=0.75)  # 点击一次拇指按钮。
                 liked = bool(self.wait_until(self._already_liked, time_out=3))  # 核对红色状态已经更新。
+                self.info_set('星绘图册', '已点赞一次' if liked else '已尝试一次，请检查任务进度')
                 self.send_key("esc", after_sleep=0.55)  # 返回图册。
                 break  # 每次运行最多发送一次点赞。
             self.send_key("esc", after_sleep=0.5)  # 已点赞作品不点击。
         if not self.ocr(*TITLE, match=gallery):  # 核对返回的实际页面。
             return False  # 不在未知界面多按 Esc。
-        self.send_key("esc", after_sleep=0.55)  # 退出图册。
-        if self.ocr(*TITLE, match=PEAR_PAL):  # 兼容回到美鸭梨的导航来源。
+        self.send_key("esc", after_sleep=.95)
+        if self.wait_ocr(*TITLE, match=PEAR_PAL, time_out=2):
             self.send_key("esc", after_sleep=0.55)  # 返回世界。
         return liked  # 是否加分由每日详情再次核对。
+
+    def _lookbook_ready(self, x):
+        if not self.ocr(*TITLE, match=['星绘图册', 'Lookbook']):
+            return False
+        frame = self.frame
+        h, w = frame.shape[:2]
+        card = frame[int(h*.28):int(h*.68), int(w*(x-.075)):int(w*(x+.075))]
+        return cv2.cvtColor(card, cv2.COLOR_BGR2GRAY).std() > 14
+
+    def _like_button_ready(self):
+        h, w = self.frame.shape[:2]
+        icon = self.frame[int(h*.664):int(h*.702), int(w*.683):int(w*.703)]
+        gold = cv2.inRange(cv2.cvtColor(icon, cv2.COLOR_BGR2HSV), (8, 35, 80), (38, 255, 255))
+        return cv2.countNonZero(gold) / gold.size > .08
 
     def _already_liked(self):  # 识别详情里拇指图标状态。
         frame = self.frame  # 使用当前画面而非旧的截图。

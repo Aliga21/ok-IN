@@ -2,7 +2,7 @@ import numpy as np
 from ok import ConfigOption
 from src.game_launch import game_executable
 
-version = "0.1.5"
+version = "0.1.6"
 #不需要修改version, Github Action打包会自动修改
 
 from src.tasks.GameKeys import OPTION, DEFAULTS
@@ -46,7 +46,7 @@ def make_bottom_right_black(frame): #可选. 某些游戏截图时遮挡UID使�
 
 config = {
     'custom_tasks': False,
-    'custom_tabs': [["src.ui.AtelierTab", "AtelierTab"]],
+    'custom_tabs': [["src.ui.AtelierTab", "AtelierTab"], ["src.ui.ToolsTab", "ToolsTab"]],
     'debug': False,  # Optional, default: False
     'use_gui': True, # 目前只支持True
     'config_folder': 'configs', #最好不要修改
@@ -98,6 +98,12 @@ config = {
         ["src.tasks.PlayMusicTask", "PlayMusicTask"],  # 自动弹琴：选择乐谱JSON后在演奏界面自动弹奏
         ["src.tasks.FlashTask", "FlashTask"],
         ["src.tasks.MiraCrownTask", "MiraCrownTask"],  # 独立检查奇迹之冠全部分类并补星。
+        ["src.tasks.AlchemyTask", "AlchemyTask"],
+        ["src.tasks.DivinationTask", "DivinationTask"],
+        ["src.tasks.ArtistsTask", "ArtistsTask"],
+        ["src.tasks.TravelTask", "TravelTask"],
+        ["src.tasks.MasqueradeTask", "MasqueradeTask"],
+        ["src.tasks.FrogTask", "FrogTask"],
     ],
     'trigger_tasks': [  # 后台自动触发的任务
         ["src.tasks.LoginTask", "LoginTask"],  # 自动登录：OCR识别"点击进入游戏"后点击屏幕中心

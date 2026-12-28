@@ -62,8 +62,7 @@ class Dismantle:
 
     def enabled(self):
         t = self.task
-        require(not t.inspect and t.config.get("Inspect Only") is False
-                and t.config.get("Auto Dismantle") is True, "未开启自动分解")
+        require(not t.inspect and t.config.get("Auto Dismantle") is True, "未开启自动分解")
         require(t.book.data["待核验"] is None, "有操作待核验，停止分解")
 
     def detail(self, s, before, pos):

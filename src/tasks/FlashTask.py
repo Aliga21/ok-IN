@@ -379,8 +379,8 @@ class FlashTask(MyBaseTask):
         self.round_done = None
         self._icons = {}
         self.coin_reserve = 0
-        self.description = "检查缺色，强化并锁定新颜色，可选自动分解未锁定的五星10级普通色闪光。"
-        self.default_config.update({"Inspect Only": True, "Upgrade Limit": 1, "Collect Rainbow": False,
+        self.description = "自动强化缺色的五星零级闪光，锁定新颜色和所有彩色，可选自动分解。"
+        self.default_config.update({"Inspect Only": True, "Upgrade Limit": 0, "Collect Rainbow": False,
                                     "Auto Dismantle": False, "Single Selection": False})
         from src.tasks.TaskPresentation import apply_task_presentation
         apply_task_presentation(self)
@@ -715,7 +715,8 @@ class FlashTask(MyBaseTask):
                 if not all(list(row.values())[:4]) or (not row["彩色"] and self.wants_upgrade("只缺彩色"))}
 
     def upgrade(self, item, colors):
-        require(item.color != "未识别" and not self.inspect and self.wants_upgrade(plan(item,colors)) and self.remaining>0, "不允许强化")
+        require(item.color != "未识别" and not self.inspect and self.wants_upgrade(plan(item,colors))
+                and (self.remaining is None or self.remaining > 0), "不允许强化")
         require(item.key in self.targets and self.book.rows.get(item.key)==colors
                 and not self.book.data["待核验"], "未确认本轮已知缺色目标")
         require(not any(k in SLOTS for k in colors), "普通颜色名称不明确，未强化")
@@ -744,7 +745,8 @@ class FlashTask(MyBaseTask):
         final = self.final_read(final_preview, self.preview_key)
         require(self.preview_key(final)==self.preview_key(loaded), "升级目标或素材已变化")
         self.submit_upgrade(item,loaded,coins,icon)
-        self.remaining -= 1
+        if self.remaining is not None:
+            self.remaining -= 1
         self.finish_upgrade(item,colors)
 
     def submit_upgrade(self,item,loaded,coins,icon):
@@ -839,7 +841,7 @@ class FlashTask(MyBaseTask):
         if not self.wants_upgrade(action):
             self.targets.discard(item.key)
             self.log_info(item.key + (" 只缺彩色，跳过进阶" if action=="只缺彩色" else " 五色已齐"))
-        self.log_info(f"{item.key} 强化完成，剩余可强化 {self.remaining} 件")
+        self.log_info(item.key+" 强化完成"+(f"，剩余可强化 {self.remaining} 件" if self.remaining is not None else ""))
 
     def retain(self, item, rainbow=False):
         seen_closed = False
@@ -1100,11 +1102,13 @@ class FlashTask(MyBaseTask):
                 item, colors = self.select(part,pos)
                 if icon is not None:
                     self._icons[item.key] = icon.copy()
-                if not self.inspect and item.key in self.targets:
+                if not self.inspect and item.key in self.book.rows:
                     require(tuple(self.book.rows[item.key]) == tuple(colors),
-                            item.key+" 当前颜色与上次记录不符，请先仅检查")
+                            item.key+" 当前颜色与上次记录不符，请核对缺色清单")
                 action = self.book.update(item,colors)
-                if not self.wants_upgrade(action):
+                if self.wants_upgrade(action):
+                    self.targets.add(item.key)
+                else:
                     self.targets.discard(item.key)
                 if action == "分解":
                     self.log_info(item.key+" 五色已齐，不再强化")
@@ -1122,8 +1126,6 @@ class FlashTask(MyBaseTask):
                         if self.round_done is not None:
                             self.round_done.add(item.key)
                         return True
-                    if not self.inspect and self.wants_upgrade(action) and item.key not in self.targets:
-                        self.log_info(item.key+" 本轮首次发现，已记录，暂不强化")
                 require(self.return_to_list()==part, "返回后部位不符")
                 s = self.screen()
                 require(self.part(s)==part, "返回后部位不符")
@@ -1137,30 +1139,36 @@ class FlashTask(MyBaseTask):
             s = self.reposition(s,part,False)
         raise Pause("未确认零级区域边界，已停止")
 
-    def upgrade_rounds(self, already_tried=()):
+    def upgrade_rounds(self, already_tried=(), *, discover=False):
         # 每个名称、部位一轮最多强化一件。每次返回都重新找卡，不能沿用旧位置。
         tried = set(already_tried) & self.targets
+        total = 0
         if tried == self.targets:
             tried.clear()
         try:
-            while self.targets and self.remaining:
+            while (discover or self.targets) and self.remaining != 0:
                 self.round_done = tried
                 tried = set()
-                before = self.remaining
+                before = total
                 for part in PARTS:
-                    while any(k.endswith("·"+part) for k in self.targets - self.round_done):
+                    # 首轮覆盖三个部位，不依赖旧清单。之后只找仍缺色的部位。
+                    while discover or any(k.endswith("·"+part) for k in self.targets - self.round_done):
                         if not self.foreground_step(part):
                             break
-                        if not self.remaining:
+                        total += 1
+                        self.info_set("已强化", f"{total} 件")
+                        if self.remaining == 0:
                             self.info_set("祝福闪光","已达到本次强化上限")
-                            return
-                if self.remaining == before:
+                            return total
+                discover = False
+                if total == before:
                     if self.round_done:
                         continue
                     self.info_set("祝福闪光","没有找到可继续强化的零级副本" if self.targets else "已达到本次收集目标")
-                    return
-                self.log_info(f"本轮强化 {before-self.remaining} 件，剩余缺色目标 {len(self.targets)} 项")
+                    return total
+                self.log_info(f"本轮强化 {total-before} 件，剩余缺色目标 {len(self.targets)} 项")
             self.info_set("祝福闪光","已达到本次收集目标")
+            return total
         finally:
             self.round_done = None
             self._icons = {}
@@ -1170,16 +1178,14 @@ class FlashTask(MyBaseTask):
         self._window = self._checkpoint = None
         try:
             self.inspect = self.config.get("Inspect Only") is not False
-            self.remaining = int(self.config.get("Upgrade Limit",1))
-            require(1 <= self.remaining <= 100, "单次强化上限应在1至100之间")
+            limit = self.config.get("Upgrade Limit", 0)
+            require(re.fullmatch(r"[0-9]+", str(limit)), "单次强化上限请填写 0 或正整数")
+            self.remaining = int(limit) or None
             self.book = Ledger(Path("configs") / "flash")
             require(self.book.data["待核验"] is None, "上次操作待核验，请先检查记录与游戏")
             self.targets = self.known_targets()
             auto = not self.inspect and self.config.get("Auto Dismantle") is True
-            if not self.inspect and not auto and not self.targets:
-                self.info_set("祝福闪光","没有符合设置的已知缺色闪光，请先仅检查")
-                return
-            self.info_set("祝福闪光","仅检查" if self.inspect else "处理中")
+            self.info_set("祝福闪光", "仅检查" if self.inspect else "处理中")
             self.sleep(2)
             self.review_parts = set()
             if auto:
@@ -1190,25 +1196,17 @@ class FlashTask(MyBaseTask):
                     self.info_set("祝福闪光", f"已分解 {count} 件，未强化")
                     return
             self.foreground_step()
+            if self.inspect:
+                for part in PARTS:
+                    self.foreground_step(part)
+                self.info_set("祝福闪光", "检查结束")
+                return
             if auto:
                 count = cleanup.run()
-                if not self.targets:
-                    self.info_set("祝福闪光", f"已分解 {count} 件，没有待强化目标")
-                    return
-            if not self.inspect:
-                before = self.remaining
-                self.upgrade_rounds()
-                if auto and self.remaining < before:
-                    count += cleanup.run()
-                    self.info_set("已分解", f"{count} 件")
-                return
-            for part in PARTS:
-                while self.foreground_step(part):
-                    if not self.remaining:
-                        self.info_set("祝福闪光","已达到本次强化上限")
-                        return
-            self.info_set("祝福闪光","检查结束")
-            self.log_info("祝福闪光：头部、手部、脚部检查完成（仅检查）")
+            upgraded = self.upgrade_rounds(discover=True)
+            if auto and upgraded:
+                count += cleanup.run()
+                self.info_set("已分解", f"{count} 件")
         except InsufficientMaterials as exc:
             self.info_set("祝福闪光","材料无法确认升到10级，已停止")
             self.log_warning(str(exc))

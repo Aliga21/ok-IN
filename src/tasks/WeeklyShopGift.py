@@ -1,82 +1,137 @@
+"""商城只处理已确认的三份每周免费礼包。"""
 import re
+
+from src.tasks.GameKeys import world_menu_available
+
+
+TITLE = (0, 0, .35, .15)
+SHOP = ['商城', '商店', 'Store', 'Shop']
+KNOWN = ['奇迹之旅', 'Mira Journey', '奇想日历', 'Whim Calendar', '每日灵感', 'Daily Inspiration']
+PACKS = ('虹迹赠礼', '芳馨赠礼', '星实置业之礼')
+DETAIL = re.compile(r'^商品详情$')
+WEEK = re.compile(r'本周限购([01])[/／]1?$')
+REWARD = re.compile(r'恭喜[获狀]得|Rewards Obtained|Rewards Received', re.I)
+INFO = '每周免费礼包'
+
+
+def _shop(task):
+    for _ in range(4):
+        if task.ocr(*TITLE, match=SHOP):
+            break
+        if task.ocr(*TITLE, match=KNOWN):
+            task.send_key('esc', down_time=.12, after_sleep=.8)
+            continue
+        if not world_menu_available(task):
+            return False
+        task.send_key('h', down_time=.12, after_sleep=1.2)
+        break
+    if not task.wait_ocr(*TITLE, match=SHOP, time_out=6):
+        return False
+    for _ in range(4):
+        if not task.ocr(*TITLE, match=SHOP) or task.ocr(.38, .18, .62, .265, match=DETAIL):
+            return False
+        if task._activity_click((0, .115, .125, .98), ['甄选礼包'], timeout=1.3, delay=1):
+            return True
+        task.scroll_relative(.055, .67, -8)
+        task.sleep(.75)
+    return False
+
+
+def cards(boxes, width, height):
+    """限购标签、名称、免费标价都必须在同一张卡里，不能串到旁边的商品。"""
+    for name in (b for b in boxes if b.name.strip() in PACKS):
+        x, y = name.center()
+        weekly, free, sold = [], [], False
+        for other in boxes:
+            xx, yy = other.center()
+            if abs(xx-x) >= width*.068:
+                continue
+            label = re.sub(r'\s', '', other.name)
+            if .147*height < y-yy < .215*height and (m := WEEK.fullmatch(label)):
+                weekly.append(int(m[1]))
+            if .024*height < yy-y < .071*height and label == '免费':
+                free.append(other)
+            if label == '已售罄' and 0 < y-yy < .15*height:
+                sold = True
+        if sold or weekly == [0]:
+            yield name.name.strip(), None
+        elif weekly == [1] and len(free) == 1:
+            yield name.name.strip(), free[0]
+
+
+def _zero_total(task, name):
+    """详情内只认独立的免费价格、合计0和唯一确认按钮；空白或有额外数字都不确认。"""
+    if name not in PACKS or not task.ocr(.38, .18, .62, .265, match=DETAIL):
+        return None
+    if not task.ocr(.265, .508, .414, .594, match=re.compile(f'^{name}$')):
+        return None
+    price = task.ocr(.26, .577, .416, .65)
+    total = task.ocr(.395, .634, .584, .702)
+    if [b.name.strip() for b in price] != ['免费'] or [b.name.replace(' ', '') for b in total] != ['合计0']:
+        return None
+    weekly = task.ocr(.266, .261, .433, .35, match=re.compile(r'本周限购\s*1\s*[/／]\s*1'))
+    if len(weekly) != 1:
+        return None
+    confirm = task.ocr(.385, .695, .608, .783, match=re.compile('^确认$'))
+    return confirm[0] if len(confirm) == 1 else None
+
+
+def _claim(task, pack, button):
+    task.click_box(button, after_sleep=.88)
+    confirm = task.wait_until(lambda: _zero_total(task, pack), time_out=3)
+    if not confirm or not task.hwnd.is_foreground():
+        task.info_set(INFO, f'{pack}未确认免费，已停止')
+        return False
+    task.click_box(confirm, after_sleep=.9)
+    if not task.wait_ocr(.20, .08, .82, .4, match=REWARD, time_out=6):
+        task.info_set(INFO, f'{pack}领取结果未确认')
+        return False
+    task.sleep(.78)
+    for _ in range(3):
+        if not task.ocr(.2, .08, .82, .4, match=REWARD):
+            if task.ocr(*TITLE, match=SHOP) and not task.ocr(.38, .18, .62, .265, match=DETAIL):
+                return True
+            task.sleep(.6)
+        elif task.ocr(.65, .85, 1, 1, match=re.compile('空白区域|继续')):
+            task.send_key('f', down_time=.12, after_sleep=1.3)
+        else:
+            task.sleep(.7)
+    task.info_set(INFO, f'{pack}已领取，未确认返回')
+    return False
 
 
 def claim_weekly_gift(task):
-    """只领取已核验的免费每周礼包，不操作价格或购买按钮。"""
-    title_area = (0, 0, 0.35, 0.15)
-    shop = ["商城", "商店", "Store", "Shop"]
-    known = shop + ["奇迹之旅", "Mira Journey", "奇想日历", "Whim Calendar", "每日灵感", "Daily Inspiration"]
-    for _ in range(4):
-        if task.ocr(*title_area, match=shop):
-            break
-        if task.ocr(*title_area, match=known):
-            task.send_key('esc', down_time=0.12, after_sleep=0.7)
-            continue
-        if not task.ocr(0.60, 0.06, 0.88, 0.13, match=re.compile('奇想日历|Whim Calendar')):
-            task.info_set('每周免费礼包', '入口未核验')
+    if not _shop(task):
+        task.info_set(INFO, '未确认商城礼包入口')
+        return False
+    done, claimed = set(), set()
+    for _ in range(15):
+        if not task.ocr(*TITLE, match=SHOP) or task.ocr(.38, .18, .62, .265, match=DETAIL):
+            task.info_set(INFO, '未能返回礼包列表')
             return False
-        task.send_key('h', down_time=0.12, after_sleep=1)
-        break
-    if not task.wait_ocr(*title_area, match=shop, time_out=6):
-        task.info_set('每周免费礼包', '商店未核验')
-        return False
-    if not task._activity_click((0, 0.12, 0.20, 0.98), ['甄选礼包'], timeout=5):
-        task.info_set('每周免费礼包', '未找到甄选礼包')
-        return False
-    # 必须先进入每周专属详情，不能在商品列表上匹配任意免费按钮。
-    weekly = re.compile(r'^(?:每周免费礼包|每周礼包|周免费礼包|Weekly Free Pack|Weekly Pack)$', re.I)
-    found = False
-    checked = set()
-    for _ in range(18):
-        boxes = task.ocr(.12,.12,.98,.94)
-        for free_box in [b for b in boxes if b.name.strip() == '免费']:
-            weekly_labels = [b for b in boxes if re.search(r'本周限购\s*\d+\s*/\s*\d+', b.name)
-                             and abs(b.center()[0]-free_box.center()[0]) < task.width*.09
-                             and 0 < free_box.y-b.y < task.height*.29]
-            if len(weekly_labels) != 1:
+        boxes = task.ocr(.11, .123, .98, .949)
+        for name, button in cards(boxes, task.width, task.height):
+            if name in done:
                 continue
-            match = re.search(r'本周限购\s*(\d+)\s*/\s*(\d+)', weekly_labels[0].name)
-            if int(match[1]) == 0:
-                checked.add((round(free_box.center()[0]/task.width, 2), free_box.name))
+            if button is None:
+                done.add(name)
                 continue
-            task.click_box(free_box, after_sleep=.8)
-            # 商品详情必须仍明确标价免费，不能点击付费购买或购物车。
-            if not task._activity_click((.25,.45,.98,.98), re.compile(r'^免费(?:领取)?$'), delay=1):
-                task.info_set('每周免费礼包', '免费详情未核验')
+            if not _claim(task, name, button):
                 return False
-            if task.wait_ocr(.2,.08,.8,.4, match=['恭喜获得'], time_out=5):
-                task.click_relative(.5,.75, after_sleep=1)
-                task.info_set('每周免费礼包', '已领取免费礼包')
-                return True
-            task.info_set('每周免费礼包', '领取结果未核验')
-            return False
-        if task.ocr(.12,.12,.98,.94, match=weekly):
-            found = task._activity_click((.12,.12,.98,.94), weekly)
-            break
-        if not task.ocr(*title_area, match=shop):
-            break
-        task.scroll_relative(.80,.55,-5)
-        task.sleep(.7)
-    if not found:
-        if checked:
-            task.info_set('每周免费礼包', '已核验免费周礼包本周限购为0，已领取')
-            return True
-        task.info_set('每周免费礼包', '未找到每周礼包')
-        return False
-    if not task.wait_ocr(0.2, 0.1, 0.95, 0.75, match=weekly, time_out=4):
-        task.info_set('每周免费礼包', '详情未核验')
-        return False
-    if task.ocr(0.2, 0.3, 0.98, 0.98, match=['已领取', '本周已领取', 'Claimed']):
-        task.info_set('每周免费礼包', '本周已领取')
-        return True
-    free = task.ocr(0.25, 0.45, 0.98, 0.98, match=re.compile(r'^(免费|免费领取|Free|Claim Free)$', re.I))
-    if len(free) != 1:
-        task.info_set('每周免费礼包', '未确认唯一免费按钮')
-        return False
-    task.click_box(free[0], after_sleep=1)
-    if task.wait_ocr(0.2, 0.08, 0.8, 0.4, match=['恭喜获得', 'Rewards Obtained', 'Rewards Received'], time_out=5):
-        task._dismiss_continue()
-        task.info_set('每周免费礼包', '已领取')
-        return True
-    task.info_set('每周免费礼包', '点击后结果未核验')
-    return False
+            claimed.add(name)
+            done.add(name)
+            task.info_set(INFO, f'已领取 {name}')
+            break  # 领取会改变排序，必须重新读取页面。
+        else:
+            if len(done) == len(PACKS):
+                break
+            task.scroll_relative(.79, .56, -11)
+            task.sleep(.81)
+    success = len(done) == len(PACKS)
+    if success:
+        task.info_set(INFO, '本周已领完 3/3' if not claimed else f'本次领取 {len(claimed)} 份，本周已领完')
+    else:
+        task.info_set(INFO, f'已确认 {len(done)}/{len(PACKS)} 份')
+    if task.ocr(*TITLE, match=SHOP) and not task.ocr(.38, .18, .62, .265, match=DETAIL):
+        task.send_key('esc', down_time=.12, after_sleep=1)
+    return success

@@ -1,8 +1,9 @@
 import re
 
 from ok import BaseTask
+from src.ocr_memory import MemoryBoundOcr
 
-class MyBaseTask(BaseTask):
+class MyBaseTask(MemoryBoundOcr, BaseTask):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
