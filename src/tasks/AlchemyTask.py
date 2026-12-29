@@ -7,7 +7,7 @@ from src.tasks.AlchemyCards import (
 )
 from src.tasks.GameKeys import world_menu_available
 from src.tasks.ActivityHall import close_reward, reward_visible
-from src.tasks.MyBaseTask import MyBaseTask
+from src.tasks.MyBaseTask import EventTask
 
 
 TABLE = re.compile(r'炼金.{0,3}大师牌')
@@ -20,18 +20,11 @@ RESULT = re.compile('胜利|失败|平局|落败|惜败|战败')
 REFRESH = re.compile(r'刷新秘剂\s*[×xX*]\s*1$')
 
 
-class AlchemyTask(MyBaseTask):
-    version_group = '3.0 版本任务'
-
+class AlchemyTask(EventTask):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.name = 'Alchemy Cards'
         self.description = '在牌桌旁出现“炼金”大师牌时开始。自动和当地居民切磋一局，结算后离开。'
-
-    def _stop(self, message):
-        self.info_set('当前步骤', '未完成')
-        self.info_set('提示', message)
-        self.log_warning(message)
 
     def _table(self):
         return self.ocr(.43, .46, .87, .77, match=TABLE)

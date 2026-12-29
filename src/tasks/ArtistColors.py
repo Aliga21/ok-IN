@@ -6,6 +6,8 @@ import re
 import cv2
 import numpy as np
 
+from src.tasks.GameFrame import resize_bgr
+
 
 @dataclass(frozen=True)
 class Paint:
@@ -17,7 +19,7 @@ class Paint:
 
 
 def read_paints(frame):
-    image = cv2.resize(frame, (740, 416), interpolation=cv2.INTER_AREA)
+    image = resize_bgr(frame, (740, 416))
     _, saturation, value = cv2.split(cv2.cvtColor(image, cv2.COLOR_BGR2HSV))
     paint = np.uint8((saturation > 43) | (value < 150))
     paint[:88] = paint[371:] = 0
@@ -51,7 +53,8 @@ def _order(paints):
         if max(t.y for t in paints)-min(t.y for t in paints) < 100:
             rows = sorted(paints, key=lambda t: t.y)
             return sorted(rows[:10], key=lambda t: t.x) + sorted(rows[10:], key=lambda t: -t.x)
-        left, right = sorted(paints, key=lambda t: t.x)[:10], sorted(paints, key=lambda t: t.x)[10:]
+        tiles = sorted(paints, key=lambda t: t.x)
+        left, right = tiles[:10], tiles[10:]
         cx, cy = np.mean([t.x for t in left]), np.mean([t.y for t in left])
         first = sorted(left, key=lambda t: math.atan2(t.y-cy, t.x-cx) % math.tau)
         return first + list(reversed(_circle(right)))
@@ -101,13 +104,17 @@ def color_targets(paints):
         return {}
     # 同色相的深浅色靠明度区分，环起点由已打勾的颜色决定。
     gradient = sorted(paints, key=_shade)
-    matches = []
+    # 一个已确定的色块就能锁定每个方向的起点，只需核对其余标记。
+    fixed = [(i, t) for i, t in enumerate(order) if t.fixed]
+    anchor, paint = fixed[0]
+    match = {}
     for line in (gradient, gradient[::-1]):
-        for shift in range(len(line)):
-            result = dict(zip(order, line[shift:] + line[:shift]))
-            if all(not t.fixed or t == result[t] for t in order):
-                matches.append(result)
-    return matches[0] if len(matches) == 1 else {}
+        shift = (line.index(paint) - anchor) % len(line)
+        if all(t == line[(i + shift) % len(line)] for i, t in fixed):
+            if match:
+                return {}
+            match = dict(zip(order, line[shift:] + line[:shift]))
+    return match
 
 
 def _swap(task, a, b):

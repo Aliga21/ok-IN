@@ -7,6 +7,8 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from src.tasks.GameFrame import resize_bgr
+
 
 # 蓝、绿、红。每回合左边五组牌都只能换一次，底排的单张可重复换。
 RAW = ((421, 162), (597, 162), (245, 338), (421, 338), (597, 338),
@@ -27,6 +29,8 @@ class Brew:
 
 def supplies(need, packs, free=False):
     """穷举最多 32 个组合，用单张补齐，优先少花筹、少点牌。"""
+    if not any(need):
+        return 0, ()
     best = None
     for size in range(len(packs)+1):
         for group in combinations(packs.items(), size):
@@ -90,7 +94,7 @@ def choose(stock, packs, brews, free=False):
 
 
 def board(frame):
-    return cv2.resize(frame, (1430, 804), interpolation=cv2.INTER_AREA)
+    return resize_bgr(frame, (1430, 804))
 
 
 def _shape(mask):
@@ -176,25 +180,25 @@ def _recipe(image, x, y):
     b, g, r = cv2.split(area.astype('int16'))
     white = (b > 126) & (g > 151) & (r > 157) & (g-r < 26)
     red = (r > 142) & (r-g > 26) & (r-b > 41)
-    cost = [0, 0, 0]
+    numbers = white | red
+    tint = [(b-g > 30) & (b-r > 90), (g-b > 33) & (g-r > 10), red]
     for offsets in ((32, 81, 130), (56, 107), (81,)):
-        if len(offsets) == 1 and (white | red)[10:, :43].sum() > 20:
+        if len(offsets) == 1 and numbers[10:, :43].sum() > 20:
             continue
-        found = []
+        cost = [0, 0, 0]
         for pos in offsets:
             edge = pos-12
             ingredient = np.s_[:, edge-19:edge]
-            tint = [(b-g > 30) & (b-r > 90), (g-b > 33) & (g-r > 10), red]
             hist = [int(np.count_nonzero(m[ingredient])) for m in tint]
             index = int(np.argmax(hist))
-            digit = _number((white | red)[:, pos-9:pos+9], 20)
-            if hist[index] < 14 or digit not in (1, 2, 3, 4, 5) or index in found:
+            if hist[index] < 14 or cost[index]:
                 break
-            found.append(index)
+            digit = _number(numbers[:, pos-9:pos+9], 20)
+            if digit not in (1, 2, 3, 4, 5):
+                break
             cost[index] = digit
         else:
             return tuple(cost)
-        cost = [0, 0, 0]
     return None
 
 

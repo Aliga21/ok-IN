@@ -7,7 +7,7 @@
 
 ![ok-IN 一键日常首页](docs/images/home.png)
 
-[查看 v0.1.6 更新说明](docs/releases/v0.1.6.md)
+[查看 v0.1.7 更新说明](docs/releases/v0.1.7.md)
 
 ## 第一次使用
 
@@ -61,6 +61,6 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-自行打包需要 Inno Setup 6。运行 `./packaging/build.ps1 -Version 0.1.6` 可在 `dist` 中生成 Windows 安装包。
+自行打包需要 Inno Setup 6。运行 `./packaging/build.ps1 -Version 0.1.7` 可在 `dist` 中生成 Windows 安装包。
 
 本项目为玩家制作的非官方工具，基于 [ok-script](https://github.com/ok-oldking/ok-script)。游戏名称和图片归相应权利人所有。使用前请了解游戏规则，确认可接受自动操作可能带来的账号风险。

@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RELEASES = "https://github.com/Aliga21/ok-IN/releases"
 VERSION = r"[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}"
 MAX_BYTES = 1024 ** 3
+CHUNK_BYTES = 256 * 1024
 
 
 class UpdateError(Exception):
@@ -31,7 +32,7 @@ def latest_version():
 
 
 def version_number(version):
-    if not re.fullmatch(VERSION, version):
+    if not isinstance(version, str) or not re.fullmatch(VERSION, version):
         raise UpdateError("版本号无效，请重新检查更新。")
     return tuple(int(part) for part in version.split("."))
 
@@ -63,10 +64,10 @@ def _checksum(base, name):
     with _asset(f"{base}/SHA256SUMS.txt") as response:
         data = response.raw.read(4097, decode_content=True)
     if len(data) <= 4096:
-        for line in data.splitlines():
-            match = re.fullmatch(rb"([0-9a-fA-F]{64}) +\*?(?:\./)?" + re.escape(name.encode()), line)
-            if match:
-                return match.group(1).decode().lower()
+        pattern = re.compile(rb"([0-9a-fA-F]{64}) +\*?(?:\./)?" + re.escape(name.encode()))
+        matches = {m[1].decode().lower() for line in data.splitlines() if (m := pattern.fullmatch(line))}
+        if len(matches) == 1:
+            return matches.pop()
     raise UpdateError("未找到对应的校验信息，已取消安装。")
 
 
@@ -79,57 +80,79 @@ def clear_installed_download(version):
     if installed():
         try:
             installer_path(version).unlink(missing_ok=True)
-        except OSError:
+        except (OSError, UpdateError):
             pass  # Setup might still be releasing the installer.
 
 
 def download_release(current, version, progress, cancel):
     if version_number(version) <= version_number(current):
         raise UpdateError("请重新检查更新。")
+    if cancel.is_set():
+        return None
     dest = installer_path(version)
     base = f"{RELEASES}/download/v{version}"
     expected = _checksum(base, dest.name)
-    dest.parent.mkdir(exist_ok=True)
-    if dest.is_file() and not dest.is_symlink():
-        with dest.open("rb") as previous:
-            if hashlib.file_digest(previous, "sha256").hexdigest() == expected:
-                return dest
     if cancel.is_set():
         return None
+    dest.parent.mkdir(exist_ok=True)
+    if dest.is_file() and not dest.is_symlink() and 0 < dest.stat().st_size <= MAX_BYTES:
+        with dest.open("rb") as previous:
+            digest = hashlib.sha256()
+            while chunk := previous.read(CHUNK_BYTES):
+                if cancel.is_set():
+                    return None
+                digest.update(chunk)
+            if cancel.is_set():
+                return None
+            if digest.hexdigest() == expected:
+                return dest
     temp = None
     try:
         with _asset(f"{base}/{dest.name}") as response:
-            size = int(response.headers.get("Content-Length", 0))
-            if size < 0 or size > MAX_BYTES:
+            if cancel.is_set():
+                return None
+            header = response.headers.get("Content-Length")
+            if header is not None and (not re.fullmatch(r"[0-9]{1,10}", header) or not 0 < int(header) <= MAX_BYTES):
                 raise UpdateError("安装包大小异常，已停止下载。")
+            size = int(header) if header else 0
             digest = hashlib.sha256()
             received = 0
             with NamedTemporaryFile(dir=dest.parent, prefix="ok-IN-", suffix=".part", delete=False) as file:
                 temp = Path(file.name)
-                for chunk in response.iter_content(256 * 1024):
+                for chunk in response.iter_content(CHUNK_BYTES):
                     if cancel.is_set():
                         return None
+                    if not chunk:
+                        continue
                     received += len(chunk)
                     if received > (size or MAX_BYTES):
                         raise UpdateError("安装包大小异常，已停止下载。")
                     file.write(chunk)
                     digest.update(chunk)
                     progress(received, size)
-        if not received or (size and size != received) or digest.hexdigest() != expected:
-            raise UpdateError("安装包校验失败，请重试。")
+                    if cancel.is_set():
+                        return None
         if cancel.is_set():
             return None
+        if not received or (size and size != received) or digest.hexdigest() != expected:
+            raise UpdateError("安装包校验失败，请重试。")
         temp.replace(dest)
+        temp = None
         return dest
     finally:
         if temp:
             temp.unlink(missing_ok=True)
 
 
-def start_installer(version):
+def start_installer(version, *, verified=None):
     path = installer_path(version)
     if not path.is_file() or path.is_symlink():
         raise UpdateError("安装包已移走，请重新下载。")
+    current = path.stat()
+    if not 0 < current.st_size <= MAX_BYTES or (verified is not None and (
+            not os.path.samestat(current, verified) or current.st_size != verified.st_size
+            or current.st_mtime_ns != verified.st_mtime_ns)):
+        raise UpdateError("安装包已变化，请重新下载。")
     pid = os.getpid()
     args = [str(path), "/SP-", "/SILENT", "/NORESTART", "/NOCLOSEAPPLICATIONS",
             "/NORESTARTAPPLICATIONS"]

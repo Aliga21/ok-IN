@@ -1,8 +1,10 @@
 """逐件核验，按可见材料栏分批提交。游戏没有二次确认。"""
+import time
+
 import cv2 as cv
 import numpy as np
 
-from src.tasks.FlashTask import (FocusLost, Item, LABELS, PARTS, Pause, T, Unclear, require)
+from src.tasks.FlashTask import ClickBlocked, FocusLost, Item, LABELS, PARTS, Pause, T, Unclear, require
 
 MAX_BATCH = 5
 T["split_particle"] = T["split_reward"][:103]
@@ -131,10 +133,10 @@ class Dismantle:
 
         for pos in candidates:
             self.enabled()
-            require(pos not in positions and pos in before.cards(True, True) and unlocked(before, pos),
+            require(pos not in positions and pos in before.cards(True, True, at=pos) and unlocked(before, pos),
                     "未确认未锁定的五星10级闪光")
             current = t.screen()
-            require(pos in current.cards(True, True) and unlocked(current, pos), "分解列表变化")
+            require(pos in current.cards(True, True, at=pos) and unlocked(current, pos), "分解列表变化")
             if positions:
                 verify(current)
             else:
@@ -164,9 +166,22 @@ class Dismantle:
         self.enabled()
         verify(t.screen())
         label = "、".join(labels)
+        started = time.monotonic()
         t.book.pending(f"{label} 分解待核验，原有{balance}粒子，预计增加{n*300}")
+        try:
+            if time.monotonic() - started > .25:
+                t.stable(verify)
+            require(not t.inspect and t.config.get("Auto Dismantle") is True, "已关闭自动分解")
+        except (Pause, FocusLost):
+            t.book.pending(None)
+            raise
         t.log_info(f"提交分解 {n} 件，{label}")
-        t.tap(1736, 990, 1.2)
+        try:
+            t.tap(1736, 990, 1.2)
+        except ClickBlocked:
+            # 只有明确尚未按下时才可撤销标记。输入期间中断仍需人工核对。
+            t.book.pending(None)
+            raise
         self.collect(balance, n)
         t.book.pending(None)
         t.log_info(f"{n} 件分解完成，粒子 {balance} → {balance+n*300}")

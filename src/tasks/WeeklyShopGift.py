@@ -9,16 +9,22 @@ SHOP = ['商城', '商店', 'Store', 'Shop']
 KNOWN = ['奇迹之旅', 'Mira Journey', '奇想日历', 'Whim Calendar', '每日灵感', 'Daily Inspiration']
 PACKS = ('虹迹赠礼', '芳馨赠礼', '星实置业之礼')
 DETAIL = re.compile(r'^商品详情$')
+DETAIL_AREA = (.38, .18, .62, .265)
 WEEK = re.compile(r'本周限购([01])[/／]1?$')
 REWARD = re.compile(r'恭喜[获狀]得|Rewards Obtained|Rewards Received', re.I)
 INFO = '每周免费礼包'
 
 
+def _list_open(task):
+    return task.ocr(*TITLE, match=SHOP) and not task.ocr(*DETAIL_AREA, match=DETAIL)
+
+
 def _shop(task):
     for _ in range(4):
-        if task.ocr(*TITLE, match=SHOP):
+        titles = {box.name for box in task.ocr(*TITLE)}
+        if titles.intersection(SHOP):
             break
-        if task.ocr(*TITLE, match=KNOWN):
+        if titles.intersection(KNOWN):
             task.send_key('esc', down_time=.12, after_sleep=.8)
             continue
         if not world_menu_available(task):
@@ -28,7 +34,7 @@ def _shop(task):
     if not task.wait_ocr(*TITLE, match=SHOP, time_out=6):
         return False
     for _ in range(4):
-        if not task.ocr(*TITLE, match=SHOP) or task.ocr(.38, .18, .62, .265, match=DETAIL):
+        if not _list_open(task):
             return False
         if task._activity_click((0, .115, .125, .98), ['甄选礼包'], timeout=1.3, delay=1):
             return True
@@ -61,7 +67,7 @@ def cards(boxes, width, height):
 
 def _zero_total(task, name):
     """详情内只认独立的免费价格、合计0和唯一确认按钮；空白或有额外数字都不确认。"""
-    if name not in PACKS or not task.ocr(.38, .18, .62, .265, match=DETAIL):
+    if name not in PACKS or not task.ocr(*DETAIL_AREA, match=DETAIL):
         return None
     if not task.ocr(.265, .508, .414, .594, match=re.compile(f'^{name}$')):
         return None
@@ -69,8 +75,8 @@ def _zero_total(task, name):
     total = task.ocr(.395, .634, .584, .702)
     if [b.name.strip() for b in price] != ['免费'] or [b.name.replace(' ', '') for b in total] != ['合计0']:
         return None
-    weekly = task.ocr(.266, .261, .433, .35, match=re.compile(r'本周限购\s*1\s*[/／]\s*1'))
-    if len(weekly) != 1:
+    weekly = task.ocr(.266, .261, .433, .35, match=re.compile('本周限购'))
+    if len(weekly) != 1 or not re.fullmatch(r'本周限购\s*1\s*[/／]\s*1', weekly[0].name.strip()):
         return None
     confirm = task.ocr(.385, .695, .608, .783, match=re.compile('^确认$'))
     return confirm[0] if len(confirm) == 1 else None
@@ -87,15 +93,16 @@ def _claim(task, pack, button):
         task.info_set(INFO, f'{pack}领取结果未确认')
         return False
     task.sleep(.78)
-    for _ in range(3):
-        if not task.ocr(.2, .08, .82, .4, match=REWARD):
-            if task.ocr(*TITLE, match=SHOP) and not task.ocr(.38, .18, .62, .265, match=DETAIL):
-                return True
-            task.sleep(.6)
-        elif task.ocr(.65, .85, 1, 1, match=re.compile('空白区域|继续')):
+    for attempt in range(4):
+        reward = task.ocr(.2, .08, .82, .4, match=REWARD)
+        if not reward and _list_open(task):
+            return True
+        if attempt == 3:
+            break
+        if reward and task.ocr(.65, .85, 1, 1, match=re.compile('空白区域|继续')):
             task.send_key('f', down_time=.12, after_sleep=1.3)
         else:
-            task.sleep(.7)
+            task.sleep(.7 if reward else .6)
     task.info_set(INFO, f'{pack}已领取，未确认返回')
     return False
 
@@ -106,7 +113,9 @@ def claim_weekly_gift(task):
         return False
     done, claimed = set(), set()
     for _ in range(15):
-        if not task.ocr(*TITLE, match=SHOP) or task.ocr(.38, .18, .62, .265, match=DETAIL):
+        if len(done) == len(PACKS):
+            break
+        if not _list_open(task):
             task.info_set(INFO, '未能返回礼包列表')
             return False
         boxes = task.ocr(.11, .123, .98, .949)
@@ -132,6 +141,6 @@ def claim_weekly_gift(task):
         task.info_set(INFO, '本周已领完 3/3' if not claimed else f'本次领取 {len(claimed)} 份，本周已领完')
     else:
         task.info_set(INFO, f'已确认 {len(done)}/{len(PACKS)} 份')
-    if task.ocr(*TITLE, match=SHOP) and not task.ocr(.38, .18, .62, .265, match=DETAIL):
+    if _list_open(task):
         task.send_key('esc', down_time=.12, after_sleep=1)
     return success

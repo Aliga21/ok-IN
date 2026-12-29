@@ -1,7 +1,8 @@
 import re
 from dataclasses import dataclass
 
-TITLE = (0.04, .011, .32, .095)
+from src.tasks.DailyActivities import ENERGY, TITLE, energy_amount
+
 PRODUCTS = ('噗灵', '丝线', '闪亮泡泡')
 PRODUCT = '素材激化产物'
 FILTER = 'Material Filter'
@@ -33,7 +34,7 @@ class MaterialRule:
     weight: int = DEFAULTS[WEIGHT]
 
     def valid(self):
-        return self.mode in FILTERS and all(
+        return isinstance(self.mode, str) and self.mode in FILTERS and all(
             type(value) is int and 1 <= value <= MAX_STOCK
             for value in (self.pieces, self.weight)
         )
@@ -53,8 +54,8 @@ class MaterialRule:
 
 
 def first_abundant(values, rule=MaterialRule()):
-    ordered = sorted(values, key=lambda item: (round(item[1].y / 35), item[1].x))
-    return next((item for item in ordered if rule.accepts(*item)), None)
+    return min((item for item in values if rule.accepts(*item)),
+               key=lambda item: (round(item[1].y / 35), item[1].x), default=None)
 
 
 def material_counts(task):
@@ -76,14 +77,7 @@ def open_table(task, product):
     if not task.ocr(*TITLE, match=['素材激化']):
         if not task.ocr(.35, .20, .75, .55, match=TABLE):
             if not task.ocr(*TITLE, match=['素材激化幻境']):
-                if not task._open_calendar():
-                    return False
-                task.click_relative(.59, .205, after_sleep=1.2)
-                if not task.wait_ocr(*TITLE, match=['幻境挑战'], time_out=6):
-                    return False
-                if not task._find_realm_entry(['素材激化幻境'], area=(.04, .12, .96, .88)):
-                    return False
-                if not task.wait_ocr(*TITLE, match=['素材激化幻境'], time_out=6):
+                if not task._open_realm(['素材激化幻境'], delay=1.2):
                     task.log_warning('未进入素材激化幻境详情。')
                     return False
             # “前往”先亮起来，地图过渡动画结束后才能接收点击。
@@ -124,9 +118,8 @@ def escalate_remaining(task):
         return False
     if not task.wait_ocr(*EXPECTED, match=[product], time_out=5):
         return skip_escalation(task, f'未确认兑换目标为{product}')
-    energy = task.wait_ocr(.88,.015,.96,.08, match=re.compile(r'\d+\s*/\s*350'), time_out=5)
-    available = int(re.search(r'\d+', energy[0].name)[0]) if energy else 0
-    if not 10 <= available <= 350:
+    available = energy_amount(task.wait_ocr(.88, .015, .96, .08, match=ENERGY, time_out=5))
+    if available is None or available < 10:
         return skip_escalation(task, '剩余体力不足或未确认')
     task.scroll_relative(.30,.45, 200)
     task.sleep(.8)
@@ -135,13 +128,13 @@ def escalate_remaining(task):
         if not task.ocr(*TITLE, match=['素材激化']):
             return False
         values = material_counts(task)
+        chosen = first_abundant(values, rule)
+        if chosen is not None or not values:
+            break
         signature = tuple(sorted((b.name.strip().lower(), round(b.x/40), round(b.y/40)) for _, b in values))
-        if not values or signature in seen:
+        if signature in seen:
             break
         seen.add(signature)
-        chosen = first_abundant(values, rule)
-        if chosen is not None:
-            break
         task.scroll_relative(.30,.45,-8)
         task.sleep(.6)
     if chosen is None:

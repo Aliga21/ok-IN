@@ -10,7 +10,7 @@ from src.tasks.ArtistColors import sort_colors
 from src.tasks.ArtistQuiz import answer_quiz
 from src.tasks.ActivityHall import HALL, TITLE, close_reward, in_hall, leave_hall, open_event, reward_visible
 from src.tasks.GameKeys import world_menu_available
-from src.tasks.MyBaseTask import MyBaseTask
+from src.tasks.MyBaseTask import EventTask
 
 
 NUMBERS = '令万象归位'
@@ -41,9 +41,7 @@ def chapter_complete(frame, index):
     return (green > 0).mean() > .12
 
 
-class ArtistsTask(MyBaseTask):
-    version_group = '3.0 版本任务'
-
+class ArtistsTask(EventTask):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.name = 'Artists Exam'
@@ -115,11 +113,6 @@ class ArtistsTask(MyBaseTask):
         message = f'已完成 {passed} 卷' if passed else '所选考核已全部通过，无需重做'
         self.info_set('当前步骤', message)
         self.log_info(message)
-
-    def _stop(self, message):
-        self.info_set('当前步骤', '未完成')
-        self.info_set('提示', message)
-        self.log_warning(message)
 
     def _picker(self, paper):
         title = PAPER_TITLES[paper]

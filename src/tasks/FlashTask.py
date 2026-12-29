@@ -8,6 +8,7 @@ from dataclasses import dataclass
 import cv2 as cv
 import numpy as np
 import win32gui
+from src.tasks.GameFrame import resize_bgr
 from src.tasks.MyBaseTask import MyBaseTask
 
 PARTS = ("头部", "手部", "脚部")
@@ -90,7 +91,8 @@ class Ledger:
         self.data = json.loads(self.path.read_text(encoding="utf8")) if self.path.exists() else {
             "记录": {}, "待核验": None}
         require(isinstance(self.data,dict) and set(self.data)=={"记录","待核验"}
-                and isinstance(self.data["记录"],dict), "记录结构异常")
+                and isinstance(self.data["记录"],dict)
+                and (self.data["待核验"] is None or isinstance(self.data["待核验"],str)), "记录结构异常")
         self.rows = self.data["记录"]
         for key, colors in self.rows.items():
             require(isinstance(colors,dict) and len(colors)==5,"历史五色不完整")
@@ -115,14 +117,24 @@ class Ledger:
         action = plan(item, colors)
         old = self.rows.get(item.key)
         if completed is not None:
-            require(completed == self.data["待核验"] and completed.startswith(item.key+" "),
+            require(completed == self.data["待核验"] and completed.startswith(item.key+" ")
+                    and old is not None and tuple(old) == tuple(colors),
                     "待核验目标已变化，停止保存")
-        if old is not None:
-            if completed is None and list(old.items()) == list(colors.items()):
+        if old is None:
+            record = colors.copy()
+        else:
+            record = {}
+            for (key, had), (label, now) in zip(old.items(), colors.items()):
+                if had:
+                    # 原格必须仍打勾，已知颜色也不能丢失或被其他颜色顶替。
+                    require(now and (key in SLOTS or colors.get(key, label in SLOTS)),
+                            item.key + " 与历史勾选记录冲突")
+                    if label in SLOTS and key not in colors:
+                        label = key  # 仅保留历史名称，不改写本次预览。
+                record[label] = now
+            if completed is None and list(old.items()) == list(record.items()):
                 return action
-            require(all(not had or now for had,now in zip(old.values(),colors.values())),
-                    item.key + " 与历史勾选记录冲突")
-        self.rows[item.key] = colors.copy()
+        self.rows[item.key] = record
         # 新色与解除待核验标记一次提交，包含重复色没有新增勾选的情况。
         if completed is not None:
             self.data["待核验"] = None
@@ -174,13 +186,23 @@ RESULT_BADGES = [(color,cv.imread(str(Path(__file__).resolve().parents[2] /
                  for color,name in (("彩色","rainbow"),("黄色","yellow"),("黄色","new_yellow"))]
 
 
+def channel_medians(patch):
+    """小色块逐通道取中位数，偶数个像素取中间两项的平均值。"""
+    channels = patch.reshape(-1, 3).T.copy()
+    n = channels.shape[1]
+    lo, hi = (n-1)//2, n//2
+    channels.partition((lo, hi))
+    return (channels[:,lo].astype(float) + channels[:,hi]) * .5
+
+
 class Screen:
     def __init__(self, frame):
-        require(frame is not None, "没有游戏画面", Unclear)
+        require(isinstance(frame, np.ndarray) and frame.ndim == 3 and frame.shape[2] in (3, 4)
+                and frame.size and frame.dtype == np.uint8, "没有可用的游戏画面", Unclear)
         h, w = frame.shape[:2]
         require(abs(w/h - 16/9) < .025 and h >= 720, "请使用至少 720p 的 16:9 游戏窗口")
         self.frame = frame
-        self.image = cv.resize(frame[:, :, :3], (1917, 1080))
+        self.image = resize_bgr(frame, (1917, 1080), cv.INTER_LINEAR)
         self.gray = cv.cvtColor(self.image, cv.COLOR_BGR2GRAY)
 
     def score(self, key, x, y, margin=8):
@@ -209,7 +231,7 @@ class Screen:
 
     def locked(self):
         a, b = self.score("opened",310,990), self.score("closed",311,991)
-        blue, green, red = np.median(self.image[992:1034,309:320],axis=(0,1))
+        blue, green, red = channel_medians(self.image[992:1034,309:320])
         gold = red > 185 and green > 145 and red-blue > 35
         require(max(a,b) > .88 and abs(a-b) > .05 and gold == (b > a), "圆锁状态不明确", Unclear)
         return b > a
@@ -242,7 +264,7 @@ class Screen:
     def ordinary_label(self, index):
         y = 649 + 69*index
         patch = cv.cvtColor(self.image[y-9:y+10,67:86],cv.COLOR_BGR2HSV)
-        hue,sat,val = np.median(patch.reshape(-1,3),axis=0)
+        hue,sat,val = channel_medians(patch)
         if sat < 12 and val > 215:
             return "白色"
         if sat <= 30 or val <= 150:
@@ -252,16 +274,32 @@ class Screen:
             return LABELS[int(np.argmin(distances))]
         return None
 
-    def cards(self, split=False, ten=False):
+    def cards(self, split=False, ten=False, *, at=None):
         # 用等级字样定位整张卡，允许列表停在任意滚动位置。
         origin, end = (30,1180) if split else (1390,1885)
-        scores = cv.matchTemplate(self.gray[100:942,origin:end], T["ten" if ten else "zero"], 5)
+        template = T["ten" if ten else "zero"]
         cutoff = .79 if ten or split else .68
-        ys, xs = np.where((scores > cutoff) & (scores == cv.dilate(scores, np.ones((9,9),np.uint8))))
+        if at is None:
+            scores = cv.matchTemplate(self.gray[100:942,origin:end], template, cv.TM_CCOEFF_NORMED)
+            ys, xs = np.where((scores > cutoff) & (scores == cv.dilate(scores, np.ones((9,9),np.uint8))))
+            peaks = ((origin+x-7, 100+y-116, scores[y,x]) for x,y in zip(xs.tolist(),ys.tolist()))
+        else:
+            # 已知候选位置时，在新画面复核同一 9×9 邻域的峰值。后续保护条件与整页扫描相同。
+            x,y = at
+            if y < 98 or y+151 > 942 or x < origin or x+140 > end:
+                return []
+            h,w = template.shape
+            region = self.gray[y+112:y+120+h, x+3:x+11+w]
+            scores = cv.matchTemplate(region, template, cv.TM_CCOEFF_NORMED)
+            confidence = scores[4,4]
+            # 不同大小的区域计算会有微小舍入差异，临界值仍按整页判定。
+            if abs(confidence-cutoff) < .0001 or abs(confidence-.79) < .0001:
+                return [pos for pos in self.cards(split, ten) if pos == at]
+            if confidence <= cutoff or confidence != scores.max():
+                return []
+            peaks = [(x,y,confidence)]
         result = []
-        for x,y in zip(xs.tolist(),ys.tolist()):
-            confidence = scores[y,x]
-            x,y = origin+x-7, 100+y-116
+        for x,y,confidence in peaks:
             if y < 98 or y+151 > 942 or x < origin or x+140 > end:
                 continue
             if confidence <= .79:
@@ -276,7 +314,7 @@ class Screen:
                     if (cv.matchTemplate(label,bright,5).item() < .88
                             or cv.matchTemplate(label[:,46:],bright[:,46:],5).item() < .9):
                         continue
-            b,g,r = np.median(self.image[y+141:y+145,x+10:x+128],axis=(0,1))
+            b,g,r = channel_medians(self.image[y+141:y+145,x+10:x+128])
             if r-b < 32 or r-g < 40:
                 continue
             if self.score("stars",x+58,y+2,5) < .68:
@@ -295,7 +333,7 @@ class Screen:
 
     def selected(self, pos):
         x,y = pos
-        b,g,r = np.median(self.image[y+28:y+99,x+5:x+15],axis=(0,1))
+        b,g,r = channel_medians(self.image[y+28:y+99,x+5:x+15])
         return bool(r > 186 and g > 145 and r-b > 25)
 
     def empty_preview(self):
@@ -658,7 +696,7 @@ class FlashTask(MyBaseTask):
         x,y = pos
         def card(s):
             require(self.part(s) == part, "部位已变化")
-            require(pos in s.cards(), "列表已变化", ListChanged)
+            require(pos in s.cards(at=pos), "列表已变化", ListChanged)
             return s.selected(pos)
         if not self.stable(card):
             self.tap(x+70,y+65)
@@ -906,7 +944,7 @@ class FlashTask(MyBaseTask):
                 if identity == (item.name,item.part,item.color):
                     self.hover(1210,580)
                     def verify(s):
-                        require(s.split_count()==0 and (x,y) in s.cards(split=True)
+                        require(s.split_count()==0 and (x,y) in s.cards(split=True, at=(x,y))
                                 and s.score("lock",x+106,y+103)<.73, "卡片变化或有锁")
                     self.stable(verify)
                     baseline = self.screen()
@@ -1216,4 +1254,7 @@ class FlashTask(MyBaseTask):
         finally:
             self._checkpoint = None
             if self.book is not None:
-                self.log_info(self.book.report())
+                try:
+                    self.log_info(self.book.report())
+                except OSError:
+                    self.log_warning("缺色清单未能写入，请关闭占用该文件的程序并检查保存位置。")

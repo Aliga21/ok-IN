@@ -1,11 +1,49 @@
-"""给本进程的 OpenVINO CPU 动态尺寸缓存设置上限。"""
+"""限制识别占用，只复用短时间内完全相同的小图结果。"""
+from collections import OrderedDict
+from copy import copy
 import logging
+from threading import Lock
+from time import monotonic
+
+from ok.feature.Box import find_boxes_by_name
+
+
+_cache_lock = Lock()
 
 
 class MemoryBoundOcr:
     def onnx_ocr(self, box, image, match, scale_factor, threshold, lib):
-        limit_cache(self.executor.ocr_lib(lib))
-        return super().onnx_ocr(box, image, match, scale_factor, threshold, lib)
+        executor = self.executor
+        engine = executor.ocr_lib(lib)
+        limit_cache(engine)
+        if not image.size or image.nbytes > 1024 * 1024:
+            return super().onnx_ocr(box, image, match, scale_factor, threshold, lib)
+
+        # 先读本次画面。即使对象被原地重用，也须逐字节相同才能命中。
+        origin = (box.x, box.y) if box is not None else None
+        options = executor.config.get('ocr')
+        simplify = isinstance(options, dict) and bool(options.get('auto_simplify'))
+        key = (origin, image.shape, image.dtype, scale_factor, threshold, lib, executor.locale.name(), simplify)
+        pixels = image.tobytes() if image.flags.c_contiguous else image.copy(order='C').tobytes()
+        with _cache_lock:
+            cache = vars(engine).setdefault('_ok_in_recent', OrderedDict())
+            entry = cache.get(key)
+        if entry is not None:
+            stamp, previous, boxes, translation, fixes = entry
+            if (monotonic() - stamp < 2 and previous == pixels
+                    and translation is executor.ocr_po_translation and fixes == executor.text_fix):
+                result = [copy(b) for b in boxes]
+                selected = result if match is None else find_boxes_by_name(result, match)
+                return selected, result
+        selected, result = super().onnx_ocr(box, image, match, scale_factor, threshold, lib)
+        entry = (monotonic(), pixels, [copy(b) for b in result],
+                 executor.ocr_po_translation, executor.text_fix.copy())
+        with _cache_lock:
+            cache[key] = entry
+            cache.move_to_end(key)
+            if len(cache) > 8:
+                cache.popitem(last=False)
+        return selected, result
 
 
 def limit_cache(engine):

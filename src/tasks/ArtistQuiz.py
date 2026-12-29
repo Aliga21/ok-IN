@@ -6,6 +6,8 @@ import unicodedata
 import cv2
 import numpy as np
 
+from src.tasks.GameFrame import resize_bgr
+
 
 # 关键词只用于区分题型。每个答案必须能唯一对应到本次题面上的选项。
 RULES = (
@@ -74,7 +76,9 @@ def answers(question, choices):
             matches.append((f'^{2*count - feet//2}只$',))
     if '井' in question and (m := re.search(r'(\d+)(?:米|深).*?天.*?(\d+)米?.*?晚.*?(\d+)', question)):
         depth, up, down = map(int, m.groups())
-        if depth >= up > down:
+        if 0 < depth <= up:
+            matches.append(('^第1天$',))
+        elif depth > up > down:
             matches.append((f'^第{1 + math.ceil((depth-up)/(up-down))}天$',))
     if '搭配' in question and (m := re.search(r'(\d+)件上衣(\d+)条下装(\d+)顶帽', question)):
         matches.append((f'^{math.prod(map(int, m.groups()))}套$',))
@@ -90,7 +94,7 @@ def answers(question, choices):
 
 
 def choice_locations(frame):
-    image = cv2.resize(frame, (905, 509), interpolation=cv2.INTER_AREA)
+    image = resize_bgr(frame)
     gold = cv2.inRange(image, (75, 112, 181), (174, 204, 251))
     options = []
     for column, (left, right) in enumerate(((131, 174), (471, 509))):
@@ -109,7 +113,7 @@ def choice_locations(frame):
 
 
 def _chosen(frame, options):
-    image = cv2.resize(frame, (905, 509), interpolation=cv2.INTER_AREA)
+    image = resize_bgr(frame)
     active = []
     for i, (col, y) in enumerate(options):
         x = 364 + col*336

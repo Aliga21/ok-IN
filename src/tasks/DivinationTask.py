@@ -2,11 +2,10 @@
 import re
 from time import monotonic
 
-import cv2
-
+from src.tasks.GameFrame import resize_bgr
 from src.tasks.DivinationCards import center, choose, read_cards
 from src.tasks.GameKeys import world_menu_available
-from src.tasks.MyBaseTask import MyBaseTask
+from src.tasks.MyBaseTask import EventTask
 
 
 START = re.compile('轻触水晶球开启占卜')
@@ -19,23 +18,16 @@ SKILLS = {'column': (288, '竖排|纵排|所在列|竖列|纵列'), 'row': (440,
 
 
 def available_skills(frame):
-    image = cv2.resize(frame, (1430, 804), interpolation=cv2.INTER_AREA)
+    image = resize_bgr(frame, (1430, 804))
     return [name for name, (y, _) in SKILLS.items()
             if (image[y-42:y+42, 1120:1202, 2] > 198).mean() > .035]
 
 
-class DivinationTask(MyBaseTask):
-    version_group = '3.0 版本任务'
-
+class DivinationTask(EventTask):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.name = 'True Divination'
         self.description = '走到希比娅旁看到“对话”时开始，也可在水晶球或牌面启动。自动占卜一局，停在结算页。'
-
-    def _stop(self, message):
-        self.info_set('当前步骤', '未完成')
-        self.info_set('提示', message)
-        self.log_warning(message)
 
     def _left(self):
         text = self.ocr(.39, .045, .632, .128, match=LEFT)

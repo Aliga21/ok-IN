@@ -1,6 +1,7 @@
 """奇想手账的只读统计。只保留工具页展示所需的字段。"""
 from collections import Counter, defaultdict
 from dataclasses import dataclass
+from itertools import islice
 from datetime import datetime, timedelta, timezone
 import json
 
@@ -140,8 +141,13 @@ def _pulls(value):
                 continue
             key = pool, serial+1
             interval = number(row.get({4: 'times_from_last_four_stars', 5: 'times_from_last_five_stars'}.get(rarity)))
-            if key in unique and unique[key][:2] != (rarity, item):
-                excluded.add(key)
+            previous = unique.get(key)
+            if previous:
+                if previous[:2] != (rarity, item):
+                    excluded.add(key)
+                    continue
+                if interval is None:
+                    continue
             unique[key] = (rarity, item, interval+1 if interval is not None else None)
     pools = defaultdict(list)
     last_crown = {}
@@ -210,13 +216,13 @@ def _sparkles(data, catalog):
         return []
     collected = {(number(v.get('magic_ball_id')), number(v.get('magic_ball_color')))
                  for v in records(data.get('magic_ball_list'))}
-    groups = defaultdict(dict)
+    groups = defaultdict(lambda: defaultdict(set))
     for item in records(catalog.get('magic_ball_item_list')):
         key, part = number(item.get('suit_flag')), number(item.get('flag'))
         if not key or not part:
             continue
         colors = {number(c.get('flag')) for c in records(item.get('color_icons'))} - {None}
-        groups[key][number(item.get('position_type'))] = {(part, color) for color in colors}
+        groups[key][number(item.get('position_type'))].update((part, color) for color in colors)
     rows = []
     for suit in records(catalog.get('magic_ball_suit_list')):
         parts = groups.get(number(suit.get('flag')))
@@ -246,7 +252,7 @@ def overview(gm, data):
     add('日程', '手账更新时间（北京时间）', _time(number(gm.get('timestamp'))))
     add('日程', '活跃能量', number(gm.get('energy')), 350)
     add('日程', '朝夕心愿', number(gm.get('daily_task')), 500)
-    for i, entry in enumerate(list(records(gm.get('dispatch')))[:4], 1):
+    for i, entry in enumerate(islice(records(gm.get('dispatch')), 4), 1):
         start = number(entry.get('start_time'))
         hours = {1: 4, 2: 8, 3: 12, 4: 20}.get(number(entry.get('spend_time')))
         if start and hours:
@@ -287,8 +293,9 @@ def report(book, catalog):
     names, parts, outfits = _wardrobe(data, gm, catalog, pulls)
     sparkles, metrics = _sparkles(data, catalog), overview(gm, data)
     total = number(gm.get('draw_num'))
-    if not (pulls or metrics or total is not None or sparkles or data.get('suit_list') or gm.get('clothes')
-            or any(row[-1] for row in outfits)):
+    if not (pulls or metrics or total is not None or sparkles or any(row[-1] for row in outfits)
+            or any(number(v) for v in sequence(data.get('suit_list')))
+            or any(number(v.get('item_id')) for v in records(gm.get('clothes')))):
         raise ValueError('手账没有有效数据')
     if not (pulls or any(isinstance(data.get(key), list) for key in ('suit_list', 'cloth_random_box_list'))
             or isinstance(gm.get('clothes'), list)):

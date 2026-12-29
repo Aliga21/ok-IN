@@ -3,7 +3,7 @@ import re
 
 from src.tasks import MaterialEscalation as materials
 from src.tasks.BlessingRecovery import OVERFLOW
-from src.tasks.DailyActivities import BLESSING_REALM, ENERGY, REWARD, TITLE
+from src.tasks.DailyActivities import BLESSING_REALM, ENERGY, REWARD, TITLE, energy_amount
 
 WISH_STAGE = 'Wish Eureka Stage'
 ENERGY_STAGE = 'Energy Eureka Stage'
@@ -64,11 +64,12 @@ def signature(rows):
 def candidates(task, key):
     """连续两次滚动都不再移动才能确定末尾。按页重读，避免使用已滚出画面的条目。"""
     mode = task.config.get(key, AUTO)
-    target = task.config.get(key + ' Name', '').strip()
+    target = task.config.get(key + ' Name', '')
     index = task.config.get(key + ' Index', 1)
-    if mode == BY_NAME and target and not stage_name(target):
-        target += '试炼'
-    if (mode not in (AUTO, BY_NAME, BY_INDEX) or (mode == BY_NAME and not stage_name(target))
+    if mode == BY_NAME:
+        target = target.strip() if isinstance(target, str) else ''
+        target = stage_name(target) or stage_name(target + '试炼')
+    if (mode not in (AUTO, BY_NAME, BY_INDEX) or (mode == BY_NAME and not target)
             or (mode == BY_INDEX and (type(index) is not int or not 1 <= index <= 99))):
         task.log_warning('请检查祝福闪光关卡设置，本次已跳过。')
         return
@@ -97,7 +98,7 @@ def candidates(task, key):
             seen.add(name)
             if mode == BY_INDEX and len(seen) != index:
                 continue
-            if mode == BY_NAME and name != stage_name(target):
+            if mode == BY_NAME and name != target:
                 continue
             if not task.ocr(*TITLE, match=BLESSING_REALM):
                 return
@@ -123,9 +124,7 @@ def selected(task, name):
 
 
 def energy(task):
-    boxes = task.ocr(.865, .012, .997, .095, match=ENERGY)
-    match = ENERGY.fullmatch(boxes[0].name) if len(boxes) == 1 else None
-    return int(match[1]) if match and int(match[1]) <= 350 else None
+    return energy_amount(task.ocr(.865, .012, .997, .095, match=ENERGY))
 
 
 def open_quick(task, name):

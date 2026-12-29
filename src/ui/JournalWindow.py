@@ -1,13 +1,18 @@
 """独立的临时手账窗口。只接收官网在当前页自行加载的手账及公开目录。"""
 import base64
 import json
+import os
+import sys
+from threading import Thread
 
-from PySide6.QtCore import QTimer, QUrl, Qt, Signal
-from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
+from PySide6.QtCore import QObject, QTimer, QUrl, Qt, Signal, Slot
+from PySide6.QtNetwork import QNetworkAccessManager
+from PySide6.QtWidgets import QApplication, QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
 from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile, QWebEngineScript, QWebEngineSettings
 from PySide6.QtWebEngineWidgets import QWebEngineView
 
-from src.journal import unpack_snapshot
+from src.journal import report, unpack_snapshot
+from src.ui.JournalProcess import LIMIT, PREFIX, public_catalog
 
 
 URL = 'https://myl.nuanpaper.com/tools/journal'
@@ -82,7 +87,7 @@ def session(parent):
 
 
 class JournalWindow(QDialog):
-    received = Signal(object, object)
+    received = Signal(object)
 
     def __init__(self, profile, parent=None):
         super().__init__(parent)
@@ -90,6 +95,8 @@ class JournalWindow(QDialog):
         self.setAttribute(Qt.WA_DeleteOnClose)
         self.resize(1040, 770)
         self._reading = self._done = False
+        self._sending = self._saved = False
+        self._network = QNetworkAccessManager(self)
         self._book = self._catalog = None
         self._version = 0
         layout = QVBoxLayout(self)
@@ -97,12 +104,12 @@ class JournalWindow(QDialog):
         self.hint = QLabel('请在官方页面登录，手账加载后会自动同步到工具。')
         self.hint.setWordWrap(True)
         bar.addWidget(self.hint, 1)
-        reload_button = QPushButton('重新加载手账')
-        reload_button.clicked.connect(self.load)
-        bar.addWidget(reload_button)
-        cancel = QPushButton('取消')
-        cancel.clicked.connect(self.reject)
-        bar.addWidget(cancel)
+        self.reload_button = QPushButton('重新加载手账')
+        self.reload_button.clicked.connect(self.load)
+        bar.addWidget(self.reload_button)
+        self.back = QPushButton('取消')
+        self.back.clicked.connect(self.reject)
+        bar.addWidget(self.back)
         layout.addLayout(bar)
         self.view = QWebEngineView(self)
         self.view.setContextMenuPolicy(Qt.NoContextMenu)
@@ -126,6 +133,7 @@ class JournalWindow(QDialog):
         self.timer.timeout.connect(self._read)
         self.page.loadStarted.connect(self._reset)
         self.page.loadFinished.connect(self._loaded)
+        self.page.renderProcessTerminated.connect(self._page_exit)
         self.finished.connect(self._shutdown)
         self.load()
 
@@ -139,8 +147,14 @@ class JournalWindow(QDialog):
         self._reading = False
         self.timer.stop()
 
+    def _page_exit(self, status, code):
+        if self._done or self._saved or self._sending:
+            return
+        self._reset()
+        self.hint.setText(f'网页已停止运行（{code}）。请点「重新加载手账」重试。')
+
     def _loaded(self, ok):
-        if self._done:
+        if self._done or self._saved or self._sending:
             return
         if not ok or not official(self.page.url()):
             self.hint.setText('手账页面未能打开，请检查网络后重新加载。')
@@ -151,7 +165,7 @@ class JournalWindow(QDialog):
         QTimer.singleShot(35000, self, lambda: self._check_waiting(version))
 
     def _check_waiting(self, version):
-        if not self._done and version == self._version and not self._book and self.page.url().path().rstrip('/') == '/tools/journal':
+        if not (self._done or self._saved or self._sending) and version == self._version and not self._book and self.page.url().path().rstrip('/') == '/tools/journal':
             self.hint.setText('还没有收到手账。若官网已经显示角色数据，请点「重新加载手账」。')
 
     def _shutdown(self):
@@ -164,7 +178,11 @@ class JournalWindow(QDialog):
             return
         self._reading = True
         current = self._version
-        self.page.runJavaScript(READ, lambda value: self._read_done(current, value))
+        # 页面销毁期间也可能收到回调。回调本身不访问网页，也不销毁 Qt 对象。
+        def ready(value):
+            if not self._done and current == self._version:
+                QTimer.singleShot(0, self, lambda: self._read_done(current, value))
+        self.page.runJavaScript(READ, ready)
 
     def _read_done(self, current, value):
         if self._done or current != self._version:
@@ -199,8 +217,122 @@ class JournalWindow(QDialog):
             self.hint.setText('这次未能读完手账，请确认官网已有数据后重新加载。')
 
     def _deliver(self, current):
-        if self._done or current != self._version or not self._book or not official(self.page.url()):
+        if self._done or self._sending or self._saved or current != self._version or not self._book or not official(self.page.url()):
             return
         self.timer.stop()
-        self.received.emit(self._book, self._catalog)
-        self.accept()
+        self._sending = True
+        self.reload_button.setEnabled(False)
+        self.back.setEnabled(False)
+        self.view.setEnabled(False)
+        book, self._book = self._book, None
+        if self._catalog and self._catalog.get('list'):
+            self._summarize(book, self._catalog)
+        else:
+            public_catalog(self._network, lambda _, index: self._summarize(book, index))
+
+    def _summarize(self, book, catalog):
+        if self._done:
+            return
+        try:
+            result = report(book, catalog)
+        except (TypeError, ValueError, OverflowError, RecursionError):
+            self.confirm(False)
+            return
+        self.hint.setText('正在将统计结果送回工具页…')
+        self.received.emit(result)
+
+    def confirm(self, saved):
+        if self._done or not self._sending:
+            return
+        self._sending = False
+        self._saved = saved
+        self.back.setEnabled(True)
+        if saved:
+            self.hint.setText('手账已同步。点「返回工具」查看统计结果。')
+            self.reload_button.hide()
+            self.back.setText('返回工具')
+            self.back.setDefault(True)
+            self.back.setFocus()
+        else:
+            self.hint.setText('这次未能同步，请确认官网有数据后重新加载。')
+            self.reload_button.setEnabled(True)
+            self.view.setEnabled(True)
+
+
+def _send(message):
+    sys.stdout.buffer.write(PREFIX + message + b'\n')
+    sys.stdout.buffer.flush()
+
+
+class SessionController(QObject):
+    command = Signal(bytes)
+
+    def __init__(self, app):
+        super().__init__(app)
+        self.window = None
+        self.profile = session(self)
+        self.command.connect(self.handle, Qt.QueuedConnection)
+
+    def listen(self):
+        # 主程序关闭时标准输入收到 EOF，手账和临时登录状态一起退出。
+        buffer = b''
+        try:
+            while part := os.read(sys.stdin.fileno(), 512):
+                buffer += part
+                while b'\n' in buffer:
+                    line, buffer = buffer.split(b'\n', 1)
+                    self.command.emit(line.strip())
+        except (OSError, ValueError):
+            pass
+        self.command.emit(b'quit')
+
+    @Slot(bytes)
+    def handle(self, line):
+        if line == b'quit':
+            if self.window:
+                self.window.reject()
+            QTimer.singleShot(0, QApplication.instance().quit)
+        elif line == b'show':
+            self.open()
+        elif self.window and line in (b'saved', b'failed'):
+            self.window.confirm(line == b'saved')
+
+    def open(self):
+        if not self.window:
+            self.window = JournalWindow(self.profile)
+            self.window.received.connect(self.publish)
+            self.window.finished.connect(self.closed)
+        self.window.showNormal()
+        self.window.raise_()
+        self.window.activateWindow()
+        _send(b'open')
+
+    def publish(self, result):
+        # 管道只传展示用的汇总，不传原始手账、账号或任何浏览器数据。
+        try:
+            payload = json.dumps(vars(result), ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+        except (TypeError, ValueError):
+            self.window.confirm(False)
+            return
+        if len(payload) + 128 > LIMIT:
+            self.window.confirm(False)
+            return
+        _send(b'result ' + payload)
+
+    def closed(self, _):
+        saved = self.window._saved
+        self.window = None
+        _send(b'back' if saved else b'cancel')
+
+
+if __name__ == '__main__':
+    # 浏览器先于 QApplication 初始化，独立使用软件渲染，不影响游戏和主窗口。
+    os.environ['QTWEBENGINE_CHROMIUM_FLAGS'] = '--disable-gpu'
+    os.environ['QT_QUICK_BACKEND'] = 'software'
+    QApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
+    app = QApplication([sys.argv[0]])
+    app.setQuitOnLastWindowClosed(False)
+    controller = SessionController(app)
+    Thread(target=controller.listen, daemon=True).start()
+    QTimer.singleShot(0, controller.open)
+    sys.exit(app.exec())

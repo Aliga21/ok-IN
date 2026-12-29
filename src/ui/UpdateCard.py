@@ -21,7 +21,7 @@ def tr(text):
 class UpdateCard(SettingCard):
     checked = Signal(str, bool)
     progress = Signal(int, int)
-    downloaded = Signal(str, str)
+    downloaded = Signal(str, str, object)
 
     def __init__(self, window):
         self.current = window.config["version"]
@@ -100,26 +100,33 @@ class UpdateCard(SettingCard):
                 self.busy() or self.main.basic_global_config.get("Auto Start Game When App Starts"))):
             return
         self.check_button.setEnabled(False)
+        self.update_button.setEnabled(False)
         self.setContent(tr("正在检查更新…"))
 
         def fetch():
             try:
                 version = latest_version()
-            except requests.RequestException:
+            except (requests.RequestException, OSError, ValueError, UpdateError):
                 version = None
             try:
                 self.checked.emit(version or "", automatic)
             except RuntimeError:
                 pass  # The user closed the window while the request was in flight.
 
-        Thread(target=fetch, name="ReleaseCheck", daemon=True).start()
+        try:
+            Thread(target=fetch, name="ReleaseCheck", daemon=True).start()
+        except RuntimeError:
+            self.show_result("", automatic)
 
     def show_result(self, version, automatic):
         self.check_button.setEnabled(True)
-        if not version:
+        self.update_button.setEnabled(True)
+        try:
+            latest, current = version_number(version), version_number(self.current)
+        except UpdateError:
             self.setContent(tr("无法检查更新，请检查网络后重试。"))
             return
-        newer = version_number(version) > version_number(self.current)
+        newer = latest > current
         self.new_version = version if newer else None
         self.badge.setVisible(newer)
         self.update_button.setVisible(newer)
@@ -127,7 +134,7 @@ class UpdateCard(SettingCard):
         if self.toast:
             self.toast.close()
         if not newer:
-            self.setContent(tr("已是最新版本") if version_number(version) == version_number(self.current)
+            self.setContent(tr("已是最新版本") if latest == current
                             else tr("当前版本高于最新正式版 v{version}").format(version=version))
             return
         self.setContent(tr("发现新版本 v{version}，更新后会自动重启助手。").format(version=version))
@@ -157,7 +164,7 @@ class UpdateCard(SettingCard):
             self.update_button.setEnabled(False)
             self.setContent(tr("正在取消下载…"))
             return
-        if not self.new_version:
+        if not self.new_version or not self.check_button.isEnabled():
             return
         if self.toast:
             self.toast.close()
@@ -185,8 +192,11 @@ class UpdateCard(SettingCard):
         self._show_bar(True)
 
         def fetch():
+            verified = None
             try:
-                download_release(self.current, version, self.progress.emit, self.cancel)
+                path = download_release(self.current, version, self.progress.emit, self.cancel)
+                if path is not None:
+                    verified = path.stat()
                 message = ""
             except UpdateError as error:
                 message = str(error)
@@ -197,14 +207,17 @@ class UpdateCard(SettingCard):
             except Exception:
                 message = tr("下载失败，请稍后重试。")
             try:
-                self.downloaded.emit(version, message)
+                self.downloaded.emit(version, message, verified)
             except RuntimeError:
                 pass
 
-        Thread(target=fetch, name="ReleaseDownload", daemon=True).start()
+        try:
+            Thread(target=fetch, name="ReleaseDownload", daemon=True).start()
+        except RuntimeError:
+            self.finish_download(version, tr("下载失败，请稍后重试。"), None)
 
     def show_progress(self, received, total):
-        if self.cancel.is_set():
+        if self.cancel.is_set() or not self.downloading:
             return
         size = f"{received // 1048576} MB"
         if total:
@@ -215,7 +228,7 @@ class UpdateCard(SettingCard):
             self.bar.setRange(0, 0)
         self.setContent(f"{tr('正在下载')} {size}")
 
-    def finish_download(self, version, message):
+    def finish_download(self, version, message, verified):
         self.downloading = False
         self._show_bar(False)
         self.bar.setRange(0, 100)
@@ -223,7 +236,7 @@ class UpdateCard(SettingCard):
         self.check_button.setEnabled(True)
         self.update_button.setEnabled(True)
         self.update_button.setText(tr("更新"))
-        if self.cancel.is_set():
+        if self.cancel.is_set() or (verified is None and not message):
             self.setContent(tr("已取消下载。"))
         elif message:
             self.setContent(message)
@@ -233,8 +246,11 @@ class UpdateCard(SettingCard):
             self.setContent(tr("已下载。请停止任务后再点更新。"))
         else:
             try:
-                start_installer(version)
-            except (UpdateError, OSError):
+                start_installer(version, verified=verified)
+            except UpdateError as error:
+                self.setContent(str(error))
+                return
+            except OSError:
                 self.setContent(tr("安装包未能启动，请重试。"))
                 return
             self.setContent(tr("正在安装，完成后将自动重启助手。"))

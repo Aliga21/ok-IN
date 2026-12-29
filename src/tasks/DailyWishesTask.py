@@ -4,8 +4,8 @@ from pathlib import Path  # 根据项目路径加载月卡识别图。
 
 import cv2  # 识别朝夕心愿右侧的圆形奖励图标。
 
-from src.tasks.DailyActivities import DailyActivities, MAP, TITLE, WORLD
-from src.tasks.LoginTask import LoginTask  # 复用现有的进服输入方式。
+from src.tasks.DailyActivities import CALENDAR as CALENDAR_TITLE, DailyActivities, MAP, PEAR_PAL, TITLE
+from src.tasks.LoginTask import LOGIN_TEXT, LoginTask  # 复用现有的进服输入方式。
 from src.tasks import MaterialEscalation as escalation
 from src.tasks import BlessingTrial as blessing
 from src.tasks.DailyMail import claim_mail
@@ -13,29 +13,28 @@ from src.tasks.GameKeys import world_menu_available
 from src.tasks.MyBaseTask import MyBaseTask  # 使用项目的一次性任务基类。
 
 
-LOGIN_TEXT = ["点击进入游戏", "Tap to Enter Game", "Click to Enter Game"]  # 匹配已登录角色的进服入口。
-CALENDAR_TITLE = ["奇想日历", "Whim Calendar"]  # 匹配日历页标题。
 DETAIL_TITLE = ["每日灵感", "Daily Inspiration"]  # 匹配包含两个日常标签的实机页面。
-PEAR_PAL = ["美鸭梨", "Pear-Pal"]  # 匹配 Esc 菜单的标题。
 DIG_TITLE = ["美鸭梨挖掘", "Dig, Pear-Pal!"]  # 匹配游戏中的挖掘入口和页面标题。
 DIG_RESULTS = ["挖掘产出", "Digging Results"]  # 匹配实机收获结算弹窗。
 DIG_HARVEST = ["一键收获", "键收获", "Harvest All"]  # 兼容实机 OCR 漏读“一”。
 DIG_REPEAT = ["再次挖掘", "Dig Again"]  # 复用游戏提供的原队列续挖操作。
-DIG_QUEUE = re.compile(r"(\d+)\s*[/／]\s*(\d+)")  # 从队列文字中读取占用格数和上限。
+DIG_QUEUE = re.compile(r"(?<![\d.+−-])(\d+)\s*[/／]\s*(\d+)(?![\d.])")  # 从队列文字中读取占用格数和上限。
 JOURNEY_TITLE = ["奇迹之旅", "Mira Journey"]  # 匹配 J 打开的通行证标题。
 JOURNEY_CLAIM = ["一键领取", "键领取", "Claim All"]  # 兼容实机 OCR 漏读“一”。
 JOURNEY_REWARD_POPUP = ["恭喜获得", "Rewards Obtained", "Rewards Received"]  # 识别等级奖励结算弹窗。
 WEEKLY_TASKS = ["本周任务", "Weekly Tasks"]  # 匹配旅行任务的周任务页签。
 SEASON_TASKS = ["本期任务", "Season Tasks", "Seasonal Tasks"]  # 匹配旅行任务的本期页签。
 SCORE = re.compile(r"^([0-5]00|0)/500$")  # 只接受游戏实际使用的积分档位。
-PHOTO_WISH = re.compile(r"(?:0/1.{0,4}(?:张)?照片|(?:take|capture).*0/1.*photo)", re.I)  # 识别尚未完成的单张拍照心愿。
+UNFINISHED = r"(?<!\d)0\s*[/／]\s*1(?!\d)"
+PHOTO_WISH = re.compile(rf"{UNFINISHED}.{{0,4}}(?:张)?照片|(?:take|capture).*{UNFINISHED}.*photo", re.I)
+BLESSING_WISH = re.compile(rf"祝福闪光.*{UNFINISHED}.*次")
 CONTINUE = re.compile(r"空白(?:区域|处).*继续|(?:blank|empty).*continue", re.I)  # 匹配明确的继续提示。
 MONTHLY_REWARD = re.compile(r"闪闪宝藏罐已开启|满月回馈剩[余餘]|shining treasure jar.*open", re.I)  # 实机奖励页的专属文字。
 MONTHLY_INTRO_IMAGE = Path(__file__).resolve().parents[2] / "assets" / "monthly_gift_intro.png"  # 裁自实机第一屏的睡鸭面部。
 STAR_BELL_TASK = re.compile(r"召唤摇铃|流转之枢|summon.*bell", re.I)  # 匹配当天的召唤摇铃任务。
 STAR_PLACE_TASK = re.compile(r"放置.{0,16}摆饰|place.*(?:decoration|ornament)", re.I)  # 匹配当天的放置摆饰任务。
 STAR_LIKE_TASK = re.compile(r"星绘图册.{0,24}点赞|like.*lookbook|lookbook.*like", re.I)  # 匹配当天的图册点赞任务。
-STAR_UNFINISHED = re.compile(r"(?:^|[^\d])0\s*[/／]\s*1(?:[^\d]|$)")  # 仅处理游戏标为 0/1 的支线。
+STAR_UNFINISHED = re.compile(UNFINISHED)
 STAR_DETAIL_SCORE = re.compile(r"^[1-5]00$")  # 详情右侧显示刷新后的当前积分。
 CAMERA_TITLE = re.compile(r"大喵相机|相机.*模式|Momo.*Camera|Photo Mode", re.I)
 PHOTO_PREVIEW = re.compile(r"编辑照片|趣拼辑报|留影|Edit Photo|Save Photo", re.I)
@@ -272,7 +271,7 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
                     return False
         previous = self._pear_pal_dig_queue()  # 读取收获后仍在挖掘的队列数量。
         actions = self.wait_ocr(0.49, 0.68, 0.68, 0.82, match=DIG_REPEAT, time_out=4)  # 只识别结算弹窗的再次挖掘按钮。
-        if previous is None or not actions:  # 需要明确的续挖按钮和作为基线的队列数量。
+        if not previous or previous[0] >= previous[1] or len(actions or []) != 1:  # 需要明确的续挖按钮和作为基线的队列数量。
             self.log_warning("未确认美鸭梨再次挖掘的按钮或队列数量。")  # 保留收获结算供核对。
             return False  # 不选择新的挖掘项目。
         target = expected if expected is not None and expected > previous[0] else previous[0] + 1  # 缺少收获前数量时至少确认新增一项。
@@ -285,12 +284,13 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
         self.log_info(f"美鸭梨挖掘已收获并续挖，队列 {resumed[0]}/{resumed[1]}。")  # 记录队列验证结果。
         return self._leave_pear_pal_digging()  # 返回世界并继续通行证。
 
-    def _pear_pal_dig_queue(self):  # 读取队列占用数量和上限。
-        for box in self.ocr(0.88, 0.145, 0.994, 0.215):  # 只读取挖掘页面右侧的队列标题。
-            match = DIG_QUEUE.search(box.name)  # 支持文字和数字分框。
-            if match and 0 <= int(match[1]) <= int(match[2]):  # 排除不符合队列规则的数字。
-                return int(match[1]), int(match[2])  # 保留零队列状态。
-        return None  # 无法确认队列数量。
+    def _pear_pal_dig_queue(self):
+        counts = {tuple(map(int, pair)) for box in self.ocr(.88, .145, .994, .215)
+                  for pair in DIG_QUEUE.findall(box.name)}
+        if len(counts) == 1:
+            used, total = counts.pop()
+            if total > 0 and used <= total:
+                return used, total
 
     def _leave_pear_pal_digging(self):  # 从挖掘先返回美鸭梨，再返回世界。
         self.send_key("esc", down_time=0.08, after_sleep=0.55)  # 关闭挖掘页。
@@ -417,7 +417,7 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
                     progress = self._daily_progress(page)
                 elif page is WISHES:
                     progress = self._finish_world_wishes(texts, progress)
-                elif self._finish_simple_star_tasks(score):
+                elif self._finish_simple_star_tasks(score, texts):
                     progress = self._daily_progress(page)
                 else:
                     progress = None
@@ -453,7 +453,7 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
             progress = self._daily_progress(WISHES)
             if progress is None or progress[0] == 500:
                 return progress
-        if any(re.search(r'祝福闪光.*0\s*/\s*1.*次', text) for text in texts):
+        if any(BLESSING_WISH.search(text) for text in texts):
             if not self._complete_blessing_once():
                 self.log_warning('祝福闪光快速挑战未完成，继续检查朝夕心愿。')
             if not self._recover_daily_calendar():
@@ -461,7 +461,7 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
             progress = self._daily_progress(WISHES)
         return progress
 
-    def _finish_simple_star_tasks(self, score):  # 按实际任务和积分选择能最短完成的已支持项。
+    def _finish_simple_star_tasks(self, score, tasks):
         actions = [(STAR_PLACE_TASK, self._star_place), (STAR_BELL_TASK, self._star_bell)]  # 优先尝试 200 分摆饰，再补摇铃。
         if self.config.get("Allow Lookbook Likes"):  # 用户主动开启时允许 200 分的点赞备选。
             actions.insert(0, (STAR_LIKE_TASK, self._star_like))  # 优先执行无需前往特定地图的选项。
@@ -470,8 +470,8 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
         for pattern, action in actions:  # 每个任务最多尝试一次。
             if score >= 500:  # 达到领奖门槛即停止做任务。
                 break  # 保留其余任务未做。
-            if not self._select_unfinished_star_task(pattern):  # 只执行今天确实出现的未完成目标。
-                continue  # 尝试下一项。
+            if not self._select_unfinished_star_task(pattern, tasks):
+                continue
             if not action():  # 执行经核验的任务入口与前台操作。
                 self.log_warning("这项星海任务未完成，继续检查其他任务。")
             if not self._recover_daily_calendar() or not self._open_detail(STARLIT):  # 返回详情触发服务器积分刷新。
@@ -494,15 +494,21 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
         boxes = self.ocr(0.845, 0.19, 0.891, 0.67, match=STAR_DETAIL_SCORE)
         return int(boxes[0].name) if len(boxes) == 1 else None  # 读不到时保留先前已核验分数。
 
-    def _select_unfinished_star_task(self, pattern):  # 在当天六张任务卡中定位目标。
-        for x, y in STARLIT.task_points:  # 扫描实际显示的卡片，支持任务位置变化。
-            if not self._tab_selected(STARLIT):  # 避免误操作其他页面。
-                return False  # 当前页面未核验。
-            self.click_relative(x / 1920, y / 1080, after_sleep=0.5)  # 查看卡片进度。
-            text = " ".join(box.name for box in self.ocr(STARLIT.text_left, 0.821, 0.866, 0.922, threshold=0.66))  # 读取任务说明。
-            if pattern.search(text) and STAR_UNFINISHED.search(text):  # 仅选择状态为 0/1 的任务。
-                return True  # 停留在待操作卡片。
-        return False  # 今天没有对应可做任务。
+    def _select_unfinished_star_task(self, pattern, tasks):
+        def matches(text):
+            return pattern.search(text) and STAR_UNFINISHED.search(text)
+
+        # 初读只用于定位。任务不全或位置变化时再逐张找，实际执行前重新确认。
+        preferred = [point for text, point in tasks.items() if matches(text)]
+        if not preferred and len(tasks) == len(STARLIT.task_points):
+            return False
+        for point in sorted(STARLIT.task_points, key=lambda p: p not in preferred):
+            text = self._read_card(STARLIT, point, delay=.5)
+            if text is None:
+                break
+            if matches(text):
+                return True
+        return False
 
     def _recover_daily_calendar(self):  # 从每日流程可能打开的已知菜单逐层返回。
         self._dismiss_continue()
@@ -524,10 +530,11 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
 
     def _calendar_progress(self, page):  # 读取卡片的积分或实机上替代积分的完成勾选。
         delta = (page.entrance_y - 501) / 1080  # 两张日常卡片使用相同的内部布局。
-        for box in self.ocr(0.34, 0.46 + delta, 0.47, 0.54 + delta, threshold=0.65):  # 先读取明确的数字积分。
-            match = SCORE.fullmatch(re.sub(r"\s+", "", box.name).replace("／", "/"))  # 允许 OCR 在斜杠附近插入空格。
-            if match:  # 仅接受符合档位的分数。
-                return int(match[1]), False  # 数字状态下仍可能有可领取奖励。
+        labels = self.ocr(.34, .46 + delta, .47, .54 + delta, threshold=.65)
+        scores = {int(m[1]) for box in labels
+                  if (m := SCORE.fullmatch("".join(box.name.split()).replace("／", "/")))}
+        if scores:
+            return (scores.pop(), False) if len(scores) == 1 else None
         height, width = self.frame.shape[:2]  # 将勾选区域换算为实际画面大小。
         stamp = self.frame[int(height * (0.445 + delta)):int(height * (0.524 + delta)), int(width * 0.375):int(width * 0.442)]  # 裁剪卡片右下角勾选图案。
         green = cv2.inRange(cv2.cvtColor(stamp, cv2.COLOR_BGR2HSV), (32, 75, 48), (92, 255, 225))  # 提取完成印记的绿色。
@@ -535,7 +542,7 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
             # 满分时立即打勾，奖励全部领完后右上角红点才消失。
             dot = self.frame[int(height * (.19 + delta)):int(height * (.22 + delta)),
                              int(width * .437):int(width * .454)]
-            b, g, r = cv2.split(dot)
+            b, g, r = cv2.split(dot[:, :, :3])
             pending = ((r > 210) & (b < 174) & (g < 155)).mean() > .055
             return 500, not pending
         return None  # 识别失败时由上层停止或重试。
@@ -543,14 +550,14 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
     def _calendar_location(self, include_digging=False):
         if not self.hwnd.is_foreground():
             return None
-        if include_digging:
-            if self.ocr(*TITLE, match=DIG_TITLE):
-                return "digging"
-            if self.ocr(*TITLE, match=PEAR_PAL):
-                return "pear_pal"
-        if self.ocr(*TITLE, match=CALENDAR_TITLE):
+        titles = {box.name for box in self.ocr(*TITLE)}
+        if include_digging and titles.intersection(DIG_TITLE):
+            return "digging"
+        if include_digging and titles.intersection(PEAR_PAL):
+            return "pear_pal"
+        if titles.intersection(CALENDAR_TITLE):
             return "calendar"
-        if self.ocr(*TITLE, match=DETAIL_TITLE):
+        if titles.intersection(DETAIL_TITLE):
             return "detail"
         if self._monthly_continue_hint() and (self._sees_monthly_reward() or self._sees_monthly_intro()):
             return "monthly"
@@ -639,7 +646,7 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
                 # 已领的金色对勾仍有外圈，只有待领取的白色礼盒会点亮中心。
                 cx, cy = round(x), round(y)
                 center = region[cy-15:cy+15, cx-15:cx+15]
-                if center.size == 0 or (center.min(axis=2) > 210).mean() < .23:
+                if center.size == 0 or (center[:, :, :3].min(axis=2) > 210).mean() < .23:
                     continue
                 rows[row] = ((left / width) + x / 1920, y_ref / 1080)  # 保存检测结果的相对位置。
         return rows  # 返回可领候选。
@@ -647,14 +654,19 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
     def _claim_rewards(self, page, score):  # 只在识别到详情和可领外圈时点击。
         if score == 0:  # 零分时未达到任何奖档。
             return  # 不操作奖励栏。
-        for _ in range(5):  # 最多处理五个奖励档位。
+        attempted = set()
+        for _ in range(6):  # 五档奖励各点一次，最后再核对一次。
             if not self._tab_selected(page):  # 每次点击前都确认还是指定的日常标签。
                 self.log_warning(f"奖励操作后离开了{page.name}页，未核验剩余奖励。")  # 说明核验被中断。
                 return  # 避免在弹窗或其他页面继续点击。
             ready = {row: point for row, point in self._reward_rows(page).items() if score >= (5 - row) * 100}  # 排除积分尚未达到的档位。
             if not ready:  # 没有识别到可领奖励。
                 return  # 已领取或当前没有可领档位。
+            if attempted.intersection(ready):
+                self.log_warning("点击后仍检测到同一档奖励，已停止重复点击。")
+                return
             row = min(ready)  # 每次优先处理最上方的可领图标。
+            attempted.add(row)
             self.click_relative(*ready[row], after_sleep=0.8)  # 点击识别到的奖档中心。
             self._dismiss_continue()  # 关闭明确标有继续提示的领奖弹窗。
             self.move_relative(.48, .13)
@@ -663,20 +675,23 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
                 if not self._open_calendar() or not self._open_detail(page):
                     self.log_warning(f"{page.name}领奖后未能恢复详情，奖励状态未核验。")
                     return
-            if self._tab_selected(page) and row in self._reward_rows(page):  # 检查同一奖档是否仍亮起。
-                self.log_warning("点击后仍检测到同一档奖励，已停止重复点击。")  # 报告领奖结果未核验。
-                return  # 防止反复点击同一目标。
 
-    def _read_tasks(self, page):  # 前台依次选择六个卡片并记录底部说明。
-        tasks = []  # 仅保存实际读取到的不同任务文本。
-        for index, (x, y) in enumerate(page.task_points, start=1):  # 按页面从左至右检查卡片。
-            if not self._tab_selected(page):  # 每次点击前检查仍在同一标签。
-                break  # 避免在界面改变后误点。
-            self.click_relative(x / 1920, y / 1080, after_sleep=0.65)  # 用前台点击选择卡片并等待详情动画。
-            boxes = self.ocr(page.text_left, 0.821, 0.866, 0.922, threshold=0.66)  # 只读取底部任务描述。
-            text = " ".join(box.name for box in sorted(boxes, key=lambda box: (box.y, box.x))).strip()  # 将两行说明合并为一条。
-            if text and text not in tasks:  # 点击后文字有变化才作为新条目。
-                tasks.append(text)  # 保存识别结果供拍照匹配。
+    def _read_card(self, page, point, delay=.65):
+        if not self._tab_selected(page):
+            return None
+        x, y = point
+        self.click_relative(x / 1920, y / 1080, after_sleep=delay)
+        boxes = self.ocr(page.text_left, .821, .866, .922, threshold=.66)
+        return " ".join(box.name for box in sorted(boxes, key=lambda b: (b.y, b.x))).strip()
+
+    def _read_tasks(self, page):
+        tasks = {}
+        for index, point in enumerate(page.task_points, start=1):
+            text = self._read_card(page, point)
+            if text is None:
+                break
+            if text and text not in tasks:
+                tasks[text] = point
                 self.log_info(f"{page.name} {index}/6 {text}")  # 把内容写入任务日志供巡检。
         if len(tasks) < len(page.task_points):  # 说明 OCR 未读到全部不同条目。
             self.log_warning(f"{page.name}读取到 {len(tasks)}/{len(page.task_points)} 条不同任务说明。")  # 避免误报已完整巡检。
@@ -685,7 +700,7 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
     def _use_ticket(self, page):  # 使用一张已经持有的一键完成道具。
         y = page.ticket_y / 1080  # 将实机道具中心换算为相对坐标。
         count = self.ocr(0.917, y + 0.030, 0.956, y + 0.071, match=re.compile(r"^[1-9]\d*\s*[/／]\s*1$"))  # 库存不足或识别不到时跳过。
-        if not count or not self._tab_selected(page):  # 确认道具所在标签和数量。
+        if len(count) != 1 or not self._tab_selected(page):
             return False
         self.click_relative(1798 / 1920, y, after_sleep=0.5)  # 打开道具使用弹窗。
         name = re.compile("|".join(map(re.escape, page.ticket_name)), re.I)  # OCR 可在说明句中发现道具名。
@@ -693,9 +708,11 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
             self.log_warning(f"未核验{page.ticket_name[0]}弹窗。")  # 提示道具流程未确认。
             return True  # 已打开道具入口，本次不再尝试其他任务。
         buttons = self.wait_ocr(0.27, 0.47, 0.76, 0.86, match=["使用", "确认使用", "确认", "Use", "Confirm"], time_out=3)  # 等待明确的使用动作。
-        if buttons:  # 只在弹窗按钮被识别时操作一次。
+        if buttons and len(buttons) == 1:
             self.click_box(buttons[0], after_sleep=0.9)  # 使用现有道具后等待结算。
             self._dismiss_continue()  # 处理带明确继续提示的奖励页。
+        else:
+            self.log_warning(f"未能确认{page.ticket_name[0]}的使用按钮，已跳过。")
         return True  # 是否完成由日历积分确认。
 
     def _take_photo(self):  # 使用 PC 默认相机快捷键拍一张日常照片。
@@ -716,7 +733,6 @@ class DailyWishesTask(DailyActivities, MyBaseTask):  # 在现有一次性任务�
     def _dismiss_continue(self):  # 只有出现明确的继续提示才处理覆盖层。
         for _ in range(3):
             hint = self.ocr(0.47, 0.57, 0.99, 0.99, match=CONTINUE)
-            reward = self.ocr(0.25, 0.08, 0.78, 0.40, match=JOURNEY_REWARD_POPUP)
-            if not hint or not reward:
+            if not hint or not self.ocr(0.25, 0.08, 0.78, 0.40, match=JOURNEY_REWARD_POPUP):
                 return  # 普通页面的继续文案和月卡交给各自流程。
             self.send_key("f", down_time=0.12, after_sleep=0.9)

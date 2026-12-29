@@ -4,6 +4,8 @@ from typing import NamedTuple
 import cv2
 import numpy as np
 
+from src.tasks.GameFrame import resize_bgr
+
 
 class Card(NamedTuple):
     color: int
@@ -57,7 +59,7 @@ def _sign(face):
 def read_cards(frame):
     if frame is None or frame.size == 0:
         return None
-    image = cv2.resize(frame, (1430, 804), interpolation=cv2.INTER_AREA)
+    image = resize_bgr(frame, (1430, 804))
     cards = {}
     for pos in POSITIONS:
         x, y = center(pos)

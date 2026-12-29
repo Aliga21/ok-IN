@@ -31,7 +31,7 @@ DONE_WORDS = ("已领取", "已收获", "已检查", "已领完", "已完成", "
 ISSUE_WORDS = ("未显示", "未识别", "未完成", "未核验", "未找到", "未确认", "失败", "错误",
                "无法", "暂不", "请先", "有误",
                "not found", "not verified", "not checked", "not recognized", "no claim",
-               "failed", "error", "cannot", "unable")
+               "failed", "error", "cannot", "unable", "not completed", "not claimed", "未能")
 
 
 def label(text, role):
@@ -122,8 +122,10 @@ class AtelierTab(CustomTab):
 
     def _icon(self, widget, icon, size=15, color=None):
         """记住图标的画笔参数，切换主题时按当前强调色重绘。"""
-        self._icon_specs[widget] = (icon, size, color)
-        self._paint_icon(widget, icon, size, color)
+        spec = icon, size, color
+        if self._icon_specs.get(widget) != spec:
+            self._icon_specs[widget] = spec
+            self._paint_icon(widget, *spec)
         return widget
 
     def _tile(self, icon, box=28):
@@ -515,12 +517,12 @@ class AtelierTab(CustomTab):
         text = value.lower()
         if any(word in text for word in ISSUE_WORDS):
             return "error"
-        if "未能" in text:
-            return "error"
         if "/" in text:
             left, _, right = text.partition("/")
-            if left.isdigit() and right.isdigit():
-                return "done" if int(left) >= int(right) else "pending"
+            if left.isdecimal() and right.isdecimal():
+                if int(right) <= 0 or int(left) > int(right):
+                    return "error"
+                return "done" if int(left) == int(right) else "pending"
         if any(word in text for word in DONE_WORDS):
             return "done"
         if "没有可领取的附件" in text or "挖掘中" in text or "队列空闲" in text:

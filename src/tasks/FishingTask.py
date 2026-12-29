@@ -10,9 +10,9 @@ import cv2
 import numpy as np
 import win32api
 import win32con
-import win32gui
 from ok import og
 from src.tasks.AutomaticTask import AutomaticTask
+from src.tasks.TaskControls import check_setting, focused, guard_inputs
 from ok.gui.Communicate import communicate
 from PySide6.QtWidgets import QInputDialog
 from qfluentwidgets import FluentIcon
@@ -125,7 +125,7 @@ class FishingVision:
     def marker(self, image, gray, now):
         # 黄色体力圆盘会缩成月牙。镜头跟着鱼走，用背景位移抵消镜头平移。
         mid = gray.shape[1] // 2
-        roi = image[95:270, mid-155:mid+155]
+        roi = image[95:270, mid-155:mid+155, :3]
         mask = cv2.inRange(roi, (65, 188, 223), (218, 255, 255))
         stats = cv2.connectedComponentsWithStats(mask)[2][1:]
         found = [(x+w/2, size) for x, y, w, h, size in stats
@@ -155,30 +155,59 @@ class FishingVision:
             self.direction = "A" if x > 163 else "D" if x < 147 else ""
         return self.direction, 1 - min(1., size / 68.)
 
-    def read(self, frame, reeled, now):
+    @staticmethod
+    def _patch(frame, width, dx, dy, x, y, right, bottom):
+        # 按相同的缩放比例向外补齐，保证与整屏缩放取到同一块画面。
+        h, w = frame.shape[:2]
+        l, t = x // dx * dx, y // dy * dy
+        r, b = (right + dx - 1) // dx * dx, (bottom + dy - 1) // dy * dy
+        crop = frame[t*h//405:b*h//405, l*w//width:r*w//width]
+        image = cv2.resize(crop, (r-l, b-t), interpolation=cv2.INTER_AREA)
+        return cv2.cvtColor(image[y-t:bottom-t, x-l:right-l], cv2.COLOR_BGR2GRAY)
+
+    def read(self, frame, reeled, now, *, idle=False):
+        if frame is None or frame.ndim != 3 or frame.shape[2] not in (3, 4) or not frame.size:
+            self.reset()
+            return Observation()
         h, w = frame.shape[:2]
         width = round(405 * w / h)
         if width < 400:
             return Observation()
-        image = cv2.resize(frame[:, :, :3], (width, 405), interpolation=cv2.INTER_AREA)
-        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
         m = width // 2
-        hint = gray[363:, -195:]
-        top = gray[22:57, m-100:m+100]
+        # 空闲时只检查两处提示。边界落不到整数像素或需要拉鱼时使用完整画面。
+        dx, dy = width // math.gcd(w, width), 405 // math.gcd(h, 405)
+        def full_image():
+            image = cv2.resize(frame, (width, 405), interpolation=cv2.INTER_AREA)
+            return image, cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+
+        if not reeled and dx <= 90 and dy <= 45 and h >= 405:
+            image = None
+            hint = self._patch(frame, width, dx, dy, width-195, 363, width, 405)
+        else:
+            image, gray = full_image()
+            hint = gray[363:, -195:]
 
         def match(name, area):
             scores = cv2.matchTemplate(area, self.templates[name], cv2.TM_CCOEFF_NORMED)
             _, score, _, pos = cv2.minMaxLoc(scores)
             return score, pos[0]
 
-        banner = match("banner", top)[0]
-        if match("fail", top)[0] > max(.76, banner + .05):
+        fishing = match("cancel", hint)[0] > .67
+        if idle and not fishing:
+            self.reset()
+            return Observation()
+        top = (self._patch(frame, width, dx, dy, m-125, 22, m+125, 80)
+               if image is None else gray[22:80, m-125:m+125])
+        banner = top[:35, 25:225]
+        if match("fail", banner)[0] > max(.76, match("banner", banner)[0] + .05):
             return Observation("失败")
-        if match("cancel", hint)[0] > .67:
-            fish, x = match("fish", gray[42:80, m-125:m+125])
+        if fishing:
+            fish, x = match("fish", top[20:])
             if match("pull", hint)[0] > .67:
                 if fish <= .52:
                     return Observation()
+                if image is None:
+                    image, gray = full_image()
                 key, progress = self.marker(image, gray, now)
                 return Observation("拉扯", key, progress)
             self.previous = None
@@ -282,8 +311,8 @@ class FishingTask(AutomaticTask):
             return
         self.config[key] = channels
 
-    def _observe(self, frame, reeled):
-        obs = self.vision.read(frame, reeled, time.monotonic())
+    def _observe(self, frame, reeled, *, idle=False):
+        obs = self.vision.read(frame, reeled, time.monotonic(), idle=idle)
         if obs.stage == "未知" and reeled and self._held is None:
             # 只在疑似结算时补查文字，避免在拉扯和收线过程中等待大范围识别。
             now = time.monotonic()
@@ -302,9 +331,7 @@ class FishingTask(AutomaticTask):
                 and not self.executor.exit_event.is_set())
 
     def _focused(self):
-        window = self.hwnd
-        return bool(window and window.hwnd and window.hwnd == win32gui.GetForegroundWindow()
-                    and not win32gui.IsIconic(window.hwnd))
+        return focused(self.hwnd)
 
     @staticmethod
     def _send(key, down):
@@ -371,7 +398,7 @@ class FishingTask(AutomaticTask):
             return False
         if self.vision is None:
             self.vision = FishingVision()
-        first = self._observe(frame, False)
+        first = self._observe(frame, False, idle=True)
         if first.stage not in FISHING_STAGES:
             self._wait_for_exit = False
             return False
@@ -382,10 +409,7 @@ class FishingTask(AutomaticTask):
         session = FishingRound(self.config, time.monotonic())
         session.step(first, session.started)
         self.next_result_check = 0
-        done = threading.Event()
-        guard = threading.Thread(target=self._guard, args=(done,), daemon=True)
-        guard.start()
-        try:
+        with guard_inputs(self._guard, self._end_round):
             previous = None
             last_log = 0
             last_direction = None
@@ -423,86 +447,32 @@ class FishingTask(AutomaticTask):
                     break
             self.log_info("任务停止、暂停或游戏失去焦点，已停止钓鱼。")
             return False
-        finally:
-            done.set()
+
+    def _end_round(self):
+        try:
             self._release()
-            guard.join()
+        finally:
             self.vision.reset()
 
     def validate_config(self, key, value):
-        """验证配置项合法性，返回错误字符串（中英双语）；合法返回 None。"""
-        cfg = self.config if self.config is not None else self.default_config
-
-        # 所有 OCR / 区域坐标必须在 0.0~1.0 之间
-        area_suffixes = (
-            "Area Left", "Area Top", "Area Right", "Area Bottom",
-            "OCR Area Left", "OCR Area Top", "OCR Area Right", "OCR Area Bottom",
-            "Check Area Left", "Check Area Top", "Check Area Right", "Check Area Bottom",
-        )
-        if key.endswith(area_suffixes):
-            try:
-                val = float(value)
-            except (TypeError, ValueError):
-                return "Must be a float 0.0~1.0. 必须是 0.0~1.0 之间的浮点数。"
-            if not (0.0 <= val <= 1.0):
-                return "Value must be between 0.0 and 1.0. 数值必须在 0.0 到 1.0 之间。"
-
-        # Left/Right & Top/Bottom 的配对大小关系检查
-        for suffix_pair in [
-            ("OCR Area Left", "OCR Area Right"),
-            ("OCR Area Top", "OCR Area Bottom"),
-            ("Area Left", "Area Right"),
-            ("Area Top", "Area Bottom"),
-            ("Check Area Left", "Check Area Right"),
-            ("Check Area Top", "Check Area Bottom"),
-        ]:
-            left_key, right_key = suffix_pair
-            if key == left_key:
-                rv = float(cfg.get(right_key, 1.0))
-                if float(value) >= rv:
-                    return f"Left must be < Right. 左侧必须小于右侧。"
-            if key == right_key:
-                lv = float(cfg.get(left_key, 0.0))
-                if float(value) <= lv:
-                    return f"Right must be > Left. 右侧必须大于左侧。"
-
-        # 超时时长合理性
-        if key in ("Bite Wait Timeout", "Pull Stage Timeout", "Pull No Progress Timeout",
-                    "Reel Stage Timeout", "Skip Check Interval"):
-            try:
-                val = float(value)
-            except (TypeError, ValueError):
-                return "Must be a positive number. 必须是正数。"
-            if not math.isfinite(val) or val <= 0:
-                return "Must be > 0. 必须大于 0。"
-            if key == "Bite Wait Timeout" and val > 600:
-                return "Too large (<= 600s recommended). 过大（建议 <= 600 秒）。"
-            if key == "Pull Stage Timeout" and val > 600:
-                return "Too large (<= 600s recommended). 过大（建议 <= 600 秒）。"
-
-        # 毫秒级间隔合理性
-        if key in ("Pull Key Hold Ms", "Pull Loop Interval Ms", "Right Click Interval Ms"):
-            try:
-                val = int(value)
-            except (TypeError, ValueError):
-                return "Must be an integer (ms). 必须是整数（毫秒）。"
-            if val < 0:
-                return "Must be >= 0. 必须 >= 0。"
-            if key in ("Pull Key Hold Ms", "Right Click Interval Ms") and val > 2000:
-                return "Too large (<= 2000ms). 过大（建议 <= 2000 毫秒）。"
-
-        # HSV 数组校验：必须是 3 个数字组成
         if key in HSV_CONFIG_KEYS:
-            arr = list(value) if isinstance(value, (list, tuple)) else None
-            if arr is None or len(arr) != 3:
-                return "Must be [H,S,V] list. 必须是长度为 3 的 [H,S,V] 数组。"
-            for i, v in enumerate(arr):
-                if not isinstance(v, (int, float)):
-                    return "Each element must be a number. 每个元素必须是数字。"
-                # H:0~179, S:0~255, V:0~255
-                if i == 0 and not (0 <= int(v) <= 179):
-                    return "H must be 0~179. H 分量必须在 0~179 之间。"
-                if i in (1, 2) and not (0 <= int(v) <= 255):
-                    return "S/V must be 0~255. S/V 分量必须在 0~255 之间。"
-
-        return None
+            if not isinstance(value, (tuple, list)) or len(value) != 3 or any(
+                    type(v) not in (int, float) or not 0 <= v <= limit
+                    for v, limit in zip(value, (179, 255, 255))):
+                return "请填写三个数字，范围分别为 0 到 179、0 到 255、0 到 255。"
+            return
+        if key in ("Bite Wait Timeout", "Pull Stage Timeout", "Pull No Progress Timeout",
+                   "Reel Stage Timeout", "Skip Check Interval"):
+            try:
+                val = float(value)
+            except (TypeError, ValueError, OverflowError):
+                return "请填写正数。"
+            if not math.isfinite(val) or val <= 0:
+                return "请填写正数。"
+            if key in ("Bite Wait Timeout", "Pull Stage Timeout") and val > 600:
+                return "最多等待 600 秒。"
+            return
+        return check_setting(self, key, value, {
+            "Pull Key Hold Ms": (0, 2000), "Right Click Interval Ms": (0, 2000),
+            "Pull Loop Interval Ms": (0, math.inf),
+        })

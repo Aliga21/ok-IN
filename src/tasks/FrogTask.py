@@ -4,9 +4,10 @@ import re
 import cv2
 import numpy as np
 
+from src.tasks.GameFrame import resize_bgr
 from src.tasks.GameKeys import world_menu_available
 from src.tasks.ActivityHall import close_reward, reward_visible
-from src.tasks.MyBaseTask import MyBaseTask
+from src.tasks.MyBaseTask import EventTask
 
 
 STEPS = (('w', -1, 0), ('a', 0, -1), ('s', 1, 0), ('d', 0, 1))
@@ -60,7 +61,7 @@ def frog_path(target, start, limit=60000):
 
 
 def _board(frame):
-    return cv2.resize(frame, (905, 509), interpolation=cv2.INTER_AREA)
+    return resize_bgr(frame)
 
 
 def tiles(image):
@@ -111,9 +112,7 @@ def piece_at(frame, position, marker):
     return cv2.matchTemplate(area, marker, cv2.TM_CCOEFF_NORMED).max() > .60
 
 
-class FrogTask(MyBaseTask):
-    version_group = '3.0 版本任务'
-
+class FrogTask(EventTask):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.name = 'Frog Press'
@@ -122,11 +121,6 @@ class FrogTask(MyBaseTask):
     def _ready(self):
         return self.ocr(.175, .074, .42, .159, match=re.compile('大师蛙范本')) and self.ocr(
             .66, .78, .997, .996, match=re.compile('上下移动|左右移动'))
-
-    def _stop(self, message):
-        self.info_set('当前步骤', '未完成')
-        self.info_set('提示', message)
-        self.log_warning(message)
 
     def run(self):
         self.info_set('当前步骤', '查看大师蛙范本')

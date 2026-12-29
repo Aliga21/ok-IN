@@ -240,10 +240,10 @@ msgstr ""
 "rewards."
 
 msgid "Play Music Sheet"
-msgstr ""
+msgstr "Play Music Sheet"
 
 msgid "Music Sheet"
-msgstr ""
+msgstr "Music Sheet"
 
 msgid "Performance Title"
 msgstr ""
@@ -267,16 +267,16 @@ msgid "Performance Check Interval"
 msgstr ""
 
 msgid "Time Scale"
-msgstr ""
+msgstr "Time Scale"
 
 msgid "Start Delay"
-msgstr ""
+msgstr "Start Delay"
 
 msgid "Wait Timeout"
-msgstr ""
+msgstr "Wait Timeout"
 
 msgid "MIDI Base Note"
-msgstr ""
+msgstr "MIDI Base Note"
 
 msgid "Open Sheets Folder"
 msgstr ""
@@ -288,22 +288,22 @@ msgid "Exit Performance"
 msgstr ""
 
 msgid "Auto Fishing"
-msgstr ""
+msgstr "Auto Fishing"
 
 msgid "Bite Wait Timeout"
-msgstr ""
+msgstr "Bite Wait Timeout"
 
 msgid "Pull Stage Timeout"
-msgstr ""
+msgstr "Pull Stage Timeout"
 
 msgid "Pull No Progress Timeout"
-msgstr ""
+msgstr "Pull No Progress Timeout"
 
 msgid "Reel Stage Timeout"
-msgstr ""
+msgstr "Reel Stage Timeout"
 
 msgid "Click Cooldown"
-msgstr ""
+msgstr "Click Cooldown"
 
 msgid "Wish Eureka Stage"
 msgstr "Wish Eureka Stage"
@@ -372,7 +372,7 @@ msgid "关闭后跳过试炼，素材激化仍会使用剩余体力。"
 msgstr "When off, skip the trial. Material Escalation will still use the remaining Vital Energy."
 
 msgid "Allow Lookbook Likes"
-msgstr ""
+msgstr "Allow Lookbook Likes"
 
 msgid "Manage Eurekas"
 msgstr "Manage Eurekas"
@@ -962,3 +962,84 @@ msgstr "No attachments to collect"
 
 msgid "Masquerade Rewards"
 msgstr "Masquerade Rewards"
+
+msgid "0 表示不限次数。填正整数可限制本次强化件数。金币或材料不足以升到 10 级时停止。"
+msgstr "Set a limit for this run or enter 0 for no limit. Stops when funds or materials run short of level 10."
+
+msgid "两次自动继续之间至少间隔多少秒。"
+msgstr "Minimum seconds between automatic advances."
+
+msgid "允许使用已有的每日任务完成道具。"
+msgstr "Use daily task completion items you already own."
+
+msgid "先检查挖掘并续派、领取邮件，再做朝夕心愿，满分后再做星海拾光。"
+msgstr "Collect and repeat dig sessions, claim mail, then complete Daily Wishes. Start Starlit Moments once Daily Wishes reach full points."
+
+msgid "关闭时只收集四个普通色。开启后只缺彩色也继续普通强化，受本次上限限制。两种模式都不使用臻彩材料。"
+msgstr "Off collects only the four regular colors. On continues regular upgrades for the rainbow color up to your limit. Neither mode uses special rainbow materials."
+
+msgid "只查看今天的任务进度，不做任务、不领奖。"
+msgstr "Check today's progress without doing tasks or claiming rewards."
+
+msgid "在牌桌旁出现“炼金”大师牌时开始。自动和当地居民切磋一局，结算后离开。"
+msgstr "Start when Alchemy Master Cards appears by the table. Play one round against a local resident and leave after the results."
+
+msgid "完成尚未挑战的搭配关卡，领取赛事奖励。"
+msgstr "Complete untried styling stages and claim competition rewards."
+
+msgid "导入曲谱"
+msgstr "Import MIDI"
+
+msgid "导入曲谱时的最低音，默认 60，一般不用改。"
+msgstr "Lowest note for MIDI imports. The default of 60 usually works."
+
+msgid "开启后每批最多分解 5 件未锁定的五星 10 级普通色闪光，保留彩色。从分解页启动时只分解。"
+msgstr "Dismantle up to five unlocked, level 10, five-star Eurekas in regular colors per batch. Keep all rainbow colors. Starting on the dismantling page runs only this step."
+
+msgid "开启时只记录缺色，不强化、不锁定、不分解。"
+msgstr "Record missing colors without upgrading, locking, or dismantling."
+
+msgid "打开乐谱文件夹"
+msgstr "Open sheets folder"
+
+msgid "拉鱼超过这个时间就停止本次钓鱼。"
+msgstr "Stop if pulling the fish takes longer than this."
+
+msgid "收线超过这个时间就停止本次钓鱼。"
+msgstr "Stop if reeling in takes longer than this."
+
+msgid "最多等多少秒让鱼咬钩。"
+msgstr "Maximum seconds to wait for a bite."
+
+msgid "最多等待多少秒进入弹琴页面。"
+msgstr "Maximum seconds to wait for the performance screen."
+
+msgid "每次抛竿后，自动提竿、拉鱼和收线。"
+msgstr "Hook, pull and reel in the fish after each cast."
+
+msgid "点击开始后，等待多少秒再弹琴。"
+msgstr "Seconds to wait after you click Start."
+
+msgid "自动强化缺色的五星零级闪光，锁定新颜色和所有彩色，可选自动分解。"
+msgstr "Upgrade level 0 five-star Eurekas with missing colors. Lock new colors and all rainbow pieces. Dismantling is optional."
+
+msgid "自动演奏你选择的乐谱。"
+msgstr "Play your selected sheet automatically."
+
+msgid "自动进入游戏。"
+msgstr "Enter the game automatically."
+
+msgid "调整演奏速度，1 为原速。"
+msgstr "Playback speed. Set to 1 for the original tempo."
+
+msgid "走到希比娅旁看到“对话”时开始，也可在水晶球或牌面启动。自动占卜一局，停在结算页。"
+msgstr "Start at the fortune teller's Talk prompt, the crystal ball, or the cards. Complete one reading and stop at the results."
+
+msgid "跳过剧情对话，自动关闭“空白区域继续”提示。"
+msgstr "Skip story dialogue and advance past the blank-area prompt."
+
+msgid "选择要演奏的曲子。"
+msgstr "Choose the sheet to play."
+
+msgid "鱼长时间没有拉近时停止，避免一直等待。"
+msgstr "Stop if the fish hasn't moved closer within the time limit."

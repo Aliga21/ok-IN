@@ -4,10 +4,12 @@ import re
 import cv2
 import numpy as np
 
+from src.tasks.GameFrame import resize_bgr
+
 
 def compare_photos(frame):
     """同屏左右照片同时受活动页的浮光影响，去掉边框后在同一帧中比较。"""
-    image = cv2.resize(frame, (905, 509), interpolation=cv2.INTER_AREA)
+    image = resize_bgr(frame)
     original = image[121:314, 48:442]
     adjusted = image[121:314, 481:875]
     blurred = [cv2.GaussianBlur(part, (7, 7), 2).astype(np.float32) for part in (original, adjusted)]
@@ -21,7 +23,7 @@ def compare_photos(frame):
 
 def slider_rows(frame):
     """各卷可能有一、二、三条滑杆。木纹下方的横线颜色一致，标签决定其用途。"""
-    image = cv2.resize(frame, (905, 509), interpolation=cv2.INTER_AREA)
+    image = resize_bgr(frame)
     mask = (image[340:476, 211:624].max(axis=2) < 205).mean(axis=1) > .71
     ys = np.flatnonzero(mask)
     if not len(ys):

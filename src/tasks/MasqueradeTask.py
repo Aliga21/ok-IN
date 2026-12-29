@@ -4,9 +4,10 @@ import re
 import cv2
 import numpy as np
 
+from src.tasks.GameFrame import resize_bgr
 from src.tasks.ActivityHall import close_reward, in_hall, leave_hall, reward_visible
 from src.tasks.GameKeys import world_menu_available
-from src.tasks.MyBaseTask import MyBaseTask
+from src.tasks.MyBaseTask import EventTask
 
 
 TITLE = re.compile('旅间收集')
@@ -23,28 +24,28 @@ def completed(lines):
     return len(values) == 1 and values[0][0] > 0 and values[0][0] == values[0][1]
 
 
-def _channels(frame):
-    return cv2.split(cv2.resize(frame, (905, 509), interpolation=cv2.INTER_AREA).astype(np.int16))
+def _channels(frame, rows, cols):
+    return cv2.split(resize_bgr(frame)[rows, cols].astype(np.int16))
 
 
 def selected_day(frame):
-    b, g, r = _channels(frame)
+    b, g, r = _channels(frame, slice(104,138), slice(None))
     mask = (r > 189) & (g > 149) & (b < 169) & (r > b + 43)
-    active = [d for d, x in DAYS.items() if mask[104:138, x-17:x+17].sum() > 520]
+    active = [d for d, x in DAYS.items() if mask[:, x-17:x+17].sum() > 520]
     return active[0] if len(active) == 1 else None
 
 
 def gift_row(frame):
-    b, g, r = _channels(frame)
+    b, g, r = _channels(frame, slice(None), slice(717,861))
     pink = (r-g > 48) & (r > 188) & (g < 158) & (b < 161)
     gold = (r > 95) & (g > 62) & (r > b+39)
     for y in ROWS:
-        if pink[y-15:y+15, 831:861].sum() > 26 and gold[y-11:y+11, 717:823].sum() > 1250:
+        if pink[y-15:y+15, 114:144].sum() > 26 and gold[y-11:y+11, :106].sum() > 1250:
             return y
 
 
 def prize_state(frame, x):
-    b, g, r = (channel[417:443, x-13:x+13] for channel in _channels(frame))
+    b, g, r = _channels(frame, slice(417,443), slice(x-13,x+13))
     white = (r > 207) & (g > 182) & (b > 159)
     bronze = (r > 95) & (g > 62) & (r > b+39)
     if 22 <= white.sum() <= 72 and bronze.sum() > 300:
@@ -53,18 +54,11 @@ def prize_state(frame, x):
         return 'gift'
 
 
-class MasqueradeTask(MyBaseTask):
-    version_group = '3.0 版本任务'
-
+class MasqueradeTask(EventTask):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.name = 'Masquerade Rewards'
         self.description = '在游戏主画面或活动大厅开始。自动领取盗心奇幻夜已完成的任务和影月信函奖励。'
-
-    def _stop(self, message):
-        self.info_set('当前步骤', '未完成')
-        self.info_set('提示', message)
-        self.log_warning(message)
 
     def _collection(self):
         return self.ocr(0, 0, .246, .127, match=TITLE)

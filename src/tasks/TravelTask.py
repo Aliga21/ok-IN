@@ -4,9 +4,10 @@ import re
 import cv2
 import numpy as np
 
+from src.tasks.GameFrame import resize_bgr
 from src.tasks.ActivityHall import in_hall, leave_hall, open_event
 from src.tasks.GameKeys import world_menu_available
-from src.tasks.MyBaseTask import MyBaseTask
+from src.tasks.MyBaseTask import EventTask
 
 
 EVENT = re.compile('西西亚游记')
@@ -30,7 +31,7 @@ def _has_badge(area):
 
 
 def card_status(frame, day, index):
-    image = cv2.resize(frame, (905, 509), interpolation=cv2.INTER_AREA)
+    image = resize_bgr(frame)
     x, y = CARDS[min(day, 2)][index]
     icon = image[y-19:y+15, x-19:x+19]
     if icon.mean() < 161:
@@ -46,7 +47,7 @@ def card_status(frame, day, index):
 
 
 def prize_ready(frame, points):
-    image = cv2.resize(frame, (905, 509), interpolation=cv2.INTER_AREA)
+    image = resize_bgr(frame)
     x = MILESTONES[points]
     b, g, r = cv2.split(image[419:462, x-20:x+21])
     return np.count_nonzero((r > 220) & (g > 140) & (g < 216) & (b < 149)) >= 140
@@ -59,9 +60,7 @@ def gained_cards(before, after):
     return (after-before)//100
 
 
-class TravelTask(MyBaseTask):
-    version_group = '3.0 版本任务'
-
+class TravelTask(EventTask):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.name = 'Cicia Travel'
@@ -133,11 +132,6 @@ class TravelTask(MyBaseTask):
                 return False
             self.claimed += 1
         return True
-
-    def _stop(self, reason):
-        self.info_set('当前步骤', '未完成')
-        self.info_set('提示', reason)
-        self.log_warning(reason)
 
     def run(self):
         self.collected = self.claimed = 0

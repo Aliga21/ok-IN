@@ -1,16 +1,19 @@
 """工具页的奇想手账。窗口以外只保留本次统计结果。"""
 from datetime import datetime
-import json
+from itertools import chain
 
-from PySide6.QtCore import QAbstractTableModel, QModelIndex, QSortFilterProxyModel, Qt, QUrl
-from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest
+from PySide6.QtCore import (
+    QAbstractTableModel, QItemSelection, QItemSelectionModel, QModelIndex, QSignalBlocker, Qt,
+)
+from PySide6.QtNetwork import QNetworkAccessManager
 from PySide6.QtWidgets import (
     QAbstractItemView, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QTableView, QVBoxLayout, QWidget,
 )
 from qfluentwidgets import ComboBox, LineEdit
 
-from src.journal import CATALOG_URL, MAX_SIZE, report, unpack_snapshot
+from src.journal import MAX_SIZE, report, unpack_snapshot
 from src.ui.AtelierTab import button, label
+from src.ui.JournalProcess import JournalProcess, public_catalog
 
 
 SECTIONS = (
@@ -30,16 +33,56 @@ SECTIONS = (
 class JournalModel(QAbstractTableModel):
     def __init__(self, parent):
         super().__init__(parent)
-        self.rows = ()
-        self.headers = ()
+        self.headers = self.rows = self._text = self._visible = self._matches = ()
+        self._column = -1
+        self._reverse = False
 
     def reset_rows(self, headers, rows):
+        # 每个单元格只转换一次。分隔符避免把相邻两列误当成一个字段。
+        text = ['\0'.join(map(str, row)).casefold() for row in rows]
         self.beginResetModel()
-        self.headers, self.rows = headers, rows
+        self.headers, self.rows, self._text = headers, rows, text
+        self._visible = self._matches = range(len(rows))
+        self._column = -1
         self.endResetModel()
 
+    def search(self, query):
+        query = query.strip().casefold()
+        matches = ([i for i, text in enumerate(self._text) if query in text]
+                   if query else range(len(self.rows)))
+        self.beginResetModel()
+        self._matches = matches
+        self._visible = self._ordered(matches)
+        self.endResetModel()
+
+    def _ordered(self, indices):
+        if self._column < 0:
+            return indices
+
+        def key(i):
+            value = self.rows[i][self._column]
+            # 间隔抽数混有数字和「—」，数字按大小排。
+            return isinstance(value, str), value
+
+        return sorted(indices, key=key, reverse=self._reverse)
+
+    def sort(self, column, order=Qt.AscendingOrder):
+        if column >= len(self.headers) or (column == self._column and self._reverse == (order == Qt.DescendingOrder)):
+            return
+        self._column, self._reverse = column, order == Qt.DescendingOrder
+        self.layoutAboutToBeChanged.emit()
+        old = self.persistentIndexList()
+        before = self._visible
+        self._visible = self._ordered(self._matches)
+        if old:
+            positions = {source: i for i, source in enumerate(self._visible)}
+            self.changePersistentIndexList(old, [
+                self.index(positions[before[index.row()]], index.column()) for index in old
+            ])
+        self.layoutChanged.emit()
+
     def rowCount(self, parent=QModelIndex()):
-        return 0 if parent.isValid() else len(self.rows)
+        return 0 if parent.isValid() else len(self._visible)
 
     def columnCount(self, parent=QModelIndex()):
         return 0 if parent.isValid() else len(self.headers)
@@ -49,27 +92,25 @@ class JournalModel(QAbstractTableModel):
             return self.headers[section]
 
     def data(self, index, role=Qt.DisplayRole):
-        if index.isValid() and role in (Qt.DisplayRole, Qt.ToolTipRole):
-            return self.rows[index.row()][index.column()]
-        if index.isValid() and role == Qt.TextAlignmentRole:
-            if isinstance(self.rows[index.row()][index.column()], int):
-                return Qt.AlignCenter
-
-
-class JournalFilter(QSortFilterProxyModel):
-    pool = None
-
-    def filterAcceptsRow(self, row, parent):
-        if self.pool is not None and self.sourceModel().rows[row][-1] != self.pool:
-            return False
-        return super().filterAcceptsRow(row, parent)
+        if not index.isValid() or index.row() >= len(self._visible) or index.column() >= len(self.headers):
+            return
+        value = self.rows[self._visible[index.row()]][index.column()]
+        if role in (Qt.DisplayRole, Qt.ToolTipRole):
+            return value
+        if role == Qt.TextAlignmentRole and isinstance(value, int):
+            return Qt.AlignCenter
 
 
 class JournalPanel(QFrame):
     def __init__(self):
         super().__init__()
         self.setObjectName('panel')
-        self._dialog = self._profile = self._report = self._request = None
+        self._report = self._request = None
+        self.browser = JournalProcess(self)
+        self.browser.received.connect(self._synced)
+        self.browser.opened.connect(self._opened)
+        self.browser.dismissed.connect(self._closed)
+        self.browser.failed.connect(self._browser_failed)
         self._network = QNetworkAccessManager(self)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 16, 20, 16)
@@ -118,13 +159,9 @@ class JournalPanel(QFrame):
         tools.addWidget(self.count)
         box.addLayout(tools)
         self.model = JournalModel(self)
-        self.filtered = JournalFilter(self)
-        self.filtered.setSourceModel(self.model)
-        self.filtered.setFilterCaseSensitivity(Qt.CaseInsensitive)
-        self.filtered.setFilterKeyColumn(-1)
         self.table = QTableView()
         self.table.setAccessibleName('手账统计结果')
-        self.table.setModel(self.filtered)
+        self.table.setModel(self.model)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.verticalHeader().hide()
@@ -146,39 +183,50 @@ class JournalPanel(QFrame):
         self.section.currentIndexChanged.connect(self._section)
 
     def _sync(self):
-        if self._dialog:
-            self._dialog.raise_()
-            return
-        try:
-            from src.ui.JournalWindow import JournalWindow, session
-            if self._profile is None:
-                self._profile = session(self)
-            self._dialog = JournalWindow(self._profile, self.window())
-        except (ImportError, RuntimeError, OSError):
-            self.status.setText('无法打开内置手账，请检查安装是否完整，或导入已有手账文件。')
-            return
         self.clear_button.show()
-        self._dialog.received.connect(self._receive)
-        self._dialog.finished.connect(self._closed)
-        self._dialog.open()
+        self.import_button.setEnabled(False)
+        self.status.setText('正在打开官方奇想手账…')
+        self.browser.show()
 
-    def _closed(self, result):
-        self._dialog = None
-        if not result:
-            self.status.setText('本次同步已取消。' + ('下方仍是上一次的结果。' if self._report else ''))
+    def _opened(self):
+        self.sync.setText('查看手账窗口')
+        self.status.setText('请在手账窗口完成登录。同步后点「返回工具」查看结果。')
+
+    def _closed(self, saved):
+        self.sync.setText('同步奇想手账')
+        self.import_button.setEnabled(True)
+        if not saved:
+            self._failed('本次同步已取消。')
+        else:
+            if self.window().isMinimized():
+                self.window().showNormal()
+            self.window().raise_()
+            self.window().activateWindow()
+
+    def _browser_failed(self, reason):
+        self.sync.setText('同步奇想手账')
+        self.import_button.setEnabled(True)
+        self._failed(reason)
+
+    def _synced(self, result):
+        try:
+            self._display(result, '已同步')
+        except (ValueError, OverflowError, TypeError, IndexError, RuntimeError):
+            self._failed('没有读完本次手账，请重新加载。')
+            self.browser.acknowledge(False)
+            return
+        self.browser.acknowledge(True)
 
     def _clear(self):
-        if self._dialog:
-            self._dialog.reject()
-        if self._profile:
-            self._profile.deleteLater()
-            self._profile = None
+        self.browser.stop()
+        self.sync.setText('同步奇想手账')
         if self._request:
             request, self._request = self._request, None
             request.abort()
         self._report = None
         self.model.reset_rows((), ())
         self.search.clear()
+        self.back.hide()
         self.summary.clear()
         self.results.hide()
         self.clear_button.hide()
@@ -192,58 +240,39 @@ class JournalPanel(QFrame):
             return
         try:
             with open(path, 'rb') as stream:
-                book = unpack_snapshot(stream.read(MAX_SIZE+1).removeprefix(b'\xef\xbb\xbf'))
+                book = unpack_snapshot(stream.read(MAX_SIZE+4).removeprefix(b'\xef\xbb\xbf'))
             if not isinstance(book, dict) or not ('info_from_self' in book or 'info_from_gm' in book):
                 raise ValueError()
         except (OSError, TypeError, ValueError, RecursionError, OverflowError):
             self._failed('请选择奇想手账原始数据文件。')
             return
-        self._receive(book, None, '已导入')
+        self._import_data(book)
 
-    def _receive(self, book, catalog, source='已同步'):
-        if isinstance(catalog, dict) and catalog.get('list'):
-            self._render(book, catalog, source)
-            return
+    def _import_data(self, book):
         # 单独导入的手账不含套装中文名。只下载国服公开目录，绝不上传文件或角色资料。
         self.clear_button.show()
         self.sync.setEnabled(False)
         self.import_button.setEnabled(False)
         self.status.setText('正在读取官方套装目录…')
-        request = QNetworkRequest(QUrl(CATALOG_URL))
-        request.setTransferTimeout(12000)
-        request.setHeader(QNetworkRequest.ContentTypeHeader, 'application/json')
-        request.setAttribute(QNetworkRequest.RedirectPolicyAttribute, QNetworkRequest.ManualRedirectPolicy)
-        reply = self._network.post(request, b'{"client_id":1106}')
-        self._request = reply
-
-        def done():
-            reply.deleteLater()
+        def done(reply, index):
             if self._request != reply:
                 return
             self._request = None
             self.sync.setEnabled(True)
             self.import_button.setEnabled(True)
-            index = {}
-            if not reply.error().value and 0 < reply.bytesAvailable() <= MAX_SIZE:
-                try:
-                    payload = json.loads(bytes(reply.readAll()))
-                    if isinstance(payload, dict) and isinstance(payload.get('data'), dict):
-                        index = payload['data']
-                except (ValueError, RecursionError):
-                    pass
-            self._render(book, index, source)
+            try:
+                result = report(book, index)
+            except (TypeError, ValueError, OverflowError, RecursionError):
+                self._failed('手账没有可用数据，请检查官方页面是否已同步。')
+                return
+            self._display(result, '已导入')
 
-        reply.finished.connect(done)
+        self._request = public_catalog(self._network, done)
 
     def _failed(self, message):
         self.status.setText(message + (' 下方仍是上一次的结果。' if self._report else ''))
 
-    def _render(self, book, catalog, source):
-        try:
-            result = report(book, catalog)
-        except (TypeError, ValueError, OverflowError, RecursionError):
-            self._failed('手账没有可用数据，请检查官方页面是否已同步。')
-            return
+    def _display(self, result, source):
         self._report = result
         self.summary.setText(result.summary)
         self.status.setText(f'{source} · {datetime.now():%m-%d %H:%M}  {result.notes}')
@@ -255,15 +284,18 @@ class JournalPanel(QFrame):
         else:
             self.section.setCurrentIndex(section)
 
-    def _section(self, *_):
+    def _section(self, *_, pool=None):
         if not self._report:
             return
         _, key, headers, hint = SECTIONS[self.section.currentIndex()]
-        self.back.hide()
-        self.filtered.pool = None
-        self.search.clear()
+        rows = getattr(self._report, key)
+        self.back.setVisible(pool is not None)
+        if pool is not None:
+            rows = [row for row in rows if row[-1] == pool]
+        with QSignalBlocker(self.search):
+            self.search.clear()
+        self.model.reset_rows(headers, rows)
         self.table.sortByColumn(-1, Qt.AscendingOrder)
-        self.model.reset_rows(headers, getattr(self._report, key))
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Interactive)
         self.table.resizeColumnsToContents()
         for column in range(len(headers)):
@@ -271,18 +303,49 @@ class JournalPanel(QFrame):
             self.table.setColumnWidth(column, min(295, max(width+10, 66)))
         self.table.horizontalHeader().setStretchLastSection(True)
         self.hint.setText(hint)
-        self._filter()
+        self._show_count()
 
     def _filter(self, *_):
-        self.filtered.setFilterFixedString(self.search.text().strip())
-        count = self.filtered.rowCount()
+        # 以原始记录为准，避免搜索后把同一行号的其他记录选中。
+        selection = self.table.selectionModel()
+        current = selection.currentIndex()
+        before = self.model._visible
+        selected = {src for block in selection.selection() for src in before[block.top():block.bottom()+1]}
+        self.model.search(self.search.text())
+        self._show_count()
+        visible = self.model._visible
+        select_rows = QItemSelectionModel.Select | QItemSelectionModel.Rows
+        if current.isValid():
+            source = before[current.row()]
+            try:
+                row = visible.index(source)
+            except ValueError:
+                selected.discard(source)
+            else:
+                index = self.model.index(row, current.column())
+                selection.setCurrentIndex(index, QItemSelectionModel.NoUpdate)
+                if selected == {source}:
+                    selection.select(index, select_rows)
+                    return
+        if selected:
+            # 多选时把连续的行一次恢复，避免全选后逐行通知表格。
+            keep = QItemSelection()
+            first = None
+            for i, source in enumerate(chain(visible, (None,))):
+                if first is None and source in selected:
+                    first = i
+                elif first is not None and source not in selected:
+                    keep.select(self.model.index(first, 0), self.model.index(i-1, 0))
+                    first = None
+            selection.select(keep, select_rows)
+
+    def _show_count(self):
+        count = self.model.rowCount()
         self.count.setText(f'{count} 条' if count else ('无匹配' if self.search.text() else '暂无记录'))
 
     def _open_pool(self, index):
         if self.section.currentIndex() == 0 and index.isValid():
-            pid = self.filtered.index(index.row(), self.model.columnCount()-1).data()
-            self.section.setCurrentIndex(1)
-            self.filtered.pool = pid
-            self.filtered.invalidate()
-            self.back.show()
-            self._filter()
+            pid = self.model.index(index.row(), self.model.columnCount()-1).data()
+            with QSignalBlocker(self.section):
+                self.section.setCurrentIndex(1)
+            self._section(pool=pid)

@@ -1,22 +1,9 @@
-"""
-midi_sheet_converter.py - MIDI 转无限暖暖乐谱 JSON 核心转换模块
-================================================================
-将 .mid 文件转换为 Whimbox 格式"乐谱"JSON，供 PlayMusicTask 弹奏。
-
-转换原理：
-1. 用 mido 解析 MIDI，提取音符的 note_on / note_off 事件，换算为绝对秒。
-2. 把 MIDI 音符号映射到无限暖暖演奏界面的 21 个白键（3 个八度）：
-   - 八度1 1-7 -> A S D F G H J
-   - 八度2 h1-h7 -> Q W E R T Y U
-   - 八度3（实际游戏中还有这7个）-> Z X C V B N M
-   - 白键 pitch_class = 0 2 4 5 7 9 11；黑键默认向上取整到白键
-3. 按绝对时间排序 press/release 事件，相邻时间差生成 gap 步骤。
-
-作者：AutoNikki
-"""
-
+"""将本机 MIDI 文件转成 Whimbox 格式的 21 键乐谱。"""
+from collections import Counter, defaultdict, deque
 import json
 import os
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 import time
 
 try:
@@ -24,148 +11,67 @@ try:
 except ImportError:
     mido = None
 
-# ==================== 无限暖暖琴键映射（常量） ====================
 
-# 无限暖暖演奏界面 21 个白键对应的键盘按键（低->高，共 3 个八度）
-# 参考 infinity_nikki_auto_player 的已验证映射，并补充实际游戏中的第三八度：
-#   八度1 1-7 -> A S D F G H J
-#   八度2 h1-h7 -> Q W E R T Y U
-#   八度3（实际游戏还有这7个）-> Z X C V B N M
-PIANO_KEYS = ['a', 's', 'd', 'f', 'g', 'h', 'j',
-              'q', 'w', 'e', 'r', 't', 'y', 'u',
-              'z', 'x', 'c', 'v', 'b', 'n', 'm']
-
-# MIDI pitch_class -> 白键序号（C=0, D=1, E=2, F=3, G=4, A=5, B=6）
-WHITE_PITCH_MAP = {0: 0, 2: 1, 4: 2, 5: 3, 7: 4, 9: 5, 11: 6}
-# 黑键 pitch_class -> 上方最近白键 pitch_class（半音向上取整）
-BLACK_TO_WHITE_MAP = {1: 2, 3: 4, 6: 7, 8: 9, 10: 11}
+PIANO_KEYS = 'asdfghjqwertyuzxcvbnm'
+# 黑键与其上方的白键共用一个按键。基准音也按相同方式处理。
+WHITE_INDEX = (0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6)
 
 
-def midi_note_to_white_index(note: int) -> int:
-    """将 MIDI 音符号转换为绝对白键序号
-
-    绝对白键序号 = 八度 * 7 + 该八度内白键序号。
-
-    Args:
-        note: MIDI 音符号（0-127）
-
-    Returns:
-        int: 绝对白键序号
-    """
-    octave = note // 12
-    pitch_class = note % 12
-    return octave * 7 + WHITE_PITCH_MAP[pitch_class]
+def midi_note_to_white_index(note):
+    return note // 12 * 7 + WHITE_INDEX[note % 12]
 
 
-def resolve_key(note: int, base_white_index: int, skip_black: bool):
-    """将 MIDI 音符号解析为无限暖暖琴键按键名
-
-    Args:
-        note: MIDI 音符号
-        base_white_index: 最低琴键对应的绝对白键序号
-        skip_black: True=忽略黑键；False=黑键向上取整到白键
-
-    Returns:
-        str | None: 按键名；无法映射（黑键且忽略/超出范围）时返回 None
-    """
-    pitch_class = note % 12
-    if pitch_class in BLACK_TO_WHITE_MAP:
-        if skip_black:
-            return None
-        # 黑键向上取整到最近白键
-        note = note - pitch_class + BLACK_TO_WHITE_MAP[pitch_class]
-
-    key_pos = midi_note_to_white_index(note) - base_white_index
-    # 超出 14 键范围的音符丢弃
-    if key_pos < 0 or key_pos >= len(PIANO_KEYS):
+def resolve_key(note, base_white_index, skip_black):
+    if skip_black and note % 12 in (1, 3, 6, 8, 10):
         return None
-    return PIANO_KEYS[key_pos]
+    index = midi_note_to_white_index(note) - base_white_index
+    if 0 <= index < len(PIANO_KEYS):
+        return PIANO_KEYS[index]
 
 
-def _parse_midi(midi_path: str):
-    """解析 MIDI 文件，返回音符列表（含绝对秒）
-
-    Args:
-        midi_path: MIDI 文件路径
-
-    Returns:
-        list: [(note, start_sec, duration_sec), ...]
-    """
+def _parse_midi(midi_path):
+    """按时间顺序累计变速段，保留同音重叠和文件尾尚未松开的音。"""
     mid = mido.MidiFile(midi_path)
-    ticks_per_beat = mid.ticks_per_beat
-
-    # 收集所有轨道事件，转为绝对 tick
+    if mid.ticks_per_beat <= 0:
+        raise ValueError("暂不支持这种计时方式。")
     events = []
     for track in mid.tracks:
-        abs_tick = 0
+        tick = 0
         for msg in track:
-            abs_tick += msg.time
-            if msg.type in ('note_on', 'note_off'):
-                events.append((abs_tick, msg.type, msg.note, getattr(msg, 'velocity', 0)))
-            elif msg.type == 'set_tempo':
-                events.append((abs_tick, 'set_tempo', msg.tempo, 0))
-    events.sort(key=lambda e: e[0])
+            tick += msg.time
+            if msg.type in ('note_on', 'note_off', 'set_tempo', 'end_of_track'):
+                events.append((tick, msg))
+    events.sort(key=lambda event: event[0])
 
-    # tick 转秒：分段记录 tempo 变化
-    tempo_map = [(0, 500000)]  # 默认 120 BPM
-    for abs_tick, msg_type, val, _ in events:
-        if msg_type == 'set_tempo':
-            tempo_map.append((abs_tick, val))
-
-    def tick_to_sec(abs_tick: int) -> float:
-        """把绝对 tick 转换为绝对秒（考虑 tempo 变化）
-
-        Args:
-            abs_tick: 绝对 tick
-
-        Returns:
-            float: 绝对秒
-        """
-        total_sec = 0.0
-        prev_tick = 0
-        prev_tempo = tempo_map[0][1]
-        for t_tick, t_tempo in tempo_map[1:]:
-            if t_tick > abs_tick:
-                break
-            total_sec += (t_tick - prev_tick) * prev_tempo / ticks_per_beat / 1e6
-            prev_tick = t_tick
-            prev_tempo = t_tempo
-        total_sec += (abs_tick - prev_tick) * prev_tempo / ticks_per_beat / 1e6
-        return total_sec
-
-    # 配对音符 on/off
-    note_starts = {}
+    # 只在输出时转成秒，避免多次取整造成累计误差。
+    units = mid.ticks_per_beat * 1_000_000
+    previous = elapsed = 0
+    tempo = 500000
+    active = defaultdict(deque)
     notes = []
-    for abs_tick, msg_type, note, velocity in events:
-        if msg_type == 'note_on' and velocity > 0:
-            note_starts[note] = abs_tick
-        else:
-            if note in note_starts:
-                notes.append((note, note_starts[note], abs_tick))
-                del note_starts[note]
-    # 未结束的音符用文件末尾截断
-    last_tick = events[-1][0] if events else 0
-    for note, start_tick in note_starts.items():
-        notes.append((note, start_tick, max(start_tick + 1, last_tick)))
-    notes.sort(key=lambda n: n[1])
+    for tick, msg in events:
+        elapsed += (tick - previous) * tempo
+        previous = tick
+        if msg.type == 'set_tempo':
+            tempo = msg.tempo
+        elif msg.type != 'end_of_track':
+            starts = active[msg.channel, msg.note]
+            if msg.type == 'note_on' and msg.velocity:
+                starts.append(elapsed)
+            elif starts:
+                start = starts.popleft()
+                notes.append((msg.note, start / units, (elapsed - start) / units))
+    for (_, note), starts in active.items():
+        for start in starts:
+            notes.append((note, start / units, (elapsed - start or tempo) / units))
+    return sorted(notes, key=lambda note: note[1])
 
-    # 转成秒
-    return [(note, tick_to_sec(start), tick_to_sec(end) - tick_to_sec(start))
-            for note, start, end in notes]
 
+def _build_steps(note_list, base_white_index, skip_black):
+    def millis(seconds):
+        # 消除浮点误差，保证前一个音的结束与下一个音的开始落在同一毫秒。
+        return round(round(seconds * 1000, 6))
 
-def _build_steps(note_list: list, base_white_index: int, skip_black: bool):
-    """将音符列表转换为 Whimbox 乐谱步骤序列
-
-    Args:
-        note_list: [(note, start_sec, duration_sec), ...]
-        base_white_index: 最低琴键的绝对白键序号
-        skip_black: True=忽略黑键
-
-    Returns:
-        (steps, dropped_count): 步骤列表；被丢弃的音符数
-    """
-    # 生成 press/release 事件，按绝对时间排序
     events = []
     dropped = 0
     for note, start, duration in note_list:
@@ -173,39 +79,27 @@ def _build_steps(note_list: list, base_white_index: int, skip_black: bool):
         if key is None:
             dropped += 1
             continue
-        events.append((start, True, key))               # press
-        events.append((start + duration, False, key))   # release
-    events.sort(key=lambda e: e[0])
+        events.append((millis(start), True, key))
+        events.append((millis(start + duration), False, key))
+    events.sort(key=lambda event: event[0])
 
-    # 时间差 -> gap 步骤
     steps = []
-    current_time = 0.0
-    for t, is_press, key in events:
-        gap = t - current_time
-        if gap > 0.001:
-            steps.append({"type": "gap", "duration": round(gap, 3)})
-        if is_press:
-            steps.append({"type": "keyboard", "key": key, "action": "press"})
-        else:
-            steps.append({"type": "keyboard", "key": key, "action": "release"})
-        current_time = t
+    held = Counter()
+    previous = 0
+    for ms, press, key in events:
+        held[key] += 1 if press else -1
+        if not press and held[key]:
+            continue  # 同键仍有其他声部在弹，最后一个声部结束时才松开。
+        if ms > previous:
+            steps.append({"type": "gap", "duration": (ms - previous) / 1000})
+        steps.append({"type": "keyboard", "key": key, "action": "press" if press else "release"})
+        previous = ms
     return steps, dropped
 
 
 def convert_midi_to_sheet(midi_path: str, out_path: str, base_note: int = 60,
                           skip_black: bool = False, song_name: str = None):
-    """将 MIDI 文件转换为 Whimbox 格式乐谱 JSON（核心入口）
-
-    Args:
-        midi_path: MIDI 文件路径
-        out_path: 输出 JSON 路径
-        base_note: 最低琴键对应的 MIDI 音符号（默认60=中央C）
-        skip_black: True=忽略黑键；False=黑键向上取整
-        song_name: 歌曲名（默认取 MIDI 文件名）
-
-    Returns:
-        dict: {"success": bool, "steps": int, "dropped": int, "out_path": str, "message": str}
-    """
+    """把本机 MIDI 文件转换为游戏乐谱，返回转换结果和忽略的音符数。"""
     if mido is None:
         return {"success": False, "message": "未安装 mido 库，请运行：pip install mido"}
 
@@ -218,7 +112,8 @@ def convert_midi_to_sheet(midi_path: str, out_path: str, base_note: int = 60,
     if not note_list:
         return {"success": False, "message": "MIDI 中没有有效音符"}
 
-    # 计算基准白键序号并生成步骤
+    if type(base_note) is not int or not 0 <= base_note <= 127:
+        return {"success": False, "message": "最低音应为 0 到 127 之间的整数。"}
     base_white_index = midi_note_to_white_index(base_note)
     steps, dropped = _build_steps(note_list, base_white_index, skip_black)
     if not steps:
@@ -236,12 +131,21 @@ def convert_midi_to_sheet(midi_path: str, out_path: str, base_note: int = 60,
         },
         "steps": steps,
     }
+    destination = Path(out_path)
+    temp = None
     try:
-        os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
-        with open(out_path, "w", encoding="utf-8") as f:
-            json.dump(sheet, f, ensure_ascii=False, indent=4)
-    except Exception as e:
+        if destination.resolve() == Path(midi_path).resolve():
+            return {"success": False, "message": "导出位置不能与原曲谱相同。"}
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with NamedTemporaryFile('w', encoding='utf-8', dir=destination.parent, delete=False) as f:
+            temp = Path(f.name)
+            f.write(json.dumps(sheet, ensure_ascii=False, separators=(',', ':')))
+        temp.replace(destination)
+    except (OSError, TypeError, ValueError) as e:
         return {"success": False, "message": f"写文件失败：{e}"}
+    finally:
+        if temp:
+            temp.unlink(missing_ok=True)
 
     msg = f"转换完成：{os.path.basename(out_path)}（{len(steps)} 步"
     if dropped:

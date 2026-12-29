@@ -13,7 +13,7 @@ MONSTER_REALM = re.compile(r"[魔座]物试炼幻境|Realm of the Dark", re.I)  
 HEART_TRIAL = re.compile(r"无畏心[芒茫]试炼|Fearless Heart Trial", re.I)  # 只处理指定魔物试炼。
 TRIAL_REMAINING = re.compile(r"(?:今日剩余奖励次数|rewards? remaining)[：:\s]*(\d+)\s*[/／]\s*(\d+)", re.I)  # 解析当日剩余奖励次数。
 TRIAL_SPEND = re.compile(r"消耗\s*(\d+)\s*活跃能量.{0,3}领取奖励\s*(\d+)\s*次|spend\s*(\d+)\s*vital energy.*?(\d+)\s*rewards?", re.I)  # 读取确认框实际消耗和次数。
-ENERGY = re.compile(r"^\s*(\d+)\s*[/／]\s*350\s*\+?\s*$")  # 只取能量条数字。
+ENERGY = re.compile(r"^\s*(\d{1,3})\s*[/／]\s*350\s*\+?\s*$")
 REWARD = re.compile(r"恭喜[获狀]得|Rewards (?:Obtained|Received)", re.I)  # 兼容实机奖励标题的常见 OCR 偏差。
 CALENDAR = ["奇想日历", "Whim Calendar"]  # 用于从子页面返回日历。
 PEAR_PAL = ["美鸭梨", "Pear-Pal"]  # 识别游戏 ESC 菜单。
@@ -23,6 +23,11 @@ STAR_HUB = ["无界枢纽", "Unbound Nexus"]  # 星海南侧传送点。
 BELL_WARP = ["繁星之滨", "Starlit Shore"]  # 实测在此落地可直接长按摇铃。
 BLESSING_REALM = ['祝福闪光幻境', 'Realm of Eureka']
 
+
+def energy_amount(labels):
+    """只有唯一且在范围内的体力值才能用于兑换。"""
+    match = ENERGY.fullmatch(labels[0].name) if labels and len(labels) == 1 else None
+    return int(match[1]) if match and int(match[1]) <= 350 else None
 
 
 class DailyActivities:  # 为现有每日灵感任务提供额外玩法。
@@ -40,12 +45,7 @@ class DailyActivities:  # 为现有每日灵感任务提供额外玩法。
                 break
             self.send_key('esc', down_time=.12, after_sleep=.8)
         self.sleep(1)
-        if self.wait_ocr(*TITLE, match=BLESSING_REALM, time_out=3):
-            result = self._complete_blessing_once(allow_cleanup=False)
-            if not result:
-                self.log_warning('分解后重试仍未成功，请手动分解或检查奖励领取状态。')
-            return result
-        if not self._recover_daily_calendar():
+        if not self.wait_ocr(*TITLE, match=BLESSING_REALM, time_out=3) and not self._recover_daily_calendar():
             self.log_warning('分解后未能返回日历，请手动返回。')
             return False
         result = self._complete_blessing_once(allow_cleanup=False)
@@ -54,15 +54,15 @@ class DailyActivities:  # 为现有每日灵感任务提供额外玩法。
         return result
 
     def _open_blessing_realm(self):
-        """定位用户提供的幻境；进入页面不计作完成挑战。"""
+        return self._open_realm(BLESSING_REALM)
+
+    def _open_realm(self, realm, *, area=(.04, .12, .96, .88), delay=.7):
         if not self._open_calendar():
             return False
-        self.click_relative(0.59, 0.205, after_sleep=0.7)
-        if not self.wait_ocr(*TITLE, match=REALMS, time_out=5):
-            return False
-        if not self._find_realm_entry(BLESSING_REALM, area=(0.04, 0.12, 0.96, 0.88)):
-            return False
-        return bool(self.wait_ocr(*TITLE, match=BLESSING_REALM, time_out=6))
+        self.click_relative(.59, .205, after_sleep=delay)
+        return bool(self.wait_ocr(*TITLE, match=REALMS, time_out=6)
+                    and self._find_realm_entry(realm, area=area)
+                    and self.wait_ocr(*TITLE, match=realm, time_out=6))
 
     def _find_realm_entry(self, labels, area=(0.06, 0.16, 0.43, 0.86)):
         """先回到列表顶部，再向下逐屏找；不依赖旧的固定行坐标。"""
@@ -89,6 +89,8 @@ class DailyActivities:  # 为现有每日灵感任务提供额外玩法。
             return False
         self.move_relative(x / self.width, y / self.height)
         self.sleep(.08)
+        if not self.hwnd.is_foreground():
+            return False
         import mouse
         mouse.press('left')
         try:
@@ -99,15 +101,8 @@ class DailyActivities:  # 为现有每日灵感任务提供额外玩法。
         return True  # 点击已发送，页面变化由调用方确认。
 
     def _daily_heart_trial(self):  # 独立于朝夕心愿进度处理无畏心芒试炼。
-        if not self._open_calendar():  # 从世界或日常详情打开日历。
-            return False  # 日历入口未核验。
-        self.click_relative(0.59, 0.205, after_sleep=0.7)  # 打开日历的幻境挑战卡片。
-        if not self.wait_ocr(*TITLE, match=REALMS, time_out=5):  # 等待幻境总览。
-            return False  # 避免在日历误点其他项目。
-        if not self._find_realm_entry(MONSTER_REALM):
-            return False  # 当前画面未识别到入口。
-        if not self.wait_ocr(*TITLE, match=MONSTER_REALM, time_out=5):  # 确认已进入试炼列表。
-            return False  # 可能仍在总览。
+        if not self._open_realm(MONSTER_REALM, area=(.06, .16, .43, .86)):
+            return False
         if not self.ocr(0.51, 0.185, 0.82, 0.28, match=HEART_TRIAL):  # 只在未选中时点左侧试炼条目。
             if not self._find_realm_entry(HEART_TRIAL):
                 return False
@@ -144,8 +139,8 @@ class DailyActivities:  # 为现有每日灵感任务提供额外玩法。
         return None  # 未能确定剩余次数。
 
     def _exchange_heart_trial(self, remaining):  # 批量领取经界面核验的试炼奖励。
-        energy_labels = self.ocr(0.88, 0.027, 0.996, 0.085, match=ENERGY)  # 读取右上角自然体力。
-        count = min(remaining, int(ENERGY.fullmatch(energy_labels[0].name)[1]) // 20) if energy_labels else 0  # 限制在当前能量和当日剩余内。
+        available = energy_amount(self.ocr(.88, .027, .996, .085, match=ENERGY))
+        count = min(remaining, (available or 0) // 20)
         if not count:  # 体力不足或无法核验余额时不点击兑换。
             return  # 保留不足的次数供下次运行。
         if not self._activity_click((0.55, 0.885, 0.70, 0.96), ["快速挑战", "Quick Challenge"]):  # 只走已有通关记录的快速挑战。
@@ -159,9 +154,9 @@ class DailyActivities:  # 为现有每日灵感任务提供额外玩法。
         elif count > 1:  # 只够部分次数时使用加号。
             self.click_relative(1060 / 1920, 514 / 1080, after_sleep=0.45)  # 当日上限为三，此处只需由一次加到两次。
         costs = self.wait_ocr(0.39, 0.554, 0.62, 0.606, match=TRIAL_SPEND, time_out=4)  # 读取总消耗和领取次数。
-        match = TRIAL_SPEND.search(costs[0].name) if costs else None  # 兼容两种界面语言。
+        matches = TRIAL_SPEND.findall(costs[0].name) if costs and len(costs) == 1 else []
         expected = (20 * count, count)  # 只确认已核验的自然体力开销。
-        if not match or tuple(int(value) for value in match.groups() if value) != expected:  # OCR 必须与请求一致。
+        if len(matches) != 1 or tuple(int(value) for value in matches[0] if value) != expected:
             self._activity_click((0.35, 0.61, 0.49, 0.69), ["取消", "Cancel"], timeout=2)  # 关闭已知的兑换框。
             self.log_warning("无畏心芒试炼兑换框的次数或体力消耗未核验。")  # 回到列表后仍可继续其他每日项目。
             return  # 避免开销不符。
@@ -293,12 +288,20 @@ class DailyActivities:  # 为现有每日灵感任务提供额外玩法。
     @staticmethod
     def _decoration_icon(frame):
         # 以 1920×1080 界面为基准，同时检查绿色手形角标、∞ 和下方快捷键。
-        bar = cv2.resize(frame, (1920, 1080))[978:1052, 682:759]
-        hsv = cv2.cvtColor(bar, cv2.COLOR_BGR2HSV)
-        hand = hsv[2:22, 5:24]
-        if ((cv2.inRange(hand, (30, 30, 50), (87, 255, 255)) > 0).mean() < .2
-                or (cv2.inRange(hand, (0, 0, 186), (179, 65, 255)) > 0).mean() < .11
-                or (bar[53:72, 27:49].min(axis=2) > 180).mean() < .45):
+        h, w = frame.shape[:2]
+        if (w, h) == (1920, 1080):
+            bar = frame[978:1052, 682:759]
+        elif w % 20 == 0 and h % 45 == 0:
+            # 参考画面的 (672,960) 到 (768,1056) 恰好落在整数像素上，先裁后缩放。
+            crop = frame[h*8//9:h*44//45, w*7//20:w*8//20]
+            bar = cv2.resize(crop, (96, 96))[18:92, 10:87]
+        else:
+            bar = cv2.resize(frame, (1920, 1080))[978:1052, 682:759]
+        hand = cv2.cvtColor(bar[2:22, 5:24], cv2.COLOR_BGR2HSV)
+        pixels = hand.shape[0] * hand.shape[1]
+        if (cv2.countNonZero(cv2.inRange(hand, (30, 30, 50), (87, 255, 255))) < .2 * pixels
+                or cv2.countNonZero(cv2.inRange(hand, (0, 0, 186), (179, 65, 255))) < .11 * pixels
+                or (bar[53:72, 27:49, :3].min(axis=2) > 180).mean() < .45):
             return False
         # 两个环必须有暗色内孔且交叉处发亮，数字或空格不作为无限次。
         badge = cv2.cvtColor(bar[40:51, 54:72], cv2.COLOR_BGR2GRAY)
@@ -357,8 +360,8 @@ class DailyActivities:  # 为现有每日灵感任务提供额外玩法。
                 return False
             if not self._green_base() or not self.hwnd.is_foreground():
                 continue
-            self.mouse_down()
             try:
+                self.mouse_down()
                 self.sleep(.14)
             finally:
                 self.mouse_up()

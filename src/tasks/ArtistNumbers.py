@@ -4,6 +4,8 @@ import re
 import cv2
 import numpy as np
 
+from src.tasks.GameFrame import resize_bgr
+
 
 # 实机木格数字的笔画密度，每行分为六段，每段 0 至 4。
 _DIGITS = np.array([[int(c) for c in grid.replace(" ", "")] for grid in (
@@ -42,7 +44,7 @@ def _centers(values):
 
 
 def read_grid(frame):
-    image = cv2.resize(frame, (905, 509), interpolation=cv2.INTER_AREA)
+    image = resize_bgr(frame)
     _, green, red = cv2.split(image)
     mask = ((green > 126) & (red > 168)).astype(np.uint8)
     mask[:83] = mask[457:] = 0
@@ -105,7 +107,8 @@ def solve_grid(board):
         grid[y][x] = 0
         blanks.insert(index, (y, x, groups))
 
-    if not blanks or len(blanks) > n*n-n:
+    # 三阶仅有两个已知数也可能有唯一解。至少两种数字缺席时则可互换。
+    if not blanks or len({v for row in grid for v in row if v}) < n-1:
         return None
     search()
     return solutions[0] if len(solutions) == 1 else None
@@ -118,13 +121,13 @@ def _cell_state(frame, x, y, step):
     inside = area[r//3:-r//3, r//2:-r//2]
     if not inside.size or np.median(inside[:, :, 2]) < 211:
         return False, False
-    selected = (cv2.inRange(area, (0, 145, 218), (117, 229, 255)) > 0).mean() > .08
+    selected = (cv2.inRange(area[:, :, :3], (0, 145, 218), (117, 229, 255)) > 0).mean() > .08
     written = (inside[:, :, 1] < 180).mean() > .085
     return selected, written
 
 
 def _number_button(frame, n, value):
-    image = cv2.resize(frame, (905, 509), interpolation=cv2.INTER_AREA)
+    image = resize_bgr(frame)
     cards = cv2.inRange(image, (125, 194, 216), (255, 255, 255))
     points = [(x+w/2, y+h/2-4) for x, y, w, h, area in cv2.connectedComponentsWithStats(cards)[2][1:]
               if 605 < x < 750 and 112 < y < 420 and 38 < w < 62 and 38 < h < 66 and area > 1300]

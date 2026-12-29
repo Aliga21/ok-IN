@@ -1,10 +1,14 @@
 """让灵感相逢。按本局的图案分组，规划只需转向零、一或两次的连线。"""
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import dataclass
+from functools import lru_cache
+from itertools import combinations
 import re
 
 import cv2
 import numpy as np
+
+from src.tasks.GameFrame import resize_bgr
 
 
 @dataclass
@@ -32,7 +36,7 @@ def _axis(centers, size):
 
 
 def _sample(crop):
-    return cv2.resize(crop, (18, 18), interpolation=cv2.INTER_AREA).astype(np.float32)
+    return resize_bgr(crop, (18, 18)).astype(np.float32)
 
 
 def _present(crop):
@@ -41,6 +45,8 @@ def _present(crop):
 
 def read_links(frame):
     h, w = frame.shape[:2]
+    if frame.shape[2] == 4:
+        frame = cv2.cvtColor(frame, cv2.COLOR_BGRA2BGR)
     mask = cv2.inRange(frame, (141, 180, 198), (255, 255, 255))
     mask[:round(.12*h)] = mask[round(.89*h):] = 0
     mask[:, :round(.115*w)] = mask[:, round(.881*w):] = 0
@@ -70,9 +76,9 @@ def read_links(frame):
     # 同局内按相似度归组，不保存图标。只接受每组都能配对的盘面。
     representatives = []
     for pos, sample in board.samples.items():
-        distances = [np.mean((sample-other)**2) for other in representatives]
-        if distances and min(distances) < 19**2:
-            board.tiles[pos] = int(np.argmin(distances))
+        distances = [cv2.norm(sample, other, cv2.NORM_L2SQR) for other in representatives]
+        if distances and (best := min(distances)) < sample.size * 19**2:
+            board.tiles[pos] = distances.index(best)
         else:
             board.tiles[pos] = len(representatives)
             representatives.append(sample)
@@ -81,52 +87,105 @@ def read_links(frame):
     return board
 
 
+def _board(tiles, height, width):
+    rows, cols = [0] * height, [0] * width
+
+    def toggle(pos):
+        y, x = pos
+        rows[y] ^= 2 << x
+        cols[x] ^= 2 << y
+
+    for pos in tiles:
+        toggle(pos)
+    return rows, cols, toggle
+
+
+@lru_cache(maxsize=4096)
+def _span(line, x):
+    """从 x 可以直达的空位，含起点。最低位留给左边界，右边无牌时可走到外圈。"""
+    bit = 2 << x
+    left = (line & (bit - 1)).bit_length()
+    right = line & -(bit * 2)
+    return (right & -right) - (1 << left)
+
+
+def _via(lines, y, x, v, u):
+    """横、竖、横路径的最少转向数。交换行列即为竖、横、竖。3 表示不通。"""
+    lanes = _span(lines[y], x) & _span(lines[v], u)
+    if not lanes:
+        return 3
+    for k in range(min(y, v) + 1, max(y, v)):
+        lanes &= ~lines[k]
+    if lanes & ((2 << x) | (2 << u)):
+        return 0 if x == u else 1
+    return 2 if lanes else 3
+
+
 def reachable(start, occupied, height, width):
-    """每段沿直线扩展到第一张牌或边界。外围额外的一圈也能走。"""
-    row, col = start
-    visited = set()
-    frontier = [(row, col, True), (row, col, False)]
-    for turns in range(3):
-        following = []
-        for y, x, vertical in frontier:
-            if (y, x, vertical) in visited:
-                continue
-            visited.add((y, x, vertical))
-            for sign in (-1, 1):
-                yy, xx = y, x
-                while True:
-                    yy += sign if vertical else 0
-                    xx += 0 if vertical else sign
-                    if not (-1 <= yy <= height and -1 <= xx <= width):
-                        break
-                    if (yy, xx) in occupied:
-                        if (yy, xx) != start:
-                            yield (yy, xx), turns
-                        break
-                    following.append((yy, xx, not vertical))
-        frontier = following
+    rows, cols, _ = _board(occupied, height, width)
+    y, x = start
+    for v, u in occupied:
+        if (v, u) != start:
+            turns = min(_via(rows, y, x, v, u), _via(cols, x, y, u, v))
+            if turns <= 2:
+                yield (v, u), turns
 
 
 def plan_links(tiles, height, width, limit=900):
     """先规划到清空为止。若某次选择造成死局，退回上一步换一组。"""
+    groups = defaultdict(list)
+    for pos in sorted(tiles):
+        groups[tiles[pos]].append(pos)
+    remaining = {kind: len(group) for kind, group in groups.items()}
+    if any(n % 2 for n in remaining.values()):
+        return None
+    pairs = [pair for group in groups.values() for pair in combinations(group, 2)]
+    rows, cols, toggle = _board(tiles, height, width)
     seen = set()
 
     def visit(left):
         if not left:
             return []
-        if left in seen or len(seen) >= limit:
+        board = tuple(rows)
+        if board in seen or len(seen) >= budget:
             return None
-        seen.add(left)
-        for pos in sorted(left):
-            for other, _ in reachable(pos, left, height, width):
-                if pos >= other or tiles[pos] != tiles[other]:
-                    continue
-                tail = visit(left.difference((pos, other)))
-                if tail is not None:
-                    return [(pos, other), *tail]
+        seen.add(board)
+        for a, b in pairs:
+            y, x = a
+            v, u = b
+            if not (rows[y] & (2 << x) and rows[v] & (2 << u)):
+                continue
+            if _via(rows, y, x, v, u) > 2 and _via(cols, x, y, u, v) > 2:
+                continue
+            kind = tiles[a]
+            remaining[kind] -= 2
+            toggle(a)
+            toggle(b)
+            tail = visit(left - 2)
+            if tail is not None:
+                return [(a, b), *tail]
+            toggle(a)
+            toggle(b)
+            remaining[kind] += 2
+            # 只剩一对的图案必然要消除，先消这一对不会挡住其余路径。
+            if remaining[kind] == 2 or len(seen) >= budget:
+                return None
         return None
 
-    return visit(frozenset(tiles))
+    def distance(pair):
+        (y, x), (v, u) = pair
+        return abs(y - v) + abs(x - u)
+
+    # 先消相邻牌。复杂盘面用同一总预算分别从左上、右下尝试，避免困在一个分支。
+    retry = limit // 4
+    budgets = (retry, limit - 2 * retry, retry) if retry >= len(tiles) else (limit,)
+    for i, budget in enumerate(budgets):
+        seen.clear()
+        pairs.sort(key=distance if i == 0 else None, reverse=i == 2)
+        plan = visit(len(tiles))
+        if plan is not None or len(seen) < budget:
+            return plan
+    return None
 
 
 def _matches(board, frame, pos):
